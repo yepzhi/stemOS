@@ -2439,6 +2439,7 @@
     .stemos-founder-links {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 12px;
       margin-top: 22px;
     }
@@ -2464,6 +2465,14 @@
     .stemos-founder-link:focus-visible {
       outline: 3px solid #38bdf8;
       outline-offset: 3px;
+    }
+    .stemos-founder-link-icon {
+      padding: 0;
+      width: 40px;
+      height: 40px;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1rem;
     }
     @media (prefers-reduced-motion: reduce) {
       .stemos-founder-link {
@@ -3674,6 +3683,7 @@
           <div class="stemos-founder-links">
             <a href="https://yepzhi.com" target="_blank" rel="noopener" class="stemos-founder-link" data-i18n="founder_link_yepzhi">Learn more at yepzhi.com <span aria-hidden="true">↗</span></a>
             <a href="https://jovenesstem.com" target="_blank" rel="noopener" class="stemos-founder-link" data-i18n="founder_link_jovenesstem">JóvenesSTEM — jovenesstem.com <span aria-hidden="true">↗</span></a>
+            <a href="https://linkedin.com/in/yepzhi" target="_blank" rel="noopener" class="stemos-founder-link stemos-founder-link-icon" title="LinkedIn" aria-label="LinkedIn — Alberto Yépiz"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>
           </div>
         </div>
       </div>
