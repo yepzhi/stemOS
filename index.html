@@ -2360,6 +2360,119 @@
       max-inline-size: 680px;
       line-height: 1.5;
     }
+
+    /* ── FOUNDER SECTION ── */
+    .stemos-founder-section {
+      padding: 68px 24px;
+      position: relative;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.08) 0%, rgba(3, 7, 18, 0.98) 70%);
+    }
+    .stemos-founder-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    .stemos-founder-head {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .stemos-founder-title {
+      font-family: 'Outfit', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.85rem, 4vw, 2.75rem);
+      letter-spacing: -0.03em;
+      color: #f8fafc;
+      margin: 0;
+      line-height: 1.15;
+    }
+    .stemos-founder-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: clamp(24px, 4vw, 44px);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(24px, 4vw, 44px);
+      align-items: center;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65);
+    }
+    @media (min-width: 768px) {
+      .stemos-founder-card {
+        grid-template-columns: minmax(240px, 300px) 1fr;
+      }
+    }
+    .stemos-founder-media {
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+    .stemos-founder-photo {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: center 15%;
+      border-radius: 18px;
+      display: block;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.75);
+    }
+    .stemos-founder-content {
+      text-align: left;
+    }
+    .stemos-founder-name {
+      font-family: 'Outfit', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      margin: 0 0 16px 0;
+      line-height: 1.25;
+    }
+    .stemos-founder-bio {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      line-height: 1.7;
+      margin: 0 0 14px 0;
+    }
+    .stemos-founder-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .stemos-founder-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+    .stemos-founder-link:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+    .stemos-founder-link:focus-visible {
+      outline: 3px solid #38bdf8;
+      outline-offset: 3px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stemos-founder-link {
+        transition: none;
+      }
+      .stemos-founder-link:hover {
+        transform: none;
+      }
+    }
   </style>
 </head>
 <body class="supaste-theme">
@@ -2385,6 +2498,10 @@
         <a href="#pricing-institutional-section" class="nav-link highlight-link" style="color:#34d399; font-weight:700;">
           <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
           <span data-i18n="nav_pricing">Pricing</span>
+        </a>
+        <a href="#founder-section" class="nav-link">
+          <i class="fa-solid fa-user-tie" style="color:#38bdf8;" aria-hidden="true"></i>
+          <span data-i18n="nav_founder">Founder</span>
         </a>
       </div>
 
@@ -2461,6 +2578,10 @@
           <a href="#pricing-institutional-section" class="mobile-nav-item" onclick="toggleMobileNav(false)">
             <i class="fa-solid fa-file-invoice-dollar" style="color:#34d399; font-size:1.15rem; width:26px; text-align:center;"></i>
             <span data-i18n="nav_pricing">Pricing</span>
+          </a>
+          <a href="#founder-section" class="mobile-nav-item" onclick="toggleMobileNav(false)">
+            <i class="fa-solid fa-user-tie" style="color:#38bdf8; font-size:1.15rem; width:26px; text-align:center;"></i>
+            <span data-i18n="nav_founder">Founder</span>
           </a>
         </div>
       </div>
@@ -3528,6 +3649,37 @@
     </div>
   </section>
 
+  <!-- ── MEET THE FOUNDER ── -->
+  <section id="founder-section" aria-labelledby="stemos-founder-heading" class="stemos-founder-section">
+    <div class="stemos-founder-wrap">
+      <div class="stemos-founder-head">
+        <h2 id="stemos-founder-heading" class="stemos-founder-title" data-i18n="founder_title">Meet the Founder</h2>
+      </div>
+      <div class="stemos-founder-card">
+        <div class="stemos-founder-media">
+          <img
+            src="founder-alberto-yepiz.jpg?v=1"
+            alt="Alberto Yépiz, founder of stemOS and JóvenesSTEM"
+            width="819"
+            height="1024"
+            loading="lazy"
+            decoding="async"
+            class="stemos-founder-photo"
+          >
+        </div>
+        <div class="stemos-founder-content">
+          <h3 class="stemos-founder-name" data-i18n="founder_name">Alberto Yépiz — Founder of stemOS &amp; JóvenesSTEM</h3>
+          <p class="stemos-founder-bio" data-i18n="founder_bio1">Partnerships and product leader, full-cycle CX, in EdTech and digital platforms. 15+ years driving growth at Apple, PepsiCo, AVIS, and Santillana / Richmond ELT. MBA with a specialization in Finance and data analytics. Certification in Data Science and Agile Systems for Product Management, University of Maryland. English level B2 (CEFR), certified by ETS.</p>
+          <p class="stemos-founder-bio" data-i18n="founder_bio2">He created JóvenesSTEM to bring science, technology, and innovation closer to new generations in Mexico and LATAM, and stemOS to bring technical English to industry.</p>
+          <div class="stemos-founder-links">
+            <a href="https://yepzhi.com" target="_blank" rel="noopener" class="stemos-founder-link" data-i18n="founder_link_yepzhi">Learn more at yepzhi.com <span aria-hidden="true">↗</span></a>
+            <a href="https://jovenesstem.com" target="_blank" rel="noopener" class="stemos-founder-link" data-i18n="founder_link_jovenesstem">JóvenesSTEM — jovenesstem.com <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
 <footer class="supaste-footer">
     <div class="supaste-footer-inner">
       <div class="footer-brand-col">
@@ -4183,6 +4335,13 @@
         nav_placement: 'Placement',
         nav_quick_test: 'Test',
         nav_pricing: 'Pricing',
+        nav_founder: 'Founder',
+        founder_title: 'Meet the Founder',
+        founder_name: 'Alberto Yépiz — Founder of stemOS &amp; JóvenesSTEM',
+        founder_bio1: 'Partnerships and product leader, full-cycle CX, in EdTech and digital platforms. 15+ years driving growth at Apple, PepsiCo, AVIS, and Santillana / Richmond ELT. MBA with a specialization in Finance and data analytics. Certification in Data Science and Agile Systems for Product Management, University of Maryland. English level B2 (CEFR), certified by ETS.',
+        founder_bio2: 'He created JóvenesSTEM to bring science, technology, and innovation closer to new generations in Mexico and LATAM, and stemOS to bring technical English to industry.',
+        founder_link_yepzhi: 'Learn more at yepzhi.com <span aria-hidden="true">↗</span>',
+        founder_link_jovenesstem: 'JóvenesSTEM — jovenesstem.com <span aria-hidden="true">↗</span>',
         btn_signup_nav: 'Sign Up',
         mob_nav_portals: '<i class="fa-solid fa-graduation-cap"></i> Academic Portals',
         mob_nav_admin: 'Admin Portal &amp; School Manager',
@@ -4504,6 +4663,13 @@
         nav_placement: 'Ubicación',
         nav_quick_test: 'Test',
         nav_pricing: 'Precios',
+        nav_founder: 'Fundador',
+        founder_title: 'Conoce al fundador',
+        founder_name: 'Alberto Yépiz — Fundador de stemOS y JóvenesSTEM',
+        founder_bio1: 'Líder en alianzas y producto, full cycle CX, en EdTech y plataformas digitales. Más de 15 años impulsando crecimiento en Apple, PepsiCo, AVIS y Santillana / Richmond ELT. MBA con especialización en Finanzas y analítica de datos. Certificación en Data Science y Agile Systems for Product Management, University of Maryland. Inglés nivel B2 (CEFR), certificado por ETS.',
+        founder_bio2: 'Creó JóvenesSTEM para acercar ciencia, tecnología e innovación a las nuevas generaciones en México y LATAM, y stemOS para llevar el inglés técnico a la industria.',
+        founder_link_yepzhi: 'Conoce más en yepzhi.com <span aria-hidden="true">↗</span>',
+        founder_link_jovenesstem: 'JóvenesSTEM — jovenesstem.com <span aria-hidden="true">↗</span>',
         btn_signup_nav: 'Sign Up',
         mob_nav_portals: '<i class="fa-solid fa-graduation-cap"></i> Portales Académicos',
         mob_nav_admin: 'Portal Admin &amp; School Manager',
