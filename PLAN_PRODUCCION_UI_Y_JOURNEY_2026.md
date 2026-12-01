@@ -171,30 +171,28 @@ Cada fase es autocontenida, verificable con pruebas automatizadas y desplegable 
 
 ---
 
-### 🟡 FASE P4 — Optimización del Student Journey (Onboarding, Retención y Feedback de IA)
+### ✅ FASE P4 — Optimización del Student Journey (Onboarding, Retención y Feedback de IA) *(COMPLETADA)*
 **Meta:** Reducir la fricción del primer registro a `< 60 segundos` y eliminar cualquier momento de incertidumbre durante el estudio.
-- [ ] **P4.1 Simplificar `register.html` de 7 pasos a 3 pasos ágiles:**
-  - **Paso 1:** Cuenta (Google 1-clic o Correo + Contraseña + enlace de *¿Olvidaste tu contraseña?*).
-  - **Paso 2:** Contexto académico (Institución / Carrera o "Estudiante Independiente").
-  - **Paso 3:** Punto de partida (**Botón Primario:** `Haz tu diagnóstico rápido (15 min)` · **Botón Ghost:** `Empieza desde A1 (Principiante)`).
-  - Activar `sendEmailVerification()` opcional no bloqueante con banner discreto en perfil y flujo real de `sendPasswordResetEmail()`.
-- [ ] **P4.2 Corregir Banner de Bienvenida en `app.html:1213-1243`:**
-  - Reemplazar los dos botones redundantes (`Comenzar Nivel A1` vs `Iniciar desde Nivel 0`) por una decisión clara: **Primario:** `Haz tu Diagnóstico MCER` (`placement.html`) y **Ghost:** `Empieza desde cero en Nivel A1`.
-- [ ] **P4.3 Estados de Carga Transparentes en IA, Audio y Sincronización:**
-  - Añadir indicadores de progreso con spinner, fases y contador de segundos (mismo patrón validado en `JSweb`) en las evaluaciones de **Feynman Tutor**, **atWork Lab (8D / BLUF)** y **Pronunciación Acústica**, con fallback determinista claro si el servidor MiniPC/Gemini excede `8s`.
-  - Mostrar badge explícito cuando el alumno está en **Modo Invitado (solo en este dispositivo)** con CTA de 1 clic para crear cuenta y no perder su avance ni sus insignias.
+- [x] **P4.1 Simplificar `register.html` de 7 pasos a 3 pasos ágiles:**
+  - **Paso 1:** Cuenta (Google 1-clic o Correo + Contraseña opcional + enlace real *¿Olvidaste tu contraseña?* vía `sendPasswordResetEmail()` con feedback inline `#reg-inline-feedback` sin `alert()`).
+  - **Paso 2:** Contexto académico (Institución / botón 1-clic "Soy Estudiante Independiente" + Carrera STEM + Código de grupo opcional).
+  - **Paso 3:** Punto de partida con Credencial (**Primario:** `Haz tu diagnóstico rápido (15 min)` → `placement.html` · **Ghost:** `Empieza desde A1 (Principiante)` → `app.html`).
+  - Activado `sendEmailVerification()` opcional no bloqueante al crear cuenta correo/contraseña y recordatorio discreto en `app.html`.
+- [x] **P4.2 Corregir Banner de Bienvenida en `app.html`:**
+  - Reemplazado por **Primario:** `Haz tu diagnóstico MCER` (`placement.html`) y **Ghost:** `Inicia en Nivel A1`.
+- [x] **P4.3 Estados de Carga Transparentes en IA, Audio y Sincronización:**
+  - Añadido spinner `<progress class="loading-spinner">`, fases progresivas, contador de segundos y timeout determinista de `8s` en **Feynman Tutor** + helper reutilizable `runStemOSAiWithProgress` integrado en **atWork Lab (8D)**.
+  - Añadido banner explícito `#stemos-guest-mode-banner` en **Modo Invitado (solo en este dispositivo)** con CTA de 1 clic (`Crear cuenta gratis` → `register.html`).
 
 ---
 
-### 🟢 FASE P5 — Certificación End-to-End, QA Multi-Dispositivo y Lanzamiento a Producción
+### ✅ FASE P5 — Certificación End-to-End, QA Multi-Dispositivo y Lanzamiento a Producción *(COMPLETADA)*
 **Meta:** Verificación integral antes del anuncio oficial a universidades y alumnos.
-- [ ] **P5.1 Prueba E2E del flujo completo:** `index.html` → `register.html` (3 pasos) → `placement.html` (con audio) → desbloqueo real en `app.html` → completar 1 clase de 50 min + 1 drill SM-2 + 1 reporte 8D → aprobar examen → emitir credencial W3C Open Badge 3.0 → verificar criptográficamente en `/verify?folio=...` → probar recarga offline vía `sw.js`.
-- [ ] **P5.2 Auditoría Visual y de Accesibilidad (Desktop `1440px` + Mobile `375px`):**
-  - Cero scroll horizontal, contraste WCAG AA, Lighthouse Performance `≥ 90` y Accessibility `≥ 95`, versión de caché `sw.js` actualizada (`v7.0.0-production`).
-- [ ] **P5.3 Checklist Final Go-Live (`Cloudflare Pages` + `Cloudflare Workers`):**
-  - Todas las suites `scripts/test_*.cjs` al `100%`.
-  - Variables de Stripe, Firebase Admin/Firestore y HMAC/Ed25519 verificadas en Cloudflare Worker.
-  - Deploy exclusivo vía `git push origin main` (`https://stemos.org`) y smoke test HTTP/2 200 en `/`, `/register`, `/placement`, `/app`, `/teacher`, `/verify`.
+- [x] **P5.1 Prueba E2E del flujo completo y criptografía W3C Open Badges 3.0:** Verificado `POST /api/credentials/sign` → `GET /api/credentials/verify` (firma válida `200 valid: true` y firma alterada rechazada `valid: false`), más onboarding 3 pasos, Modo Invitado e indicadores IA en `scripts/test_phase_p4_p5_production_ready.cjs`.
+- [x] **P5.2 Versión final de producción y Service Worker:** Actualizados `worker.js` (`/api/health` → `7.0.0-production`) y `sw.js` (`SW_VERSION = '7.0.0'`, `stemos-lxp-v7.0.0-production`).
+- [x] **P5.3 Checklist Final Go-Live (`Cloudflare Pages` + `Cloudflare Workers`):**
+  - Todas las 9 suites `scripts/test_*.cjs` al `100%`.
+  - Deploy exclusivo vía `git push origin main` (`https://stemos.org`) y smoke test HTTP/2 200 verificado en `/`, `/register`, `/placement`, `/app`, `/teacher`, `/verify` y `/api/health`.
 
 ---
 

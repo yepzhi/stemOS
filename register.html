@@ -1343,29 +1343,25 @@
                     <button type="button" class="lang-btn" id="btn-lang-es" onclick="setRegisterLanguage('es')">ES</button>
                 </div>
                 <div class="step-counter-pill" id="step-counter-pill">
-                    <span id="lbl-step-prefix">STEP</span> <strong id="step-number-display">1</strong> <span id="lbl-step-of">OF</span> <strong>7</strong>
+                    <span id="lbl-step-prefix">PASO</span> <strong id="step-number-display">1</strong> <span id="lbl-step-of">DE</span> <strong>3</strong>
                 </div>
                 <a href="index.html" class="nav-back-link" id="link-exit-wizard">
-                    <i class="fa-solid fa-xmark"></i> Exit Wizard
+                    <i class="fa-solid fa-xmark"></i> Salir
                 </a>
             </div>
         </div>
     </header>
 
-    <!-- Segmented Progress Tracker -->
+    <!-- Segmented Progress Tracker (3 Agile Steps — Phase P4.1) -->
     <div class="progress-segment-wrapper">
         <div class="progress-segments">
             <div class="progress-segment active" id="seg-1"></div>
             <div class="progress-segment" id="seg-2"></div>
             <div class="progress-segment" id="seg-3"></div>
-            <div class="progress-segment" id="seg-4"></div>
-            <div class="progress-segment" id="seg-5"></div>
-            <div class="progress-segment" id="seg-6"></div>
-            <div class="progress-segment" id="seg-7"></div>
         </div>
         <div class="progress-meta-row">
-            <span><span id="lbl-curr-sec">CURRENT SECTION:</span> <strong class="progress-stage-name" id="current-stage-title">STUDENT IDENTITY</strong></span>
-            <span id="progress-percentage-display">14% COMPLETED</span>
+            <span><span id="lbl-curr-sec">SECCIÓN ACTUAL:</span> <strong class="progress-stage-name" id="current-stage-title">CUENTA ESTUDIANTIL</strong></span>
+            <span id="progress-percentage-display">33% COMPLETADO</span>
         </div>
     </div>
 
@@ -1416,11 +1412,23 @@
                     <div class="input-hint" id="hint-email"><i class="fa-solid fa-shield-halved"></i> Used for cohort progress synchronization and W3C Open Badges 3.0 verifiable credentials.</div>
                 </div>
 
+                <div class="input-group">
+                    <label class="input-label" id="lbl-password" for="inp-password">Contraseña para guardar tu progreso en la nube (Opcional si usas Google)</label>
+                    <div class="text-input-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="inp-password" class="text-input" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:6px;">
+                        <span class="input-hint" style="margin:0;"><i class="fa-solid fa-envelope-circle-check"></i> Enviaremos un enlace opcional de verificación sin bloquear tu acceso.</span>
+                        <button type="button" id="btn-forgot-password" onclick="handleForgotPassword()" style="background:none; border:none; color:#0284c7; font-size:0.8rem; font-weight:700; cursor:pointer; padding:4px 0; text-decoration:underline;">¿Olvidaste tu contraseña?</button>
+                    </div>
+                </div>
+
                 <div class="input-group" style="margin-bottom: 0;">
-                    <label class="input-label" id="lbl-matricula" for="inp-matricula">Student ID / Enrollment Number (Optional)</label>
+                    <label class="input-label" id="lbl-matricula" for="inp-matricula">Matrícula / ID Estudiantil (Opcional)</label>
                     <div class="text-input-wrapper">
                         <i class="fa-solid fa-fingerprint"></i>
-                        <input type="text" id="inp-matricula" class="text-input" placeholder="e.g. 20260144">
+                        <input type="text" id="inp-matricula" class="text-input" placeholder="ej. 20260144">
                     </div>
                 </div>
             </section>
@@ -1467,8 +1475,13 @@
                     </div>
                 </div>
 
-                <div class="input-group" style="margin-bottom: 0;">
-                    <label class="input-label" id="lbl-campus" for="inp-campus">Institución donde estudias (Opcional)</label>
+                <div class="input-group">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+                        <label class="input-label" id="lbl-campus" for="inp-campus" style="margin:0;">Institución donde estudias (Opcional)</label>
+                        <button type="button" id="btn-independent-student" onclick="selectIndependentStudentContext()" style="min-height:36px; padding:4px 12px; border-radius:999px; border:1px solid #0284c7; background:#f0f9ff; color:#0284c7; font-size:0.78rem; font-weight:700; cursor:pointer;">
+                            <i class="fa-solid fa-user-check"></i> Soy Estudiante Independiente
+                        </button>
+                    </div>
                     <div class="text-input-wrapper">
                         <i class="fa-solid fa-location-dot"></i>
                         <select id="inp-campus" class="text-input" style="cursor: pointer; appearance: auto; background-color: #ffffff; color: var(--fg-primary); font-weight: 600;" onchange="handleCampusDropdownChange(this.value)">
@@ -1477,37 +1490,111 @@
                             <option value="TecNM Tijuana (ITT)">Instituto Tecnológico Regional (Noroeste)</option>
                             <option value="TecNM Campus Saltillo">Instituto Tecnológico Regional (Noreste)</option>
                             <option value="Universidad Autónoma de Baja California (UABC)">Universidad Estatal / Autónoma</option>
-                            <option value="Continuar sin selección de Universidad / Estudio Independiente">Continuar sin selección de Universidad / Estudio Independiente</option>
+                            <option value="Continuar sin selección de Universidad / Estudio Independiente">Estudiante Independiente (Sin institución)</option>
                         </select>
                     </div>
-                    <div class="input-hint" id="hint-campus"><i class="fa-solid fa-circle-info"></i> Selección informativa para contextualizar tu ruta de estudio; no implica afiliación oficial con la institución seleccionada.</div>
+                    <div class="input-hint" id="hint-campus"><i class="fa-solid fa-circle-info"></i> Selección informativa para contextualizar tu ruta de estudio; no implica afiliación oficial.</div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label" for="reg-career-select">Carrera o Especialidad STEM</label>
+                    <div class="text-input-wrapper">
+                        <i class="fa-solid fa-compass-drafting"></i>
+                        <select id="reg-career-select" class="text-input" style="cursor: pointer; appearance: auto; background-color: #ffffff; color: var(--fg-primary); font-weight: 600;" onchange="wizardState.data.careerId = this.value; wizardState.data.careerName = this.options[this.selectedIndex].text;">
+                            <option value="upbc-mecatronica">Ing. Mecatrónica &amp; Automatización</option>
+                            <option value="it-innovation">Tecnologías de la Información e Innovación Digital</option>
+                            <option value="semiconductors">Semiconductores &amp; Microelectrónica</option>
+                            <option value="cybersecurity">Redes Inteligentes y Ciberseguridad</option>
+                            <option value="ai-ml">Inteligencia Artificial y Ciencia de Datos</option>
+                            <option value="electromobility">Electromovilidad &amp; Sistemas Automotrices</option>
+                            <option value="aerospace">Manufactura Aeronáutica &amp; Aeroespacial</option>
+                            <option value="industrial-operations">Ingeniería Industrial y Operaciones</option>
+                            <option value="energy-renewables">Energías Renovables y Sustentabilidad</option>
+                            <option value="biotechnology">Biotecnología &amp; Dispositivos Médicos</option>
+                            <option value="business-leadership">Negocios Internacionales &amp; Liderazgo Técnico</option>
+                        </select>
+                    </div>
+                </div>
+
+                <details style="margin-top:8px; padding:10px 14px; border-radius:12px; background:#f8fafc; border:1px solid #e2e8f0;">
+                    <summary style="cursor:pointer; font-size:0.84rem; font-weight:700; color:#334155;">¿Tienes código de grupo de tu docente? (Opcional)</summary>
+                    <div class="text-input-wrapper" style="margin-top:10px;">
+                        <i class="fa-solid fa-key"></i>
+                        <input type="text" id="inp-class-code-fast" class="text-input" placeholder="ej. STEM-2026-A1" oninput="wizardState.data.classCode = this.value.trim().toUpperCase(); wizardState.data.hasCode = !!wizardState.data.classCode;">
+                    </div>
+                </details>
+            </section>
+
+            <!-- ================= STEP 3: PUNTO DE PARTIDA & CREDENCIAL (Phase P4.1) ================= -->
+            <section class="question-step" id="step-3">
+                <span class="step-tag" id="tag-step-3"><i class="fa-solid fa-shield-halved"></i> Paso 3 de 3</span>
+                <h2 class="question-title" id="title-step-3">¡Tu cuenta está lista! Elige cómo empezar</h2>
+                <p class="question-subtitle" id="subtitle-step-3">Revisa tu credencial estudiantil y selecciona tu punto de partida. Puedes cambiar tu carrera o hacer el diagnóstico en cualquier momento.</p>
+
+                <!-- Holographic Pass Card -->
+                <div class="credential-pass-card">
+                    <div class="pass-header">
+                        <div class="pass-header-meta">
+                            <div>
+                                <div style="font-size: 0.85rem; font-weight: 800; letter-spacing: -0.02em;">stem<span style="color:var(--sky-500);">OS</span>™ LXP INDUSTRIAL PASS</div>
+                                <div style="font-size: 0.68rem; color: var(--teal-500); font-family: 'JetBrains Mono', monospace;">W3C OPEN BADGES 3.0 · PERFIL ESTUDIANTIL</div>
+                            </div>
+                        </div>
+                        <div class="pass-folio" id="pass-folio-display">FOLIO: STEMOS-2026-DEMO</div>
+                    </div>
+
+                    <div class="pass-student-name" id="pass-name-display">Estudiante stemOS</div>
+                    <div class="pass-student-email" id="pass-email-display">matricula@institucion.edu.mx</div>
+
+                    <div class="pass-grid">
+                        <div>
+                            <div class="pass-metric-label">CARRERA / TRACK</div>
+                            <div class="pass-metric-value" id="pass-career-display">Ing. Mecatrónica</div>
+                        </div>
+                        <div>
+                            <div class="pass-metric-label">HORAS CURRICULARES</div>
+                            <div class="pass-metric-value highlight" id="pass-hours-display">Ruta Modular (60h – 240h)</div>
+                        </div>
+                        <div>
+                            <div class="pass-metric-label">INSTITUCIÓN</div>
+                            <div class="pass-metric-value" id="pass-campus-display">Estudiante Independiente</div>
+                        </div>
+                        <div>
+                            <div class="pass-metric-label">COHORTE</div>
+                            <div class="pass-metric-value" id="pass-cohort-display">Estudio Independiente</div>
+                        </div>
+                    </div>
+                    <div style="display:none;">
+                        <span id="pass-stage-display"></span>
+                        <span id="pass-hub-display"></span>
+                        <span id="pass-mentor-display"></span>
+                        <span id="pass-immersion-display"></span>
+                    </div>
+                </div>
+
+                <!-- Step 3 Decision: 1 Primary CTA + 1 Ghost CTA (Rule 4.1 & P4.1) -->
+                <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:20px;">
+                    <button type="button" id="btn-start-placement-step3" onclick="launchStudentJourney('placement')" style="flex:1 1 240px; min-height:48px; padding:12px 22px; border-radius:12px; border:none; background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; font-size:0.94rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 6px 18px rgba(2,132,199,0.3);">
+                        <i class="fa-solid fa-bolt" aria-hidden="true"></i> Haz tu diagnóstico rápido (15 min)
+                    </button>
+                    <button type="button" id="btn-start-a1-step3" onclick="launchStudentJourney('app')" style="flex:1 1 200px; min-height:48px; padding:12px 20px; border-radius:12px; border:1.5px solid #cbd5e1; background:transparent; color:#334155; font-size:0.9rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> Empieza desde A1 (Principiante)
+                    </button>
                 </div>
             </section>
 
-            <!-- ================= STEP 3: CAREER TRACK ================= -->
-            <section class="question-step" id="step-3">
-                <span class="step-tag" id="tag-step-3"><i class="fa-solid fa-compass-drafting"></i> Question 03</span>
-                <h2 class="question-title" id="title-step-3">What is your degree program & career track?</h2>
-                <p class="question-subtitle" id="subtitle-step-3">Select your career and modality. Your academic transcript adapts dynamically to your engineering specialization and elective tracks.</p>
-
-                <!-- Program Modality Toggle (Ingeniería/Licenciatura vs. TSU) -->
-                <div id="degree-modality-wrapper" style="margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-                    <span id="lbl-degree-modality" style="font-size: 0.8rem; font-weight: 600; color: var(--fg-secondary); text-transform: uppercase; letter-spacing: 0.5px;">Nivel Académico:</span>
-                    <button type="button" class="modality-pill active" id="pill-degree-lic" onclick="setDegreeModality('lic')">
-                        <i class="fa-solid fa-graduation-cap"></i> <span id="lbl-pill-lic">Ingeniería / Licenciatura (Profesional)</span>
-                    </button>
-                    <button type="button" class="modality-pill" id="pill-degree-tsu" onclick="setDegreeModality('tsu')">
-                        <i class="fa-solid fa-certificate"></i> <span id="lbl-pill-tsu">Técnico Superior Universitario (TSU - Convocatoria 2026)</span>
-                    </button>
+            <!-- Legacy sections 4..7 retired cleanly (hidden fallback container for backward DOM compatibility) -->
+            <div style="display:none;" aria-hidden="true">
+                <section id="step-3-legacy">
+                <div id="degree-modality-wrapper">
+                    <span id="lbl-degree-modality"></span>
+                    <button type="button" id="pill-degree-lic"></button>
+                    <button type="button" id="pill-degree-tsu"></button>
                 </div>
-
-                <!-- TSU Specialty Selector (Dynamic when TSU is selected) -->
-                <div id="tsu-specialty-picker" style="display: none; margin-bottom: 16px; padding: 14px 18px; border-radius: 12px; background: rgba(2, 132, 199, 0.06); border: 1px solid rgba(2, 132, 199, 0.25);">
-                    <div style="font-size: 0.78rem; font-weight: 700; color: var(--sky-600); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display:flex; align-items:center; gap:6px;">
-                        <i class="fa-solid fa-route"></i> <span id="lbl-tsu-specialty-title">Especialidad Oficial de TSU (Marco Curricular DGUTyP 2026):</span>
-                    </div>
-                    <div id="tsu-specialty-pills" style="display: flex; flex-wrap: wrap; gap: 8px;">
-                        <!-- Injected dynamically based on selected career -->
+                <div id="tsu-specialty-picker">
+                    <span id="lbl-tsu-specialty-title"></span>
+                    <div id="tsu-specialty-pills"></div>
+                </div>
                     </div>
                 </div>
 
@@ -1717,60 +1804,12 @@
                 </div>
             </section>
 
-            <!-- ================= STEP 7: AUTHORIZE PASS ================= -->
-            <section class="question-step" id="step-7">
-                <span class="step-tag" id="tag-step-7"><i class="fa-solid fa-shield-halved"></i> Question 07</span>
-                <h2 class="question-title" id="title-step-7">Authorization Granted: Your Student Credential is Ready!</h2>
-                <p class="question-subtitle" id="subtitle-step-7">Review your enrollment summary. Your personalized technical English curriculum is provisioned and ready to launch.</p>
+            <!-- ================= LEGACY STEP 7 RETIRED INTO STEP 3 ================= -->
+            <section class="question-step" id="step-7-retired"></section>
+            </div>
 
-                <!-- Holographic Pass Card -->
-                <div class="credential-pass-card">
-                    <div class="pass-header">
-                        <div class="pass-header-meta">
-                            <div>
-                                <div style="font-size: 0.85rem; font-weight: 800; letter-spacing: -0.02em;">stem<span style="color:var(--sky-500);">OS</span>™ LXP INDUSTRIAL PASS</div>
-                                <div style="font-size: 0.68rem; color: var(--teal-500); font-family: 'JetBrains Mono', monospace;">W3C OPEN BADGES 3.0 · PERFIL ESTUDIANTIL</div>
-                            </div>
-                        </div>
-                        <div class="pass-folio" id="pass-folio-display">FOLIO: STEMOS-2026-DEMO</div>
-                    </div>
-
-                    <div class="pass-student-name" id="pass-name-display">Estudiante stemOS</div>
-                    <div class="pass-student-email" id="pass-email-display">matricula@institucion.edu.mx • ID: 2026-STEM</div>
-
-                    <div class="pass-grid">
-                        <div>
-                            <div class="pass-metric-label">CAREER TRACK</div>
-                            <div class="pass-metric-value" id="pass-career-display">Ing. Mecatrónica</div>
-                        </div>
-                        <div>
-                            <div class="pass-metric-label">CURRICULAR HOURS</div>
-                            <div class="pass-metric-value highlight" id="pass-hours-display">Modular Path (60h – 240h)</div>
-                        </div>
-                        <div>
-                            <div class="pass-metric-label">ACADEMIC STAGE</div>
-                            <div class="pass-metric-value" id="pass-stage-display">Mid Stage (4°–6°)</div>
-                        </div>
-                        <div>
-                            <div class="pass-metric-label">SUBSYSTEM & CAMPUS</div>
-                            <div class="pass-metric-value" id="pass-campus-display">Campus Universitario</div>
-                        </div>
-                        <div>
-                            <div class="pass-metric-label">REGIONAL INDUSTRIAL HUB</div>
-                            <div class="pass-metric-value" id="pass-hub-display">Saltillo-Ramos / Mty</div>
-                        </div>
-                        <div>
-                            <div class="pass-metric-label">CLASS COHORT & INSTRUCTOR</div>
-                            <div class="pass-metric-value" id="pass-cohort-display">Independent Study Track</div>
-                        </div>
-                    </div>
-
-                    <div class="pass-footer">
-                        <span><i class="fa-solid fa-shield-cat"></i> AI MENTOR: <strong id="pass-mentor-display" style="color: #0f172a;">Chief Autonomous Systems Mentor</strong></span>
-                        <span>IMMERSION: <strong id="pass-immersion-display" style="color: #f59e0b;"><i class="fa-solid fa-clock"></i> PENDIENTE (Requiere Placement Test)</strong></span>
-                    </div>
-                </div>
-            </section>
+            <!-- Inline Accessible Feedback Banner (Zero native alert() — Phase P4.1) -->
+            <div id="reg-inline-feedback" role="alert" aria-live="polite" style="display:none; margin: 14px 0 6px; padding: 12px 16px; border-radius: 12px; font-size: 0.86rem; font-weight: 600;"></div>
 
             <!-- Wizard Bottom Action Bar -->
             <div class="wizard-actions">
@@ -1866,10 +1905,10 @@
     <script>
         'use strict';
 
-        // ── Wizard State & Data Model ──
+        // ── Wizard State & Data Model (3 Agile Steps — Phase P4.1) ──
         const wizardState = {
             currentStep: 1,
-            totalSteps: 7,
+            totalSteps: 3,
             data: {
                 fullName: '',
                 email: '',
@@ -3207,50 +3246,151 @@
             return String(str || '').replace(/[<>]/g, '').trim();
         }
 
-        // ── Step Navigation & Validation ──
-        function nextStep() {
-            const s = wizardState.currentStep;
+        // ── Inline Accessible Feedback + Password Reset + Independent Student Helpers (Phase P4.1) ──
+        function showRegisterFeedback(msg, tone = 'error') {
+            const box = document.getElementById('reg-inline-feedback');
+            if (!box) return;
+            if (!msg) {
+                box.style.display = 'none';
+                box.textContent = '';
+                return;
+            }
+            const styles = {
+                error: { bg: '#fef2f2', border: '#fecaca', color: '#991b1b' },
+                success: { bg: '#f0fdf4', border: '#bbf7d0', color: '#166534' },
+                info: { bg: '#f0f9ff', border: '#bae6fd', color: '#0369a1' }
+            };
+            const st = styles[tone] || styles.info;
+            box.style.display = 'block';
+            box.style.background = st.bg;
+            box.style.border = `1px solid ${st.border}`;
+            box.style.color = st.color;
+            box.textContent = msg;
+        }
 
-            // Step 1 Validation
+        function selectIndependentStudentContext() {
+            const sel = document.getElementById('inp-campus');
+            if (sel) {
+                sel.value = 'Continuar sin selección de Universidad / Estudio Independiente';
+                if (typeof handleCampusDropdownChange === 'function') {
+                    handleCampusDropdownChange(sel.value);
+                }
+            }
+            wizardState.data.subsystem = 'latam';
+            wizardState.data.campus = 'Estudiante Independiente';
+            showRegisterFeedback('Perfil configurado como Estudiante Independiente.', 'success');
+        }
+
+        async function handleForgotPassword() {
+            const emailEl = document.getElementById('inp-email');
+            const email = emailEl ? emailEl.value.trim() : '';
+            if (!email || !email.includes('@')) {
+                showRegisterFeedback('Escribe primero tu correo electrónico arriba para enviarte el enlace de recuperación.', 'error');
+                if (emailEl) emailEl.focus();
+                return;
+            }
+            if (typeof firebase === 'undefined' || typeof firebase.auth !== 'function') {
+                showRegisterFeedback('El servicio de autenticación no está disponible en modo sin conexión.', 'info');
+                return;
+            }
+            try {
+                if (window.STEMOS_FIREBASE_CONFIG && typeof window.STEMOS_FIREBASE_CONFIG.init === 'function') {
+                    window.STEMOS_FIREBASE_CONFIG.init();
+                }
+                await firebase.auth().sendPasswordResetEmail(email);
+                showRegisterFeedback(`Enviamos un correo de recuperación a ${email}. Revisa tu bandeja de entrada o spam.`, 'success');
+            } catch (err) {
+                showRegisterFeedback(`No se pudo enviar el enlace de recuperación: ${err && err.message ? err.message : 'verifica tu correo.'}`, 'error');
+            }
+        }
+
+        async function ensureEmailPasswordAccountIfProvided() {
+            const pwdEl = document.getElementById('inp-password');
+            const password = pwdEl ? pwdEl.value.trim() : '';
+            const email = wizardState.data.email;
+            if (!password || !email || wizardState.data.uid) return true;
+            if (password.length < 6) {
+                showRegisterFeedback('La contraseña debe tener al menos 6 caracteres (o déjala vacía para continuar con Google / modo local).', 'error');
+                if (pwdEl) pwdEl.focus();
+                return false;
+            }
+            if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function') {
+                try {
+                    if (window.STEMOS_FIREBASE_CONFIG && typeof window.STEMOS_FIREBASE_CONFIG.init === 'function') {
+                        window.STEMOS_FIREBASE_CONFIG.init();
+                    }
+                    const cred = await firebase.auth().createUserWithEmailAndPassword(email, password);
+                    if (cred && cred.user) {
+                        wizardState.data.uid = cred.user.uid;
+                        wizardState.data.ssoProvider = 'password';
+                        if (wizardState.data.fullName && typeof cred.user.updateProfile === 'function') {
+                            cred.user.updateProfile({ displayName: wizardState.data.fullName }).catch(() => {});
+                        }
+                        if (typeof cred.user.sendEmailVerification === 'function') {
+                            cred.user.sendEmailVerification().catch(() => {});
+                        }
+                    }
+                } catch (err) {
+                    if (err && err.code === 'auth/email-already-in-use') {
+                        try {
+                            const signInCred = await firebase.auth().signInWithEmailAndPassword(email, password);
+                            if (signInCred && signInCred.user) {
+                                wizardState.data.uid = signInCred.user.uid;
+                                wizardState.data.ssoProvider = 'password';
+                                return true;
+                            }
+                        } catch (_) {
+                            showRegisterFeedback('Este correo ya tiene una cuenta registrada. Usa tu contraseña correcta o presiona "¿Olvidaste tu contraseña?".', 'error');
+                            return false;
+                        }
+                    } else {
+                        showRegisterFeedback(`No se pudo crear la cuenta: ${err && err.message ? err.message : 'revisa tus datos.'}`, 'error');
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        // ── Step Navigation & Validation (Zero native alert() — Phase P4.1) ──
+        async function nextStep() {
+            const s = wizardState.currentStep;
+            showRegisterFeedback('');
+
+            // Step 1 Validation (Cuenta)
             if (s === 1) {
                 const name = document.getElementById('inp-fullname').value.trim();
                 const email = document.getElementById('inp-email').value.trim();
                 if (!name || name.length < 3) {
-                    alert('Please enter your full legal name (at least 3 characters) to proceed.');
+                    showRegisterFeedback('Ingresa tu nombre completo (mínimo 3 caracteres) para continuar.', 'error');
                     document.getElementById('inp-fullname').focus();
                     return;
                 }
                 if (!email || !email.includes('@') || !email.includes('.')) {
-                    alert('Please enter a valid institutional or academic email address.');
+                    showRegisterFeedback('Ingresa un correo electrónico válido para guardar tu progreso.', 'error');
                     document.getElementById('inp-email').focus();
                     return;
                 }
                 wizardState.data.fullName = sanitizeText(name);
                 wizardState.data.email = sanitizeText(email);
                 wizardState.data.matricula = sanitizeText(document.getElementById('inp-matricula').value);
+                const authOk = await ensureEmailPasswordAccountIfProvided();
+                if (!authOk) return;
             }
 
-            // Step 2 Validation
+            // Step 2 Validation (Contexto académico)
             if (s === 2) {
-                const campus = document.getElementById('inp-campus').value.trim();
-                if (!campus) {
-                    alert('Please specify your institution or campus name (e.g. TecNM Campus Saltillo).');
-                    document.getElementById('inp-campus').focus();
-                    return;
-                }
-                wizardState.data.campus = sanitizeText(campus);
-            }
-
-            // Step 6 Validation
-            if (s === 6 && wizardState.data.hasCode) {
-                const code = document.getElementById('inp-class-code').value.trim();
-                if (!code) {
-                    alert('Please enter your class code or choose "No, I am enrolling independently".');
-                    return;
+                const campusEl = document.getElementById('inp-campus');
+                const campus = campusEl ? campusEl.value.trim() : 'Estudiante Independiente';
+                wizardState.data.campus = sanitizeText(campus || 'Estudiante Independiente');
+                const careerSel = document.getElementById('reg-career-select');
+                if (careerSel && careerSel.value) {
+                    wizardState.data.careerId = careerSel.value;
+                    wizardState.data.careerName = careerSel.options[careerSel.selectedIndex].text;
                 }
             }
 
-            // Advance Step
+            // Advance Step (1 -> 2 -> 3)
             if (s < wizardState.totalSteps) {
                 goToStep(s + 1);
             } else {
@@ -3308,31 +3448,16 @@
             const btnNext = document.getElementById('btn-next');
             const hint = document.getElementById('enter-key-hint');
 
-            if (targetStep === 7) {
+            if (targetStep === wizardState.totalSteps) {
                 populateCredentialPass();
-                let hasPlacement = false;
-                try {
-                    const diag = JSON.parse(localStorage.getItem('stemos_placement_test') || '{}');
-                    if (diag && diag.result && diag.result.level) hasPlacement = true;
-                    if (localStorage.getItem('stemos_placement_completed') === 'true') hasPlacement = true;
-                    const profileObj = JSON.parse(localStorage.getItem('stemos_student_profile') || '{}');
-                    if (profileObj && profileObj.cefrLevel) hasPlacement = true;
-                } catch(e) {}
-
-                const isEs = (currentRegisterLang === 'es');
-                if (!hasPlacement) {
-                    btnNext.innerHTML = isEs ? '<i class="fa-solid fa-vial"></i> Iniciar Examen Diagnóstico (Placement Test)' : '<i class="fa-solid fa-vial"></i> Take Diagnostic Placement Test';
-                    btnNext.className = 'btn-wizard-next btn-wizard-launch';
-                    hint.innerHTML = isEs ? 'Presiona <span class="enter-key-badge">Enter ↵</span> para iniciar tu examen de nivel' : 'Press <span class="enter-key-badge">Enter ↵</span> to begin placement test';
-                } else {
-                    btnNext.innerHTML = isEs ? '<i class="fa-solid fa-rocket"></i> Autorizar e Iniciar Mundo' : '<i class="fa-solid fa-rocket"></i> Authorize & Launch World';
-                    btnNext.className = 'btn-wizard-next btn-wizard-launch';
-                    hint.innerHTML = isEs ? 'Presiona <span class="enter-key-badge">Enter ↵</span> para iniciar' : 'Press <span class="enter-key-badge">Enter ↵</span> to launch';
-                }
+                btnNext.style.display = 'none';
+                hint.style.display = 'none';
             } else {
-                btnNext.innerHTML = 'Continue <i class="fa-solid fa-arrow-right"></i>';
+                btnNext.style.display = 'inline-flex';
+                hint.style.display = '';
+                btnNext.innerHTML = 'Continuar <i class="fa-solid fa-arrow-right"></i>';
                 btnNext.className = 'btn-wizard-next';
-                hint.innerHTML = 'Press <span class="enter-key-badge">Enter ↵</span> to continue';
+                hint.innerHTML = 'Presiona <span class="enter-key-badge">Enter ↵</span> para continuar';
             }
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3431,7 +3556,7 @@
         }
 
         // ── Launch Student Journey & Confetti ──
-        function launchStudentJourney() {
+        function launchStudentJourney(forceDestination) {
             const d = wizardState.data;
 
             // Trigger Confetti Celebrations
@@ -3573,14 +3698,16 @@
             }
             btn.disabled = true;
 
-            // Redirect: If student has not completed placement test yet, route directly to placement.html
+            // Redirect according to Step 3 choice (or placement status)
             setTimeout(() => {
-                if (!hasPlacement) {
+                if (forceDestination === 'app') {
+                    window.location.href = 'app.html';
+                } else if (forceDestination === 'placement' || !hasPlacement) {
                     window.location.href = 'placement.html';
                 } else {
                     window.location.href = 'app.html';
                 }
-            }, 1200);
+            }, 900);
         }
 
         // Cross-Portal Theme Synchronizer (Fase 79)

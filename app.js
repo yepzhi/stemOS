@@ -843,29 +843,81 @@ document.addEventListener('DOMContentLoaded', () => {
         chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
     }
 
+    let _tutorProgressInterval = null;
+
     function showTypingIndicator() {
+        removeTypingIndicator();
         const typingDiv = document.createElement('div');
         typingDiv.className = 'chat-message bot';
         typingDiv.id = 'tutor-typing';
+        const stages = [
+            'Conectando con Tutor IA…',
+            'Evaluando vocabulario técnico…',
+            'Preparando retroalimentación socrática…'
+        ];
         typingDiv.innerHTML = `
             <div class="avatar">F</div>
-            <div class="message-bubble" style="padding: 10px 20px; display:inline-flex; align-items:center; gap:8px;">
-                <span style="display:inline-flex; align-items:center; gap:4px;">
-                    <span style="width:7px; height:7px; border-radius:50%; background:#0284c7; display:inline-block; animation:typingBounce 1.4s infinite ease-in-out both; animation-delay:-0.32s;"></span>
-                    <span style="width:7px; height:7px; border-radius:50%; background:#0284c7; display:inline-block; animation:typingBounce 1.4s infinite ease-in-out both; animation-delay:-0.16s;"></span>
-                    <span style="width:7px; height:7px; border-radius:50%; background:#0284c7; display:inline-block; animation:typingBounce 1.4s infinite ease-in-out both;"></span>
-                </span>
-                <span style="font-style: italic; color: var(--text-secondary); font-size:0.9rem;">Analizando respuesta técnica...</span>
+            <div class="message-bubble" style="padding: 10px 16px; display:inline-flex; align-items:center; gap:10px;">
+                <progress class="loading-spinner" aria-label="Evaluando con IA"></progress>
+                <span id="tutor-typing-stage" style="font-style: italic; color: var(--text-secondary); font-size:0.88rem;">${stages[0]}</span>
+                <span id="tutor-typing-timer" style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; font-weight:700; color:#0284c7;">0s</span>
             </div>
         `;
         chatMessagesContainer.appendChild(typingDiv);
         chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+
+        const startedAt = Date.now();
+        _tutorProgressInterval = setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+            const timerEl = document.getElementById('tutor-typing-timer');
+            const stageEl = document.getElementById('tutor-typing-stage');
+            if (timerEl) timerEl.textContent = `${elapsed}s`;
+            if (stageEl) {
+                const idx = elapsed < 2 ? 0 : (elapsed < 5 ? 1 : 2);
+                stageEl.textContent = stages[idx];
+            }
+        }, 500);
     }
 
     function removeTypingIndicator() {
+        if (_tutorProgressInterval) {
+            clearInterval(_tutorProgressInterval);
+            _tutorProgressInterval = null;
+        }
         const typingDiv = document.getElementById('tutor-typing');
         if (typingDiv) typingDiv.remove();
     }
+
+    // Reusable AI Evaluation Progress Helper with Spinner, Elapsed Seconds & 8s Timeout (Phase P4.3)
+    window.runStemOSAiWithProgress = async function(triggerBtn, statusContainer, asyncTask, timeoutMs = 8000) {
+        const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
+        let secs = 0;
+        let timer = null;
+        if (triggerBtn) {
+            triggerBtn.disabled = true;
+            triggerBtn.innerHTML = '<progress class="loading-spinner" aria-label="Evaluando"></progress> Evaluando… (0s)';
+        }
+        if (statusContainer) {
+            statusContainer.textContent = 'Evaluando con motor IA (0s)…';
+        }
+        timer = setInterval(() => {
+            secs += 1;
+            if (triggerBtn) triggerBtn.innerHTML = `<progress class="loading-spinner" aria-label="Evaluando"></progress> Evaluando… (${secs}s)`;
+            if (statusContainer) statusContainer.textContent = `Evaluando con motor IA (${secs}s)…`;
+        }, 1000);
+        try {
+            const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('AI_EVAL_TIMEOUT')), timeoutMs)
+            );
+            return await Promise.race([Promise.resolve().then(asyncTask), timeoutPromise]);
+        } finally {
+            if (timer) clearInterval(timer);
+            if (triggerBtn) {
+                triggerBtn.disabled = false;
+                triggerBtn.innerHTML = origHtml;
+            }
+        }
+    };
 
     // Process Socratic Step
     function triggerFeynmanSocraticStep() {
@@ -1005,14 +1057,17 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Dynamic Socratic AI Tutor via Campus Mini PC or Gemini 2.5 Flash
+        // Dynamic Socratic AI Tutor via Campus Mini PC or Gemini 2.5 Flash (8s deterministic timeout fallback — Phase P4.3)
         if (typeof window.STEMOS_AI !== 'undefined' && typeof window.STEMOS_AI.chatTutor === 'function') {
             try {
-                const aiResponse = await window.STEMOS_AI.chatTutor(text, {
-                    trackId: chatState.trackId,
-                    modId: chatState.modId,
-                    modTitle: chatState.modTitle
-                });
+                const aiResponse = await Promise.race([
+                    window.STEMOS_AI.chatTutor(text, {
+                        trackId: chatState.trackId,
+                        modId: chatState.modId,
+                        modTitle: chatState.modTitle
+                    }),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('AI_TUTOR_TIMEOUT_8S')), 8000))
+                ]);
                 removeTypingIndicator();
                 chatState.step += 1;
                 chatInput.disabled = false;
@@ -4520,10 +4575,65 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.replace('/');
     };
 
-    // Firebase Auth Persistent Session Listener (Phase 86)
+    // Explicit Guest Mode & Optional Email Verification Banner Renderer (Phase P4.3)
+    function updateGuestModeBanner(user) {
+        const mount = document.getElementById('stemos-guest-mode-banner');
+        const connText = document.getElementById('header-connection-text');
+        if (!mount) return;
+        if (!user) {
+            if (connText) connText.textContent = 'Modo Invitado (solo en este dispositivo)';
+            mount.style.display = 'block';
+            mount.innerHTML = `
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 14px; border-radius:14px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:0.82rem;">
+                    <div style="display:inline-flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-user-clock" aria-hidden="true" style="color:#d97706;"></i>
+                        <span><strong>Modo Invitado:</strong> Tu avance solo se guarda en este dispositivo. Crea tu cuenta para respaldar tu progreso e insignias en la nube.</span>
+                    </div>
+                    <a href="register.html" style="min-height:40px; padding:6px 14px; border-radius:10px; background:#0284c7; color:#ffffff; font-weight:700; font-size:0.8rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
+                        <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Crear cuenta gratis
+                    </a>
+                </div>
+            `;
+            return;
+        }
+        if (connText) connText.textContent = `Sincronizado en la nube (${user.email || 'Cuenta activa'})`;
+        const isPasswordAccount = Array.isArray(user.providerData) && user.providerData.some(p => p && p.providerId === 'password');
+        if (!user.emailVerified && isPasswordAccount && !sessionStorage.getItem('stemos_verify_banner_dismissed')) {
+            mount.style.display = 'block';
+            mount.innerHTML = `
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 14px; border-radius:14px; background:#f0f9ff; border:1px solid #bae6fd; color:#0369a1; font-size:0.82rem;">
+                    <div style="display:inline-flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-envelope-circle-check" aria-hidden="true"></i>
+                        <span>Verifica tu correo <strong>${user.email || ''}</strong> para recuperar tu cuenta cuando lo necesites.</span>
+                    </div>
+                    <div style="display:inline-flex; align-items:center; gap:8px;">
+                        <button type="button" id="btn-resend-verify-email" style="min-height:38px; padding:6px 12px; border-radius:9px; border:1px solid #0284c7; background:#ffffff; color:#0284c7; font-weight:700; font-size:0.78rem; cursor:pointer;">Reenviar verificación</button>
+                        <button type="button" onclick="sessionStorage.setItem('stemos_verify_banner_dismissed','1'); document.getElementById('stemos-guest-mode-banner').style.display='none';" aria-label="Cerrar aviso" style="min-width:38px; min-height:38px; border:none; background:transparent; color:#64748b; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+            `;
+            const resendBtn = document.getElementById('btn-resend-verify-email');
+            if (resendBtn && typeof user.sendEmailVerification === 'function') {
+                resendBtn.onclick = () => {
+                    user.sendEmailVerification().then(() => {
+                        resendBtn.textContent = 'Enlace enviado ✓';
+                        resendBtn.disabled = true;
+                    }).catch(() => {
+                        resendBtn.textContent = 'Intenta más tarde';
+                    });
+                };
+            }
+        } else {
+            mount.style.display = 'none';
+            mount.innerHTML = '';
+        }
+    }
+
+    // Firebase Auth Persistent Session Listener (Phase 86 + P4.3 Guest Mode)
     if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function') {
         try {
             firebase.auth().onAuthStateChanged(async (user) => {
+                updateGuestModeBanner(user);
                 if (user) {
                     const realEmail = user.email || '';
                     const realName = user.displayName || (realEmail ? realEmail.split('@')[0] : 'Estudiante');
@@ -4582,7 +4692,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (typeof renderAllUnitsGrid === 'function') renderAllUnitsGrid(activeFilterCategory);
                 }
             });
-        } catch(e) {}
+        } catch(e) {
+            updateGuestModeBanner(null);
+        }
+    } else {
+        updateGuestModeBanner(null);
     }
 
     // Auto-initialize profile bridge on load
@@ -5284,7 +5398,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const btnEval8D = document.getElementById('btn-eval-8d');
         if (btnEval8D && !btnEval8D._bound) {
             btnEval8D._bound = true;
-            btnEval8D.addEventListener('click', () => evaluate8DReport(true));
+            btnEval8D.addEventListener('click', () => {
+                if (typeof window.runStemOSAiWithProgress === 'function') {
+                    window.runStemOSAiWithProgress(btnEval8D, null, async () => {
+                        await new Promise(r => setTimeout(r, 200));
+                        evaluate8DReport(true);
+                    }, 8000);
+                } else {
+                    evaluate8DReport(true);
+                }
+            });
         }
 
         const btnCopy8D = document.getElementById('btn-copy-8d');

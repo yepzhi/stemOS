@@ -1032,8 +1032,8 @@ export default {
       return jsonResponse({
         status: 'ok',
         service: 'stemos-edge-worker',
-        version: '7.0.0-p0',
-        phases: [89, 90, 91, 'P0'],
+        version: '7.0.0-production',
+        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5'],
         billingGuard: 'active',
         pricingMxn: { quarterly: STEMOS_PLANS.quarterly.minMxn, annual: STEMOS_PLANS.annual.minMxn }
       }, 200, origin);
