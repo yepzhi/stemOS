@@ -160,16 +160,14 @@ Cada fase es autocontenida, verificable con pruebas automatizadas y desplegable 
 
 ---
 
-### 🟡 FASE P3 — Coherencia Curricular Total (`16 Unidades` + `84 Clases 50m` + `34 Tracks ESP`)
+### ✅ FASE P3 — Coherencia Curricular Total (`16 Unidades` + `84 Clases 50m` + `34 Tracks ESP`) *(COMPLETADA)*
 **Meta:** Que cada número prometido en `index.html` exista y sea navegable sin contradicciones dentro de `app.html`.
-- [ ] **P3.1 Integrar las `84` Clases Modulares de 50 min (`mcer_classes_50m.js`) dentro de `app.js`:**
-  - Conectar `STEMOS_MCER_CLASSES_50M` en el detalle de cada unidad canónica (`#view-unit-detail`) para que el alumno vea sus 4–5 sesiones guiadas de 50 min (con acceso directo a la **PowerSheet imprimible** y **Slides** de cada clase) y activar realmente las **12 clases de Extensión `C1–C2`** cuando seleccione el chip `C1–C2 · Mastery (12)`.
-  - Alinear encabezados de `app.html:1155, 1251` a `MCER Tracks (A1–B2 + Extensión C1–C2 · 84 clases)`.
-- [ ] **P3.2 Resolver la discrepancia `33` vs `34` Tracks ESP y `19` rutas en `index.html`:**
-  - Auditar e incorporar el track #34 faltante en el catálogo de `courses` (o ajustar toda la comunicación al número real exacto de tracks publicados con contenido completo) y corregir la mención desactualizada `"19 rutas técnicas"` en `index.html`.
-- [ ] **P3.3 Pulido del Placement Test (`placement.html` + `content/placement_test.js`):**
-  - Sincronizar el copy (`app.html:1225`) con el número real de preguntas que presenta el examen adaptativo.
-  - Verificar que todos los reactivos de Listening reproduzcan su audio MP3 nativo (`pt-l01.mp3` a `pt-l10.mp3`) con controles de reproducción claros y fallback instantáneo a Piper/WebSpeech.
+- [x] **P3.1 Integrar las `84` Clases Modulares de 50 min (`mcer_classes_50m.js`) dentro de `app.js`:**
+  - Conectadas las sesiones guiadas de 50 min (`#mcer-unit-modular-classes-strip`) en `openMcerUnitModal` (`app.js`) con botones directos para **Practicar**, **PowerSheet imprimible** y **Slides** de cada clase, y actualizados los chips del filtro MCER (`Tronco A1–B2 (72 clases)`: `A1: 20`, `A2: 20`, `B1: 16`, `B2: 16` + `C1–C2 · Mastery (12)`).
+- [x] **P3.2 Resolver la discrepancia `33` vs `34` Tracks ESP y `19` rutas en `index.html`:**
+  - Corregidas las 6 menciones heredadas de `"19 rutas técnicas"` / `"19 ESP tracks"` → **`34`** (ES y EN) en `index.html`, y actualizado el FAQ en `app.html` para guiar al menú `Mi cuenta` → `Haz tu diagnóstico MCER` (32 reactivos de un banco de 68).
+- [x] **P3.3 Pulido del Placement Test (`placement.html` + `content/placement_test.js`):**
+  - Verificados los **11 MP3** nativos (`pt-test-audio.mp3` y `pt-l01.mp3`–`pt-l10.mp3`) + fallback automático a Piper/WebSpeech, eliminado el `alert()` nativo en `#btn-audio-test`, actualizado `sw.js` (`v6.13.0`) y creada la suite `scripts/test_phase_p3_curriculum_coherence.cjs` (`4/4`).
 
 ---
 

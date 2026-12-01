@@ -7289,6 +7289,46 @@ Nearshoring Center of Excellence • stemOS Certified`;
             };
         }
 
+        // Phase P3.1: Expose the unit's 4–5 modular 50-minute classes with direct PowerSheet & Slides links
+        const modularStrip = document.getElementById('mcer-unit-modular-classes-strip');
+        if (modularStrip) {
+            const childClasses = (!unit.isModularClass && window.STEMOS_MCER_CLASSES && typeof window.STEMOS_MCER_CLASSES.getClassesByUnit === 'function')
+                ? window.STEMOS_MCER_CLASSES.getClassesByUnit(unit.id)
+                : [];
+            if (childClasses && childClasses.length > 0) {
+                modularStrip.style.display = 'block';
+                modularStrip.innerHTML = `
+                    <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:#0284c7; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                        <span><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> ${childClasses.length} Sesiones Modulares de 50 min en esta unidad</span>
+                        <span style="color:#64748b; font-weight:600; text-transform:none;">PowerSheet imprimible y Slides por clase</span>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        ${childClasses.map((cls, idx) => {
+                            const safeId = String(cls.id || '').replace(/'/g, '');
+                            const safeTitle = String(cls.title || cls.id || '').replace(/</g, '&lt;');
+                            const psHref = `powersheet.html?lesson=${encodeURIComponent(cls.id)}`;
+                            const slidesBtn = cls.hasSlides
+                                ? `<button type="button" onclick="event.stopPropagation(); if(window.STEMOS_SLIDES && window.STEMOS_MCER_CLASSES){ window.STEMOS_SLIDES.openDeck(window.STEMOS_MCER_CLASSES.toRunnableUnit(window.STEMOS_MCER_CLASSES.getClassById('${safeId}')), { onStartDuo: () => window.startDuoLessonForUnit('${safeId}', 1) }); }" style="min-height:32px; padding:4px 8px; border-radius:7px; border:1px solid #c7d2fe; background:#eef2ff; color:#4338ca; font-size:0.72rem; font-weight:700; cursor:pointer;" title="Ver Slides de la clase"><i class="fa-solid fa-display" aria-hidden="true"></i> Slides</button>`
+                                : '';
+                            return `
+                                <div style="flex:1 1 210px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
+                                    <div style="font-size:0.78rem; font-weight:700; color:#0f172a; line-height:1.3;">${idx + 1}. ${safeTitle}</div>
+                                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                        <button type="button" onclick="window.startDuoLessonForUnit('${safeId}', 1)" style="min-height:32px; padding:4px 10px; border-radius:7px; border:none; background:#0284c7; color:#ffffff; font-size:0.72rem; font-weight:700; cursor:pointer;"><i class="fa-solid fa-play" aria-hidden="true"></i> Practica</button>
+                                        <a href="${psHref}" target="_blank" rel="noopener" style="min-height:32px; padding:4px 8px; border-radius:7px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-size:0.72rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;"><i class="fa-solid fa-print" aria-hidden="true"></i> PowerSheet</a>
+                                        ${slidesBtn}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                modularStrip.style.display = 'none';
+                modularStrip.innerHTML = '';
+            }
+        }
+
         // Setup Offline Download Button & 3-Day Expiry Check
         updateMcerOfflineButtonUI(unit.id);
 
