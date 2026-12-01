@@ -8,5 +8,8 @@
 /tracks /app.html 301
 /tracks/* /app.html 301
 /tracks.html /app.html 301
+/dev / 301
+/dev/* / 301
+/dev.html / 301
 /verify/* /verify.html 200
 /credentials/* /verify.html 200

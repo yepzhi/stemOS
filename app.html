@@ -299,7 +299,7 @@
         #nav-btn-tutor i { color: #db2777 !important; }
         #nav-btn-badges i { color: #d97706 !important; }
         #nav-btn-glossary i { color: #0d9488 !important; }
-        #btn-lock-backdoor i { color: #e11d48 !important; }
+        #btn-student-logout i { color: #e11d48 !important; }
         .ed-rail-btn.ed-toggle-btn i { color: #64748b !important; }
 
         .ed-rail-btn:hover {
@@ -858,7 +858,7 @@
         }
     </style>
 </head>
-<body class="backdoor-unlocked" data-aurora-full>
+<body data-aurora-full>
     <!-- ── Ambient Living Mesh Aura (Zero CPU, GPU-Accelerated) ── -->
     <div class="stemos-ambient-aura" aria-hidden="true">
         <div class="aura-orb aura-orb-1"></div>
@@ -929,10 +929,10 @@
                     <span class="ed-rail-label">Mi Perfil</span>
                     <span class="ed-rail-tooltip">Mi Perfil & Estadísticas</span>
                 </button>
-                <button class="ed-rail-btn" id="btn-lock-backdoor" title="Bloquear / Salir">
+                <button class="ed-rail-btn" id="btn-student-logout" title="Cerrar sesión">
                     <i class="fa-solid fa-arrow-right-from-bracket"></i>
                     <span class="ed-rail-label">Salir</span>
-                    <span class="ed-rail-tooltip">Bloquear / Salir</span>
+                    <span class="ed-rail-tooltip">Cerrar sesión</span>
                 </button>
             </div>
         </aside>
@@ -3923,7 +3923,7 @@
     <script src="/content/stemos_curriculum_config.js?v=2026.11.2" defer></script>
     <script src="/content/stemos_slides.js?v=2026.11.2" defer></script>
     <script src="/content/placement_test.js?v=1.0.0" defer></script>
-    <script src="/content/stemos_payments.js?v=1.2.0" defer></script>
+    <script src="/content/stemos_payments.js?v=2.0.0" defer></script>
     <script src="/content/stemos_skeleton.js?v=1.0.0" defer></script>
     <script src="/app.js?v=2026.11.25" defer></script>
     <script src="/world-map.js?v=2026.11.25" defer></script>
@@ -3947,94 +3947,6 @@
                 }
             });
         }
-    </script>
-
-    <!-- Backdoor + Scroll Dots Controller -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-
-            // ── Backdoor trigger (click the "O" in stemOS) ──────────────
-            const trigger = document.getElementById('backdoor-trigger');
-            if (trigger) {
-                trigger.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    document.documentElement.classList.add('backdoor-unlocked');
-                    localStorage.setItem('stemos_backdoor', 'true');
-                });
-            }
-
-            // ── Direct Enter via 3D World Button on Coming Soon ────────
-            const csBtnWorld = document.getElementById('cs-btn-enter-world');
-            if (csBtnWorld) {
-                csBtnWorld.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    document.documentElement.classList.add('backdoor-unlocked');
-                    localStorage.setItem('stemos_backdoor', 'true');
-                    if (typeof switchDashboardView === 'function') {
-                        switchDashboardView('world-map');
-                    } else {
-                        setTimeout(() => {
-                            const btnW = document.getElementById('nav-btn-world');
-                            if (btnW) btnW.click();
-                        }, 100);
-                    }
-                });
-            }
-
-            // ── Lock back by double-clicking the dashboard logo ─────────
-            const dbBrand = document.getElementById('dashboard-brand-logo');
-            if (dbBrand) {
-                dbBrand.addEventListener('dblclick', () => {
-                    localStorage.removeItem('stemos_backdoor');
-                    document.documentElement.classList.remove('backdoor-unlocked');
-                    window.location.reload();
-                });
-            }
-
-            // ── Scroll-progress hearts ─────────────────────────────────
-            const screen = document.getElementById('coming-soon-screen');
-            const dots = document.querySelectorAll('.cs-dot');
-            const sections = [
-                document.getElementById('cs-section-0'),
-                document.getElementById('cs-section-1'),
-                document.getElementById('cs-section-2'),
-            ];
-
-            function getActiveSection() {
-                const scrollMid = screen.scrollTop + screen.clientHeight / 2;
-                let best = 0;
-                sections.forEach((sec, i) => {
-                    if (!sec) return;
-                    const top = sec.offsetTop;
-                    const bot = top + sec.offsetHeight;
-                    if (scrollMid >= top && scrollMid < bot) best = i;
-                });
-                return best;
-            }
-
-            function updateDots() {
-                const active = getActiveSection();
-                dots.forEach((dot, i) => {
-                    dot.classList.toggle('active', i === active);
-                });
-            }
-
-            if (screen) {
-                screen.addEventListener('scroll', updateDots, { passive: true });
-                updateDots();
-
-                // Click on heart → scroll to section + pop animation
-                dots.forEach((dot, i) => {
-                    dot.addEventListener('click', () => {
-                        dot.classList.add('clicked');
-                        setTimeout(() => dot.classList.remove('clicked'), 450);
-                        if (sections[i]) {
-                            sections[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }
-                    });
-                });
-            }
-        });
     </script>
 
     <!-- Student Profile & Institutional Digital Pass Modal (Phase 86 - White Glassmorphic Bento Grid) -->

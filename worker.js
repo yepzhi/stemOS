@@ -316,8 +316,22 @@ async function handleAiProxy(request, env, origin, clientIp) {
 }
 
 /**
- * Phase 89.2: Stripe Checkout & Portal (/api/stripe/checkout, /api/stripe/portal)
+ * Phase 89.2 + Phase P0: Unified Pricing, Stripe Checkout, Session Verification & Institutional Vouchers
+ * (/api/stripe/checkout, /api/stripe/verify-session, /api/stripe/portal, /api/vouchers/redeem)
  */
+const STEMOS_PLANS = {
+  quarterly: { id: 'individual_quarterly', minMxn: 69, days: 120, label: 'Plan Cuatrimestral (4 meses)' },
+  annual: { id: 'individual_annual', minMxn: 199, days: 365, label: 'Plan Anual (12 meses)' }
+};
+
+function resolvePlanFromAmount(amountMxn, requestedPlan = '') {
+  const normalizedPlan = String(requestedPlan || '').trim().toLowerCase();
+  if (normalizedPlan === 'annual' || normalizedPlan === 'individual_annual' || amountMxn >= STEMOS_PLANS.annual.minMxn) {
+    return STEMOS_PLANS.annual;
+  }
+  return STEMOS_PLANS.quarterly;
+}
+
 async function handleStripeCheckout(request, env, origin, clientIp) {
   if (request.method !== 'POST') {
     return jsonResponse({ error: 'Method not allowed' }, 405, origin);
@@ -325,7 +339,7 @@ async function handleStripeCheckout(request, env, origin, clientIp) {
 
   const rl = checkRateLimit(clientIp, 'stripe', 15);
   if (!rl.allowed) {
-    return jsonResponse({ error: 'Too many checkout attempts. Please wait.' }, 429, origin);
+    return jsonResponse({ error: 'Demasiados intentos de pago. Espera unos minutos antes de reintentar.' }, 429, origin);
   }
 
   let body;
@@ -335,31 +349,37 @@ async function handleStripeCheckout(request, env, origin, clientIp) {
     return jsonResponse({ error: 'Invalid JSON payload' }, 400, origin);
   }
 
-  const rawAmount = parseInt(body.customAmount, 10) || 49;
-  // Anti-Runaway & Pricing Guard: enforce $49 MXN floor and $10,000 MXN ceiling
-  const boundedAmountMxn = Math.min(10000, Math.max(49, rawAmount));
-  const userId = String(body.userId || 'std_anonymous').slice(0, 128);
+  const rawAmount = parseInt(body.customAmount, 10) || STEMOS_PLANS.quarterly.minMxn;
+  // Anti-Runaway & Pricing Guard: enforce $69 MXN quarterly floor and $10,000 MXN ceiling
+  const boundedAmountMxn = Math.min(10000, Math.max(STEMOS_PLANS.quarterly.minMxn, rawAmount));
+  const selectedPlan = resolvePlanFromAmount(boundedAmountMxn, body.plan);
+  const voluntaryContributionMxn = Math.max(0, boundedAmountMxn - selectedPlan.minMxn);
+  const verifiedToken = await verifyFirebaseIdToken(request, env);
+  const userId = String((verifiedToken && verifiedToken.sub) || body.userId || 'std_anonymous').slice(0, 128);
 
   if (!env.STRIPE_SECRET_KEY) {
     return jsonResponse({
-      error: 'Stripe gateway secret is not configured on the edge worker. Please use SPEI transfer or an institutional scholarship folio.',
+      error: 'La pasarela Stripe está en configuración. Usa tu código de beca institucional o intenta más tarde.',
       code: 'STRIPE_UNCONFIGURED',
-      amountMxn: boundedAmountMxn
+      amountMxn: boundedAmountMxn,
+      plan: selectedPlan.id
     }, 503, origin);
   }
 
   try {
     const params = new URLSearchParams();
     params.append('mode', 'payment');
-    params.append('success_url', 'https://stemos.org/app?payment=success&session_id={CHECKOUT_SESSION_ID}');
-    params.append('cancel_url', 'https://stemos.org/app?payment=cancelled');
+    params.append('success_url', 'https://stemos.org/app.html?payment=success&session_id={CHECKOUT_SESSION_ID}');
+    params.append('cancel_url', 'https://stemos.org/app.html?payment=cancelled');
     params.append('client_reference_id', userId);
     params.append('line_items[0][price_data][currency]', 'mxn');
     params.append('line_items[0][price_data][unit_amount]', String(boundedAmountMxn * 100));
-    params.append('line_items[0][price_data][product_data][name]', 'stemOS Pro — Suscripción Estudiantil (240h MCER + 16 Estaciones)');
+    params.append('line_items[0][price_data][product_data][name]', `stemOS Pro — ${selectedPlan.label} (MCER + Tracks ESP)`);
     params.append('line_items[0][quantity]', '1');
     params.append('metadata[userId]', userId);
-    params.append('metadata[voluntaryContributionMxn]', String(Math.max(0, boundedAmountMxn - 49)));
+    params.append('metadata[plan]', selectedPlan.id);
+    params.append('metadata[durationDays]', String(selectedPlan.days));
+    params.append('metadata[voluntaryContributionMxn]', String(voluntaryContributionMxn));
 
     const sRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
@@ -371,12 +391,204 @@ async function handleStripeCheckout(request, env, origin, clientIp) {
     });
     const sData = await sRes.json();
     if (sRes.ok && sData.url) {
-      return jsonResponse({ url: sData.url, sessionId: sData.id }, 200, origin);
+      return jsonResponse({ url: sData.url, sessionId: sData.id, plan: selectedPlan.id, durationDays: selectedPlan.days }, 200, origin);
     }
     return jsonResponse({ error: sData?.error?.message || 'Stripe session creation failed' }, 502, origin);
   } catch (err) {
     return jsonResponse({ error: 'Stripe gateway unreachable' }, 502, origin);
   }
+}
+
+async function handleStripeVerifySession(request, env, origin, clientIp) {
+  if (request.method !== 'GET') {
+    return jsonResponse({ error: 'Method not allowed' }, 405, origin);
+  }
+  const rl = checkRateLimit(clientIp, 'stripe_verify', 30);
+  if (!rl.allowed) {
+    return jsonResponse({ error: 'Too many session verification attempts' }, 429, origin);
+  }
+  if (!env.STRIPE_SECRET_KEY) {
+    return jsonResponse({ verified: false, code: 'STRIPE_UNCONFIGURED', error: 'Stripe verification is not configured.' }, 503, origin);
+  }
+  const url = new URL(request.url);
+  const sessionId = String(url.searchParams.get('session_id') || '').trim();
+  if (!/^cs_(?:live|test)_[a-zA-Z0-9_]{10,120}$/.test(sessionId)) {
+    return jsonResponse({ verified: false, error: 'Invalid Stripe session_id format' }, 400, origin);
+  }
+
+  try {
+    const sRes = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'GET',
+      headers: { 'Authorization': `Bearer ${env.STRIPE_SECRET_KEY}` }
+    });
+    const session = await sRes.json();
+    if (!sRes.ok) {
+      return jsonResponse({ verified: false, error: session?.error?.message || 'Unable to verify checkout session' }, 400, origin);
+    }
+    const isPaid = session.payment_status === 'paid';
+    const amountMxn = Math.round((Number(session.amount_total) || 0) / 100);
+    const planObj = resolvePlanFromAmount(amountMxn, session.metadata?.plan);
+    const durationDays = Math.max(30, Math.min(730, parseInt(session.metadata?.durationDays, 10) || planObj.days));
+    const paidAt = new Date().toISOString();
+    const expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
+
+    if (!isPaid) {
+      return jsonResponse({ verified: false, paymentStatus: session.payment_status || 'unpaid', error: 'El pago aún no ha sido liquidado en Stripe.' }, 402, origin);
+    }
+
+    return jsonResponse({
+      verified: true,
+      status: 'ACTIVE',
+      plan: session.metadata?.plan || planObj.id,
+      durationDays,
+      amountReceived: amountMxn,
+      voluntaryContribution: Math.max(0, parseInt(session.metadata?.voluntaryContributionMxn, 10) || 0),
+      method: 'Stripe Checkout (Verificado)',
+      transactionId: session.id,
+      paidAt,
+      expiresAt,
+      benefits: 'ALL_MCER_AND_ESP_TRACKS'
+    }, 200, origin);
+  } catch (_) {
+    return jsonResponse({ verified: false, error: 'Stripe verification gateway unreachable' }, 502, origin);
+  }
+}
+
+/**
+ * Phase P0: Server-Side Fail-Closed Institutional Scholarship / Voucher Redemption (/api/vouchers/redeem)
+ * Validates codes against either:
+ *   1) env.INSTITUTIONAL_VOUCHERS_JSON (JSON object map of active codes -> { institution, days, expiresAt, active })
+ *   2) Cryptographically signed HMAC codes: PREFIX-YYYY-SEQ-SIG8 (verified via VOUCHER_HMAC_SECRET / CREDENTIAL_SIGNING_SECRET)
+ */
+async function handleVoucherRedeem(request, env, origin, clientIp) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ valid: false, error: 'Method not allowed' }, 405, origin);
+  }
+
+  const rl = checkRateLimit(clientIp, 'voucher_redeem', 10);
+  if (!rl.allowed) {
+    return jsonResponse({
+      valid: false,
+      code: 'RATE_LIMITED',
+      error: 'Demasiados intentos de validación de beca. Espera unos minutos antes de reintentar.',
+      retryAfterSeconds: rl.retryAfterSec
+    }, 429, origin, { 'Retry-After': String(rl.retryAfterSec) });
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch (_) {
+    return jsonResponse({ valid: false, error: 'Invalid JSON payload' }, 400, origin);
+  }
+
+  const rawCode = String(body.code || '').trim().toUpperCase();
+  if (!rawCode || rawCode.length < 6 || rawCode.length > 48 || !/^[A-Z0-9-]+$/.test(rawCode)) {
+    return jsonResponse({
+      valid: false,
+      code: 'INVALID_FORMAT',
+      error: 'Formato de código inválido. Verifica el folio proporcionado por tu institución (ej. STEM-2026-XXXX-XXXXXXXX).'
+    }, 400, origin);
+  }
+
+  const verifiedToken = await verifyFirebaseIdToken(request, env);
+  const userId = String((verifiedToken && verifiedToken.sub) || body.userId || 'std_anonymous').slice(0, 128);
+  const hmacSecret = env.VOUCHER_HMAC_SECRET || env.CREDENTIAL_SIGNING_SECRET || env.WEBCERT_SERVER_SECRET || '';
+  const hasAllowlist = Boolean(env.INSTITUTIONAL_VOUCHERS_JSON && String(env.INSTITUTIONAL_VOUCHERS_JSON).trim().length > 2);
+
+  // Fail closed when neither allowlist nor cryptographic secret is configured on the Worker
+  if (!hasAllowlist && !hmacSecret) {
+    return jsonResponse({
+      valid: false,
+      code: 'VOUCHER_SERVICE_UNCONFIGURED',
+      error: 'El servicio de validación de becas institucionales está en configuración en el servidor. Contacta a tu coordinación académica.'
+    }, 503, origin);
+  }
+
+  let matchedInstitution = null;
+  let durationDays = 180;
+  let planId = 'institutional_voucher';
+
+  // 1. Check explicit institutional allowlist map in Worker secrets (INSTITUTIONAL_VOUCHERS_JSON)
+  if (hasAllowlist) {
+    try {
+      const parsed = JSON.parse(env.INSTITUTIONAL_VOUCHERS_JSON);
+      const entry = parsed && typeof parsed === 'object' ? parsed[rawCode] : null;
+      if (entry && entry.active !== false) {
+        if (entry.expiresAt && new Date(entry.expiresAt).getTime() < Date.now()) {
+          return jsonResponse({
+            valid: false,
+            code: 'VOUCHER_EXPIRED',
+            error: 'Este código de beca institucional ya expiró. Solicita una renovación a tu coordinación académica.'
+          }, 403, origin);
+        }
+        matchedInstitution = String(entry.institution || 'Institución Aliada stemOS').slice(0, 120);
+        durationDays = Math.max(30, Math.min(730, parseInt(entry.days, 10) || 180));
+        planId = String(entry.plan || 'institutional_voucher').slice(0, 48);
+      }
+    } catch (_) {
+      // Malformed JSON env fails closed for allowlist branch
+    }
+  }
+
+  // 2. Check HMAC-signed institutional voucher format: PREFIX-YYYY-BODY-SIG8
+  if (!matchedInstitution && hmacSecret) {
+    const parts = rawCode.split('-');
+    if (parts.length >= 4) {
+      const providedSig = parts[parts.length - 1];
+      const basePayload = parts.slice(0, -1).join('-');
+      if (/^[A-F0-9]{8}$/.test(providedSig)) {
+        const expectedFull = await hmacSha256Hex(hmacSecret, `STEMOS_VOUCHER|${basePayload}`);
+        const expectedSig8 = expectedFull.slice(0, 8).toUpperCase();
+        if (timingSafeEqualHex(expectedSig8, providedSig)) {
+          const prefixMap = {
+            UPBC: 'Universidad Politécnica de Baja California',
+            TECNM: 'Tecnológico Nacional de México',
+            UTT: 'Universidad Tecnológica de Tijuana',
+            UTH: 'Universidad Tecnológica de Hermosillo',
+            UTN: 'Universidad Tecnológica de Nogales',
+            UACJ: 'Universidad Autónoma de Ciudad Juárez',
+            STEM: 'Beca Institucional stemOS',
+            BECA: 'Beca Académica stemOS'
+          };
+          matchedInstitution = prefixMap[parts[0]] || `Convenio Institucional (${parts[0]})`;
+          durationDays = 180;
+        }
+      }
+    }
+  }
+
+  if (!matchedInstitution) {
+    return jsonResponse({
+      valid: false,
+      code: 'INVALID_VOUCHER',
+      error: 'Código de beca no reconocido o no autorizado. Verifica el folio exacto emitido por tu institución.'
+    }, 403, origin);
+  }
+
+  const paidAt = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
+  const transactionId = `voucher_${rawCode}`;
+  const receiptSig = hmacSecret
+    ? await hmacSha256Hex(hmacSecret, `${transactionId}|${userId}|${paidAt}|${expiresAt}`)
+    : await sha256Hex(`${transactionId}|${userId}|${paidAt}`);
+
+  return jsonResponse({
+    valid: true,
+    status: 'ACTIVE',
+    plan: planId,
+    institutionName: matchedInstitution,
+    durationDays,
+    amountReceived: 0,
+    voluntaryContribution: 0,
+    isVoucher: true,
+    method: `Beca Institucional · ${matchedInstitution}`,
+    transactionId,
+    paidAt,
+    expiresAt,
+    receiptSig,
+    benefits: 'ALL_MCER_AND_ESP_TRACKS'
+  }, 200, origin);
 }
 
 async function handleStripePortal(request, env, origin) {
@@ -407,7 +619,7 @@ async function handleSpeiReference(request, env, origin, clientIp) {
   let body = {};
   try { body = await request.json(); } catch (_) {}
   const userId = String(body.userId || 'std_user').slice(0, 64);
-  const amount = Math.min(10000, Math.max(49, parseInt(body.amount, 10) || 49));
+  const amount = Math.min(10000, Math.max(STEMOS_PLANS.quarterly.minMxn, parseInt(body.amount, 10) || STEMOS_PLANS.quarterly.minMxn));
   const orderId = `spei_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
 
   // Generate 18-digit STP CLABE with Modulo-10 check digit
@@ -820,9 +1032,10 @@ export default {
       return jsonResponse({
         status: 'ok',
         service: 'stemos-edge-worker',
-        version: '6.9.0',
-        phases: [89, 90, 91],
-        billingGuard: 'active'
+        version: '7.0.0-p0',
+        phases: [89, 90, 91, 'P0'],
+        billingGuard: 'active',
+        pricingMxn: { quarterly: STEMOS_PLANS.quarterly.minMxn, annual: STEMOS_PLANS.annual.minMxn }
       }, 200, origin);
     }
 
@@ -834,8 +1047,16 @@ export default {
       return handleStripeCheckout(request, env, origin, clientIp);
     }
 
+    if (url.pathname === '/api/stripe/verify-session') {
+      return handleStripeVerifySession(request, env, origin, clientIp);
+    }
+
     if (url.pathname === '/api/stripe/portal') {
       return handleStripePortal(request, env, origin);
+    }
+
+    if (url.pathname === '/api/vouchers/redeem') {
+      return handleVoucherRedeem(request, env, origin, clientIp);
     }
 
     if (url.pathname === '/api/spei/reference') {

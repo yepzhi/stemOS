@@ -252,13 +252,19 @@ test('dev.css defines .duo-steps-strip, .duo-sub-step-btn, .btn-play-duo-direct,
 console.log('\n▶ 10. 100% Platform Exercises Interactive Overhaul & Progression Loop');
 test('resumeActiveLearningUnit routes directly to startDuoLessonForUnit', () => {
   assert(appJs.includes('window.resumeActiveLearningUnit = function()'), 'Missing resumeActiveLearningUnit');
-  assert(appJs.includes('window.startDuoLessonForUnit(unitId, 1)'), 'resumeActiveLearningUnit not routing to startDuoLessonForUnit');
+  assert(
+    appJs.includes('window.startDuoLessonForUnit(unitId, nextStep)') || appJs.includes('window.startDuoLessonForUnit(unitId, 1)'),
+    'resumeActiveLearningUnit not routing to startDuoLessonForUnit'
+  );
 });
 
 test('advanceToNextDuoLesson implements continuous flow to next micro-step or unit', () => {
   assert(appJs.includes('window.advanceToNextDuoLesson = function()'), 'Missing advanceToNextDuoLesson');
   assert(appJs.includes('startDuoLessonForUnit(currentUnitId, currentStep + 1)'), 'Missing micro-step advancement');
-  assert(appJs.includes('startDuoLessonForUnit(nextUnitId, 1)'), 'Missing canonical unit advancement');
+  assert(
+    appJs.includes('startDuoLessonForUnit(nextUnitId, targetStep)') || appJs.includes('startDuoLessonForUnit(nextUnitId, 1)'),
+    'Missing canonical unit advancement'
+  );
 });
 
 test('startDuoExamMarathon transforms track certification exam to interactive runner', () => {

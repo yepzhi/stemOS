@@ -2609,15 +2609,14 @@ document.addEventListener('DOMContentLoaded', () => {
     window.switchDashboardView = switchDashboardView;
     window.switchView = switchDashboardView;
 
-    // Lock / Exit button (Sidebar Rail "Salir")
-    const btnLockBackdoor = document.getElementById('btn-lock-backdoor');
-    if (btnLockBackdoor) {
-        btnLockBackdoor.addEventListener('click', () => {
+    // Sign Out button (Sidebar Rail "Salir")
+    const btnStudentLogout = document.getElementById('btn-student-logout') || document.getElementById('btn-lock-backdoor');
+    if (btnStudentLogout) {
+        btnStudentLogout.addEventListener('click', () => {
             if (typeof window.signOutStudentApp === 'function') {
                 window.signOutStudentApp();
             } else {
                 localStorage.removeItem('stemos_backdoor');
-                document.documentElement.classList.remove('backdoor-unlocked');
                 window.location.replace('/');
             }
         });
@@ -4407,7 +4406,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // 3. Clear ALL student-scoped stemos_* keys to prevent cross-student leakage on shared lab PCs
             try {
-                const preservedKeys = new Set(['stemos_tts_playback_rate', 'stemos_backdoor']);
+                const preservedKeys = new Set(['stemos_tts_playback_rate']);
                 for (let i = localStorage.length - 1; i >= 0; i--) {
                     const key = localStorage.key(i);
                     if (key && key.startsWith('stemos_') && !preservedKeys.has(key)) {
