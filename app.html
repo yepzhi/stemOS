@@ -17,11 +17,11 @@
     <meta name="apple-mobile-web-app-title" content="stemOS">
     <link rel="icon" type="image/svg+xml" href="/icon-192.svg">
     <link rel="apple-touch-icon" href="/icon-192.svg">
-    <script src="/content/stemos_pwa.js" defer></script>
-    <script src="/content/stemos_rum.js" defer></script>
-    <script src="/content/stemos_phonetics.js" defer></script>
+    <script src="/content/stemos_pwa.js" defer fetchpriority="low"></script>
+    <script src="/content/stemos_rum.js" defer fetchpriority="low"></script>
+    <script src="/content/stemos_phonetics.js" defer fetchpriority="low"></script>
     <script src="/content/stemos_sync.js?v=2026.11.25" defer></script>
-    <script src="/content/stemos_aurora.js?v=1.1.0" defer></script>
+    <script src="/content/stemos_aurora.js?v=1.1.0" defer fetchpriority="low"></script>
     
     <!-- Resource Hints & DNS Prefetch (Phase 84 CWV Engine) -->
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
@@ -38,8 +38,7 @@
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
     <link rel="stylesheet" href="styles.css?v=2026.11.25">
-    <link rel="stylesheet" href="dev.css?v=2026.11.25">
-    <link rel="stylesheet" href="world-map.css?v=2026.11.25">
+    <link rel="stylesheet" href="app-shell.css?v=2026.11.30">
 
     <style>
         html {
@@ -3914,19 +3913,17 @@
     <script src="/content/gemini_service.js?v=6.2.0" defer></script>
     <script src="/content/career_tracks.js?v=2.0.0" defer></script>
     <script src="/content/career_paths.js?v=2.0.0" defer></script>
-    <script src="/content/courses.js?v=2026.11.2" defer></script>
-    <script src="/content/phrases_library.js?v=2026.11.2" defer></script>
+    <script src="/content/courses_index.js?v=2026.11.30" defer></script>
+    <script src="/content/stemos_lazy_loader.js?v=1.0.0" defer></script>
     <script src="/content/stemos_tts.js?v=1.4.0" defer></script>
     <script src="/content/mcer_tracks.js?v=2026.11.2" defer></script>
     <script src="/content/mcer_classes_50m.js?v=2026.11.25" defer></script>
     <script src="/content/esp_lesson_designs.js?v=2026.11.20" defer></script>
     <script src="/content/stemos_curriculum_config.js?v=2026.11.2" defer></script>
-    <script src="/content/stemos_slides.js?v=2026.11.2" defer></script>
-    <script src="/content/placement_test.js?v=1.0.0" defer></script>
-    <script src="/content/stemos_payments.js?v=2.0.0" defer></script>
-    <script src="/content/stemos_skeleton.js?v=1.0.0" defer></script>
-    <script src="/app.js?v=2026.11.25" defer></script>
-    <script src="/world-map.js?v=2026.11.25" defer></script>
+    <script src="/content/stemos_slides.js?v=2026.11.2" defer fetchpriority="low"></script>
+    <script src="/content/stemos_payments.js?v=2.0.0" defer fetchpriority="low"></script>
+    <script src="/content/stemos_skeleton.js?v=1.0.0" defer fetchpriority="low"></script>
+    <script src="/app.js?v=2026.11.30" defer fetchpriority="high"></script>
 
     <!-- Service Worker PWA Registration & Auto-Update Engine -->
     <script>

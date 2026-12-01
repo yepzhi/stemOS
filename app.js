@@ -278,7 +278,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const coursesData = (typeof LXP_COURSES !== 'undefined') ? LXP_COURSES : {};
-    const phrasesData = (typeof STEMOS_PHRASES !== 'undefined') ? STEMOS_PHRASES : [];
+    let phrasesData = (typeof STEMOS_PHRASES !== 'undefined') ? STEMOS_PHRASES : [];
+
+    async function ensurePhrasesReady() {
+        if (phrasesData && phrasesData.length > 0) return phrasesData;
+        if (window.StemOSLazy && typeof window.StemOSLazy.ensurePhrasesLoaded === 'function') {
+            const loaded = await window.StemOSLazy.ensurePhrasesLoaded();
+            if (Array.isArray(loaded) && loaded.length > 0) {
+                phrasesData = loaded;
+            }
+        } else if (typeof STEMOS_PHRASES !== 'undefined' && Array.isArray(STEMOS_PHRASES)) {
+            phrasesData = STEMOS_PHRASES;
+        }
+        return phrasesData;
+    }
 
     // Category metadata for styling and labels (no raw emojis in UI badges)
     const CATEGORY_META = {
@@ -716,6 +729,15 @@ document.addEventListener('DOMContentLoaded', () => {
     function launchSocraticChallenge(trackId, modId) {
         if (!hasCompletedPlacement()) {
             showPlacementRequiredModal();
+            return;
+        }
+        if (window.StemOSLazy && typeof window.StemOSLazy.isTrackHydrated === 'function' && !window.StemOSLazy.isTrackHydrated(trackId)) {
+            if (typeof showSyncToast === 'function') showSyncToast('Cargando reto socrático…', 'info');
+            window.StemOSLazy.ensureTrackLoaded(trackId).then(() => {
+                if (window.StemOSLazy.isTrackHydrated(trackId)) {
+                    launchSocraticChallenge(trackId, modId);
+                }
+            });
             return;
         }
         const track = coursesData[trackId];
@@ -1551,6 +1573,15 @@ document.addEventListener('DOMContentLoaded', () => {
     function openAcademicModal(trackId, mod) {
         if (!hasCompletedPlacement()) {
             showPlacementRequiredModal();
+            return;
+        }
+        if (window.StemOSLazy && typeof window.StemOSLazy.isTrackHydrated === 'function' && !window.StemOSLazy.isTrackHydrated(trackId)) {
+            if (typeof showSyncToast === 'function') showSyncToast('Cargando lecturas del módulo…', 'info');
+            window.StemOSLazy.ensureTrackLoaded(trackId).then((fullTrack) => {
+                if (!fullTrack || fullTrack._hydrated === false) return;
+                const hydratedMod = (Array.isArray(fullTrack.modules) && mod && fullTrack.modules.find(m => m.id === mod.id)) || mod;
+                openAcademicModal(trackId, hydratedMod);
+            });
             return;
         }
         activeTrackId = trackId;
@@ -2496,7 +2527,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Dynamic View-Specific Renderers & Initializers
         if (viewName === 'world-map') {
-            if (window.StemOSWorldMap) {
+            const mountWorldMap = () => {
+                if (!window.StemOSWorldMap) return;
                 if (!window.StemOSWorldMap.initialized) {
                     window.StemOSWorldMap.init('world-map-container', {
                         onLaunchModule: (trackId, mod) => openAcademicModal(trackId, mod),
@@ -2508,6 +2540,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (window.StemOSWorldMap.handleResize) window.StemOSWorldMap.handleResize();
                     if (window.StemOSWorldMap.syncProgress) window.StemOSWorldMap.syncProgress();
                 }, 80);
+            };
+            if (window.StemOSWorldMap) {
+                mountWorldMap();
+            } else if (window.StemOSLazy && typeof window.StemOSLazy.ensureWorldMapLoaded === 'function') {
+                const mapBox = document.getElementById('world-map-container');
+                if (mapBox && !mapBox.dataset.lazyLoading) {
+                    mapBox.dataset.lazyLoading = '1';
+                    mapBox.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;min-height:320px;color:#475569;font-weight:600;gap:10px;"><progress class="loading-spinner" aria-label="Cargando mapa"></progress><span>Cargando Mapa STEM 3D…</span></div>';
+                }
+                window.StemOSLazy.ensureWorldMapLoaded().then(() => {
+                    if (mapBox) delete mapBox.dataset.lazyLoading;
+                    mountWorldMap();
+                });
             }
         } else if (viewName === 'skills-graph') {
             switchDashboardView('world-map');
@@ -2525,11 +2570,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderBadgesWall(filterVal);
             }
         } else if (viewName === 'glossary') {
-            if (typeof renderGlossaryView === 'function') {
-                renderGlossaryView(activeGlossaryCat || 'all', activeGlossarySearchQuery || '');
-            }
-            if (typeof initGlossarySM2 === 'function' && window._sm2ModeActive) {
-                initGlossarySM2();
+            const renderLoadedGlossary = () => {
+                if (typeof renderGlossaryView === 'function') {
+                    renderGlossaryView(activeGlossaryCat || 'all', activeGlossarySearchQuery || '');
+                }
+                if (typeof initGlossarySM2 === 'function' && window._sm2ModeActive) {
+                    initGlossarySM2();
+                }
+            };
+            if (phrasesData && phrasesData.length > 0) {
+                renderLoadedGlossary();
+            } else {
+                const gBox = document.getElementById('quick-glossary-container');
+                if (gBox) {
+                    gBox.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;padding:48px 16px;color:#475569;font-weight:600;gap:10px;"><progress class="loading-spinner" aria-label="Cargando glosario"></progress><span>Cargando Glosario & Tarjetas SM-2…</span></div>';
+                }
+                ensurePhrasesReady().then(renderLoadedGlossary);
             }
         } else if (viewName === 'atwork-lab' || viewName === 'escalation-email' || viewName === 'email-builder' || viewName === 'output-lab') {
             if (typeof initOutputLab === 'function') {
@@ -2831,6 +2887,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Render modules list
         renderDetailModules(trackId);
 
+        // Warm full track JSON in background so opening readings/exams is instantaneous
+        if (window.StemOSLazy && typeof window.StemOSLazy.prefetchTrackIdle === 'function') {
+            window.StemOSLazy.prefetchTrackIdle(trackId);
+        }
+
         // Switch to detail view
         switchDashboardView('unit-detail');
     }
@@ -2982,6 +3043,15 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentExamTrackId = null;
 
     window.launchCertificationExam = function(trackId) {
+        if (window.StemOSLazy && typeof window.StemOSLazy.isTrackHydrated === 'function' && !window.StemOSLazy.isTrackHydrated(trackId)) {
+            if (typeof showSyncToast === 'function') showSyncToast('Cargando banco del examen…', 'info');
+            window.StemOSLazy.ensureTrackLoaded(trackId).then(() => {
+                if (window.StemOSLazy.isTrackHydrated(trackId)) {
+                    window.launchCertificationExam(trackId);
+                }
+            });
+            return;
+        }
         const track = coursesData[trackId];
         if (!track) return;
         currentExamTrackId = trackId;
@@ -4675,7 +4745,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (sm2Workspace) sm2Workspace.style.display = 'block';
             if (glossarySearchBox) glossarySearchBox.style.display = 'none';
             window._sm2ModeActive = true;
-            initGlossarySM2();
+            if (!phrasesData || phrasesData.length === 0) {
+                ensurePhrasesReady().then(() => initGlossarySM2());
+            } else {
+                initGlossarySM2();
+            }
         });
     }
 
@@ -14049,9 +14123,21 @@ Nearshoring Center of Excellence • stemOS Certified`;
 
     function startDuoLessonForUnit(unitId, stepIndex = 1) {
         if (!unitId) return;
+        let unit = resolveMcerEntityById(unitId);
+        if (!unit && window.StemOSLazy && typeof window.StemOSLazy.resolveTrackIdForModule === 'function') {
+            const espTrackId = window.StemOSLazy.resolveTrackIdForModule(unitId);
+            if (espTrackId && !window.StemOSLazy.isTrackHydrated(espTrackId)) {
+                if (typeof showSyncToast === 'function') showSyncToast('Cargando lección técnica…', 'info');
+                window.StemOSLazy.ensureTrackLoaded(espTrackId).then(() => {
+                    if (window.StemOSLazy.isTrackHydrated(espTrackId)) {
+                        startDuoLessonForUnit(unitId, stepIndex);
+                    }
+                });
+                return;
+            }
+        }
         DuoSound.playPop();
 
-        let unit = resolveMcerEntityById(unitId);
         if (!unit) {
             // Check active ESP track / career module
             const activeCareerId = localStorage.getItem('stemos_active_career') || 'it-mecatronica';

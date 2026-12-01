@@ -3,8 +3,8 @@
  * Full offline PWA caching for 4 Portals (Student, Admin, Teacher, Register), 25 Career Paths (60h), Interleaved Curricula, XP HUD, and 3D World Map.
  */
 
-const SW_VERSION = '6.10.15';
-const CACHE_NAME = 'stemos-lxp-v2026-11-30-p0-payments-security';
+const SW_VERSION = '6.11.0';
+const CACHE_NAME = 'stemos-lxp-v2026-11-30-p1-lazy-chunks';
 // Historical compatibility: v6.0.0-academic-portals, v6.1.0-firebase-sync, v6.2.0-piper-neural, v6.3.0-campus-diadema-offline, v6.3.1-sso-mobile-fixes, v6.8.2-hero-leveling-pathway, v6.8.3-offline-resilient-icons, v6.8.4-csp-resilient, v6.8.5-mcer-offline-sync, v6.8.6-mcer-batch-offline, v6.9.4-bust
 
 const ASSETS_TO_CACHE = [
@@ -17,6 +17,7 @@ const ASSETS_TO_CACHE = [
   '/icon-maskable.svg',
   '/favicon.ico',
   '/styles.css',
+  '/app-shell.css',
   '/webfonts/fa-solid-900.woff2',
   '/app.html',
   '/app.js',
@@ -29,9 +30,8 @@ const ASSETS_TO_CACHE = [
   '/teacher.html',
   '/powersheet.html',
   '/404.html',
-  '/world-map.css',
-  '/world-map.js',
-  '/content/courses.js',
+  '/content/courses_index.js',
+  '/content/stemos_lazy_loader.js',
   '/content/career_tracks.js',
   '/content/career_paths.js',
   '/content/firebase_config.js',
@@ -428,6 +428,12 @@ self.addEventListener('fetch', (event) => {
     url.pathname.match(/\.(svg|png|ico|jpg|jpeg|webp|gif|woff2|woff|ttf|wav|mp3)$/i) ||
     url.hostname.includes('fonts.gstatic.com') ||
     url.hostname.includes('cdnjs.cloudflare.com') ||
+    url.pathname.includes('/content/tracks/') ||
+    url.pathname.includes('/content/courses_index.js') ||
+    url.pathname.includes('/content/stemos_lazy_loader.js') ||
+    url.pathname.includes('/app-shell.css') ||
+    url.pathname.includes('/world-map.js') ||
+    url.pathname.includes('/world-map.css') ||
     url.pathname.includes('/content/courses.js') ||
     url.pathname.includes('/content/career_tracks.js') ||
     url.pathname.includes('/content/career_paths.js') ||

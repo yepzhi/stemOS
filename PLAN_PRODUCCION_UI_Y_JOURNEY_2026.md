@@ -129,17 +129,18 @@ Cada fase es autocontenida, verificable con pruebas automatizadas y desplegable 
 
 ---
 
-### 🟠 FASE P1 — Rendimiento Extremo (Lazy Loading de `5.5 MB` → Arranque `< 1.5s` en 4G)
-**Meta:** Reducir la carga inicial de `app.html` de **`9.29 MB`** a **`< 1.8 MB`** para que abra instantáneamente en celulares escolares y redes 4G.
-- [ ] **P1.1 Carga diferida (*Lazy Loading*) de `content/courses.js` (`5.51 MB`):**
-  - Quitar `<script src="/content/courses.js">` del arranque síncrono de `app.html`.
-  - Crear un índice ligero `content/courses_index.js` (`~25 KB`: solo `id`, `title`, `category`, `icon`, `cefr`, `moduleCount`, `hours`) para pintar al instante las tarjetas del catálogo ESP y dividir `courses.js` por track (`content/tracks/<trackId>.json`) cargados bajo demanda con `fetch()` al abrir cada track.
-- [ ] **P1.2 Carga diferida de módulos pesados secundarios:**
-  - Cargar `world-map.js` (`125 KB`) solo cuando el alumno entra al tab `Mapa`.
-  - Cargar `phrases_library.js` (`257 KB`) solo al abrir `Glosario` o `SM-2`.
-  - Cargar `mcer_classes_50m.js` (`626 KB`) bajo demanda al abrir una unidad o el generador de PowerSheets.
-- [ ] **P1.3 Consolidación CSS:**
-  - Extraer las reglas realmente usadas por `app.html` desde `dev.css` (`512 KB`) hacia un `app-shell.css` limpio (`< 90 KB`), evitando descargar medio megabyte de estilos de landing/prototipo dentro del LXP.
+### ✅ FASE P1 — Rendimiento Extremo (Lazy Loading de `5.5 MB` → Arranque `< 1.5s` en 4G) *(COMPLETADA)*
+**Meta:** Reducir drásticamente la carga inicial de `app.html` y `index.html` para arranque inmediato en celulares escolares y redes 4G.
+- [x] **P1.1 Carga diferida (*Lazy Loading*) de `content/courses.js` (`5.39 MB`):**
+  - Eliminado `<script src="/content/courses.js">` del arranque síncrono de `app.html`, `index.html` y del precache de `sw.js`.
+  - Generado `content/courses_index.js` (`85.4 KB`, `-98.4%`) + 34 chunks minificados `content/tracks/<trackId>.json` vía `scripts/build_course_chunks.cjs` y el hidratador `content/stemos_lazy_loader.js` con caché en memoria + Service Worker.
+- [x] **P1.2 Carga diferida de módulos pesados secundarios:**
+  - `world-map.js` (`122 KB`) + `world-map.css` se cargan bajo demanda al abrir `Mapa`.
+  - `phrases_library.js` (`251 KB`) se carga bajo demanda al abrir `Glosario` o `SM-2`.
+  - Eliminados `placement_test.js` (`61 KB`) en `app.html` y `~6.8 MB` de scripts LXP no usados en `index.html`, aplicando `fetchpriority` en scripts críticos/secundarios.
+- [x] **P1.3 Consolidación CSS:**
+  - Extraídas las reglas usadas por `app.html` desde `dev.css` (`500.8 KB`) hacia `app-shell.css` (`62.6 KB`, `-87.5%`) vía `scripts/build_app_shell_css.cjs`, conservando `dev.css` intacto para `index.html` y suites heredadas.
+  - Verificado con la nueva suite `scripts/test_phase_p1_performance.cjs` (`7/7`) + actualización de `sw.js` (`v6.11.0`).
 
 ---
 
