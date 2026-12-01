@@ -931,7 +931,12 @@
             const url = `${window.location.origin}/verify?folio=${encodeURIComponent(folio)}`;
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(url);
-                alert('Enlace de validación copiado al portapapeles: ' + url);
+                const btn = document.activeElement;
+                if (btn && btn.tagName === 'BUTTON') {
+                    const prev = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Enlace copiado';
+                    setTimeout(() => { btn.innerHTML = prev; }, 2200);
+                }
             }
         }
 

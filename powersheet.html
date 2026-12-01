@@ -70,7 +70,8 @@
   <script src="content/mcer_tracks.js?v=2026.11"></script>
   <script src="content/mcer_classes_50m.js?v=2026.11"></script>
   <script src="content/career_paths.js?v=2026.11"></script>
-  <script src="content/courses.js?v=2026.11"></script>
+  <script src="content/courses_index.js?v=2026.11.30"></script>
+  <script src="content/stemos_lazy_loader.js?v=1.0.0"></script>
   <script src="content/esp_lesson_designs.js?v=2026.11"></script>
   <script src="content/stemos_curriculum_config.js?v=2026.11"></script>
   <script src="content/stemos_slides.js?v=2026.11"></script>
@@ -144,7 +145,14 @@
           state.level = '';
           state.espTrack = '';
           state.batch = '';
-          renderPage();
+          if (window.StemOSLazy && (state.espTrack || state.esp)) {
+        const hydrateTask = state.espTrack
+          ? window.StemOSLazy.ensureTrackLoaded(state.espTrack)
+          : window.StemOSLazy.ensureTrackForModule(state.esp);
+        Promise.resolve(hydrateTask).finally(() => renderPage());
+      } else {
+        renderPage();
+      }
         });
       }
 
@@ -192,19 +200,47 @@
 
       document.getElementById('ps-mode-student').addEventListener('click', () => {
         state.mode = 'student';
+        if (window.StemOSLazy && (state.espTrack || state.esp)) {
+        const hydrateTask = state.espTrack
+          ? window.StemOSLazy.ensureTrackLoaded(state.espTrack)
+          : window.StemOSLazy.ensureTrackForModule(state.esp);
+        Promise.resolve(hydrateTask).finally(() => renderPage());
+      } else {
         renderPage();
+      }
       });
       document.getElementById('ps-mode-teacher').addEventListener('click', () => {
         state.mode = 'teacher';
+        if (window.StemOSLazy && (state.espTrack || state.esp)) {
+        const hydrateTask = state.espTrack
+          ? window.StemOSLazy.ensureTrackLoaded(state.espTrack)
+          : window.StemOSLazy.ensureTrackForModule(state.esp);
+        Promise.resolve(hydrateTask).finally(() => renderPage());
+      } else {
         renderPage();
+      }
       });
       document.getElementById('ps-toggle-key').addEventListener('click', () => {
         state.showKey = state.showKey === '1' ? '0' : '1';
+        if (window.StemOSLazy && (state.espTrack || state.esp)) {
+        const hydrateTask = state.espTrack
+          ? window.StemOSLazy.ensureTrackLoaded(state.espTrack)
+          : window.StemOSLazy.ensureTrackForModule(state.esp);
+        Promise.resolve(hydrateTask).finally(() => renderPage());
+      } else {
         renderPage();
+      }
       });
       document.getElementById('ps-toggle-paper').addEventListener('click', () => {
         state.paperA4 = !state.paperA4;
+        if (window.StemOSLazy && (state.espTrack || state.esp)) {
+        const hydrateTask = state.espTrack
+          ? window.StemOSLazy.ensureTrackLoaded(state.espTrack)
+          : window.StemOSLazy.ensureTrackForModule(state.esp);
+        Promise.resolve(hydrateTask).finally(() => renderPage());
+      } else {
         renderPage();
+      }
       });
       document.getElementById('ps-print-btn').addEventListener('click', () => {
         window.print();
@@ -235,7 +271,14 @@
         }, 400);
       });
 
-      renderPage();
+      if (window.StemOSLazy && (state.espTrack || state.esp)) {
+        const hydrateTask = state.espTrack
+          ? window.StemOSLazy.ensureTrackLoaded(state.espTrack)
+          : window.StemOSLazy.ensureTrackForModule(state.esp);
+        Promise.resolve(hydrateTask).finally(() => renderPage());
+      } else {
+        renderPage();
+      }
     }());
   </script>
 </body>

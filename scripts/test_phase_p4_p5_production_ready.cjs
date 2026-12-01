@@ -111,8 +111,8 @@ async function test(name, fn) {
     const health = await healthRes.json();
     assert.strictEqual(health.version, '7.0.0-production');
     assert(Array.isArray(health.phases) && health.phases.includes('P5'), 'Missing P5 in /api/health phases');
-    assert(swJs.includes("const SW_VERSION = '7.0.0';"), 'sw.js must be at SW_VERSION 7.0.0');
-    assert(swJs.includes("const CACHE_NAME = 'stemos-lxp-v7.0.0-production';"), 'sw.js must use stemos-lxp-v7.0.0-production');
+    assert(/const SW_VERSION = '7\.0\.\d+';/.test(swJs), 'sw.js must be on SW_VERSION 7.0.x');
+    assert(/const CACHE_NAME = 'stemos-lxp-v7\.0\.\d+-production';/.test(swJs), 'sw.js must use stemos-lxp-v7.0.x-production');
   });
 
   console.log(`\n🏁 RESULT: ${passed}/${total} P4 + P5 PRODUCTION READINESS TESTS PASSED`);

@@ -4275,7 +4275,7 @@
                             <i class="fa-solid fa-passport" style="color: #0284c7;"></i> Nivel MCER
                         </span>
                         <div style="display: flex; gap: 8px;">
-                            <button type="button" id="btn-profile-open-credential" onclick="if(window.openVerifiableCredentialModal){openVerifiableCredentialModal();}else{alert('Presenta y aprueba el examen milestone de nivel para emitir tu credencial verificable.');}" style="background: transparent; border: none; color: #0284c7; font-size: 0.70rem; font-weight: 700; cursor: pointer; padding: 0;">
+                            <button type="button" id="btn-profile-open-credential" onclick="if(window.openVerifiableCredentialModal){openVerifiableCredentialModal();}else if(typeof showSyncToast==='function'){showSyncToast('Presenta y aprueba el examen milestone de nivel para emitir tu credencial verificable.','info');}" style="background: transparent; border: none; color: #0284c7; font-size: 0.70rem; font-weight: 700; cursor: pointer; padding: 0;">
                                 <i class="fa-solid fa-qrcode"></i> Credencial
                             </button>
                             <a href="/placement.html" style="font-size: 0.70rem; color: #0284c7; text-decoration: none; font-weight: 700;">
