@@ -491,33 +491,53 @@ document.addEventListener('DOMContentLoaded', () => {
         updateGraphUI();
     }, 100);
 
-    // Minimalist Concurrency & Cloud Services Status Indicator (Green Icon Only)
+    // Minimalist Concurrency & Cloud Services Status Indicator (Popover-Safe — Phase P2)
     function updateConnectionHUD() {
         const hud = document.getElementById('header-connection-hud');
         if (!hud) return;
+        const textEl = document.getElementById('header-connection-text');
+        const iconEl = hud.querySelector('i');
+
+        const setStatus = (label, iconClass) => {
+            hud.title = label;
+            if (textEl) textEl.textContent = label;
+            if (iconEl) iconEl.className = iconClass;
+        };
 
         if (typeof window.STEMOS_AI !== 'undefined' && typeof window.STEMOS_AI.getStatus === 'function') {
             window.STEMOS_AI.getStatus().then(status => {
-                hud.style.color = '#10b981';
-                hud.style.background = 'rgba(16,185,129,0.12)';
-                hud.style.borderColor = 'rgba(16,185,129,0.3)';
                 if (status.engine === 'mini_pc') {
-                    hud.title = `Mini PC Campus Edge (${status.url}) · Cloud Firestore OK`;
-                    hud.innerHTML = '<i class="fa-solid fa-server" style="color:#10b981; font-size:0.95rem;"></i><span id="header-connection-text" style="display:none;"></span>';
+                    setStatus(`Mini PC Campus Edge (${status.url}) · Firestore activo`, 'fa-solid fa-server');
                 } else {
-                    hud.title = 'Servicios en Línea: Cloud Firestore & Gemini AI OK';
-                    hud.innerHTML = '<i class="fa-solid fa-cloud" style="color:#10b981; font-size:0.95rem;"></i><span id="header-connection-text" style="display:none;"></span>';
+                    setStatus('Cloud Firestore y Gemini AI activos', 'fa-solid fa-cloud');
                 }
             }).catch(() => {
-                hud.style.color = '#10b981';
-                hud.style.background = 'rgba(16,185,129,0.12)';
-                hud.style.borderColor = 'rgba(16,185,129,0.3)';
-                hud.title = 'Servicios en Línea: Cloud Firestore & Edge OK';
-                hud.innerHTML = '<i class="fa-solid fa-cloud" style="color:#10b981; font-size:0.95rem;"></i><span id="header-connection-text" style="display:none;"></span>';
+                setStatus('Cloud Firestore y Edge AI activos', 'fa-solid fa-cloud');
             });
         }
     }
     updateConnectionHUD();
+
+    // Progressive fallback for browsers lacking native Popover API (Modern Web Guidance)
+    (function initUtilitiesPopoverFallback() {
+        const trigger = document.getElementById('btn-header-utilities-menu');
+        const pop = document.getElementById('header-utilities-popover');
+        if (!trigger || !pop) return;
+        if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                pop.classList.toggle(':popover-open');
+            });
+            document.addEventListener('click', (e) => {
+                if (!pop.contains(e.target) && !trigger.contains(e.target)) {
+                    pop.classList.remove(':popover-open');
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') pop.classList.remove(':popover-open');
+            });
+        }
+    })();
 
     /* --- Tab Switcher --- */
     const navItems = document.querySelectorAll('.nav-item');
@@ -3078,7 +3098,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // UI Setup
         document.getElementById('exam-track-tag').textContent = (track.titleEN || track.title).toUpperCase();
-        document.getElementById('exam-track-title').textContent = "Track Certification Exam";
+        document.getElementById('exam-track-title').textContent = "Examen de Certificación";
         document.getElementById('exam-results-box').style.display = 'none';
         document.getElementById('btn-submit-exam').style.display = 'block';
         document.getElementById('btn-claim-badge').style.display = 'none';
@@ -3523,12 +3543,15 @@ document.addEventListener('DOMContentLoaded', () => {
             elGreeting.onclick = window.openStudentProfileModal;
         }
         const elAvatar = document.getElementById('header-user-avatar');
-        if (elAvatar) {
+        if (elAvatar && !elAvatar.closest('#btn-header-utilities-menu')) {
             elAvatar.onclick = window.openStudentProfileModal;
         }
         const elBtnHelp = document.getElementById('btn-header-help');
         if (elBtnHelp) {
-            elBtnHelp.onclick = window.openStudentHelpModal;
+            elBtnHelp.onclick = () => {
+                document.getElementById('header-utilities-popover')?.hidePopover?.();
+                window.openStudentHelpModal();
+            };
         }
     };
 

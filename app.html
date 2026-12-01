@@ -248,11 +248,12 @@
             overflow-x: hidden !important;
         }
         .ed-rail-btn {
-            width: 58px !important;
+            width: 60px !important;
+            min-height: 52px !important;
             height: 52px !important;
             border-radius: 12px !important;
-            background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
+            background: transparent !important;
+            border: 1px solid transparent !important;
             color: #64748b !important;
             font-size: 1.15rem !important;
             display: flex !important;
@@ -264,40 +265,47 @@
             position: relative !important;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
             text-decoration: none !important;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
             flex-shrink: 0 !important;
         }
         .ed-rail-label {
-            font-size: 0.62rem !important;
-            font-weight: 600 !important;
+            font-size: 0.65rem !important;
+            font-weight: 500 !important;
             color: #64748b !important;
-            line-height: 1 !important;
+            line-height: 1.1 !important;
             letter-spacing: 0.01em !important;
-            transition: color 0.2s ease !important;
+            transition: color 0.2s ease, font-weight 0.2s ease !important;
+            white-space: nowrap !important;
         }
         .ed-rail-sidebar.expanded .ed-rail-btn {
             width: 100% !important;
-            height: 44px !important;
+            min-height: 48px !important;
+            height: 48px !important;
             flex-direction: row !important;
             justify-content: flex-start !important;
             padding: 0 14px !important;
             gap: 12px !important;
         }
         .ed-rail-sidebar.expanded .ed-rail-label {
-            font-size: 0.85rem !important;
-            font-weight: 600 !important;
+            font-size: 0.86rem !important;
         }
+        /* 3-Part Active Icon Morphology shared by Desktop Rail & Mobile Dock (Rule 2.2) */
+        .dock-icon-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+        .dock-icon-outline { display: block; }
+        .dock-icon-filled { display: none; }
+        .ed-rail-btn.active .dock-icon-outline,
+        .ed-dock-btn.active .dock-icon-outline { display: none; }
+        .ed-rail-btn.active .dock-icon-filled,
+        .ed-dock-btn.active .dock-icon-filled { display: block; }
         .ed-rail-btn i {
             transition: transform 0.2s ease, color 0.2s ease;
         }
-        /* Distinct high-contrast accent colors per sidebar button */
-        #nav-btn-home i { color: #0284c7 !important; }
-        #nav-btn-placement i { color: #059669 !important; }
-        #nav-btn-world i { color: #7c3aed !important; }
-        #nav-btn-atwork i, #nav-btn-email i, #nav-btn-output-lab i { color: #0284c7 !important; }
-        #nav-btn-tutor i { color: #db2777 !important; }
-        #nav-btn-badges i { color: #d97706 !important; }
-        #nav-btn-glossary i { color: #0d9488 !important; }
         #btn-student-logout i { color: #e11d48 !important; }
         .ed-rail-btn.ed-toggle-btn i { color: #64748b !important; }
 
@@ -306,23 +314,23 @@
             border-color: #bae6fd !important;
             color: #0284c7 !important;
             transform: translateY(-1px) !important;
-            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15) !important;
         }
         .ed-rail-btn:hover .ed-rail-label {
             color: #0284c7 !important;
         }
         .ed-rail-btn.active {
-            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
-            border: 1.5px solid #0284c7 !important;
-            color: #ffffff !important;
-            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35) !important;
+            background: rgba(2, 132, 199, 0.1) !important;
+            border: 1px solid rgba(2, 132, 199, 0.22) !important;
+            color: #0284c7 !important;
+            box-shadow: none !important;
         }
-        .ed-rail-btn.active i {
-            color: #ffffff !important;
+        .ed-rail-btn.active i,
+        .ed-rail-btn.active svg {
+            color: #0284c7 !important;
         }
         .ed-rail-btn.active .ed-rail-label {
-            color: #ffffff !important;
-            font-weight: 800 !important;
+            color: #0284c7 !important;
+            font-weight: 700 !important;
         }
         .ed-rail-active-indicator {
             position: absolute;
@@ -409,11 +417,12 @@
         }
 
         .ed-level-indicator {
-            padding: 3px 8px !important;
-            font-size: 0.71rem !important;
+            min-height: 44px !important;
+            padding: 6px 14px !important;
+            font-size: 0.78rem !important;
             border-radius: 999px !important;
-            font-weight: 600 !important;
-            gap: 5px !important;
+            font-weight: 700 !important;
+            gap: 6px !important;
             border: 1px solid #e2e8f0 !important;
             background: #ffffff !important;
             color: #334155 !important;
@@ -421,38 +430,297 @@
             transition: all 0.2s ease !important;
             cursor: pointer !important;
             white-space: nowrap !important;
+            display: inline-flex !important;
+            align-items: center !important;
         }
         .ed-level-indicator:hover {
             background: #f0f9ff !important;
             border-color: #bae6fd !important;
             transform: translateY(-1px) !important;
         }
+        .ed-header-menu-trigger {
+            anchor-name: --header-utilities-btn;
+            min-height: 44px;
+            min-width: 44px;
+            padding: 4px 12px 4px 6px;
+            border-radius: 999px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.8rem;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+        .ed-header-menu-trigger:hover {
+            background: #f0f9ff;
+            border-color: #38bdf8;
+        }
+        .ed-header-menu-trigger:focus-visible {
+            outline: 2px solid #0284c7;
+            outline-offset: 2px;
+        }
+        .ed-utilities-popover {
+            position: fixed;
+            inset: auto;
+            inset-block-start: 4.5rem;
+            inset-block-start: anchor(--header-utilities-btn bottom);
+            inset-inline-end: 1rem;
+            margin: 0.5rem 0 0;
+            padding: 10px;
+            inline-size: min(92dvw, 310px);
+            max-block-size: calc(100dvh - 6rem);
+            overflow-y: auto;
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            box-shadow: 0 20px 48px -12px rgba(15, 23, 42, 0.22);
+            z-index: 10000;
+        }
+        @supports not selector(:popover-open) {
+            .ed-utilities-popover:not(.\:popover-open) {
+                display: none;
+            }
+        }
+        .ed-utilities-popover:is(:popover-open, .\:popover-open) {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .ed-popover-section-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #64748b;
+            padding: 6px 10px 4px;
+        }
+        .ed-popover-item {
+            width: 100%;
+            min-height: 44px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #0f172a;
+            font-size: 0.84rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: left;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .ed-popover-item:hover {
+            background: #f1f5f9;
+        }
+        .ed-popover-item:focus-visible {
+            outline: 2px solid #0284c7;
+            outline-offset: -2px;
+        }
+        .ed-popover-item-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .ed-popover-item-sub {
+            font-size: 0.72rem;
+            color: #64748b;
+            font-weight: 500;
+            display: block;
+        }
+        .ed-popover-divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 6px 4px;
+        }
+        .ed-popover-item--danger {
+            color: #be123c;
+        }
+        .ed-popover-item--danger:hover {
+            background: #fff1f2;
+        }
+        /* ── UNIFIED HERO CARD ("TU SIGUIENTE PASO") + COMPACT KPI STRIP (Phase P2.1) ── */
+        .ed-hero-banner {
+            display: none !important;
+        }
+        .stemos-hero-next {
+            margin-bottom: 16px;
+            padding: 20px 22px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+            border: 1px solid #bae6fd;
+            box-shadow: 0 8px 24px rgba(2, 132, 199, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        .stemos-hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .stemos-hero-badges {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .stemos-hero-pill-primary {
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .stemos-hero-pill-level {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 8px;
+            border: 1px solid #bae6fd;
+        }
+        .stemos-hero-kpis-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            margin: 14px 0 16px;
+        }
+        .stemos-hero-kpi {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .stemos-hero-kpi-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: #f0f9ff;
+            color: #0284c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .stemos-hero-kpi-val {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.15;
+            font-family: 'Outfit', sans-serif;
+            white-space: nowrap;
+        }
+        .stemos-hero-kpi-lbl {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .stemos-hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .stemos-btn-primary {
+            flex: 1 1 200px;
+            min-height: 46px;
+            padding: 11px 22px;
+            font-size: 0.94rem;
+            font-weight: 800;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .stemos-btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(2, 132, 199, 0.36);
+        }
+        .stemos-btn-ghost {
+            min-height: 46px;
+            padding: 11px 18px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            border-radius: 12px;
+            background: transparent;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .stemos-btn-ghost:hover {
+            background: rgba(2, 132, 199, 0.06);
+            border-color: #0284c7;
+            color: #0284c7;
+        }
+        @media (max-width: 720px) {
+            .stemos-hero-kpis-strip {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .stemos-hero-next {
+                padding: 16px;
+            }
+        }
         .ed-header-icon-btn {
-            width: 32px !important;
-            height: 32px !important;
+            min-width: 44px !important;
+            min-height: 44px !important;
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
             color: #475569 !important;
-            font-size: 0.82rem !important;
-            border-radius: 50% !important;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
-        }
-        .ed-header-icon-btn:hover {
-            background: #f0f9ff !important;
-            color: #0284c7 !important;
-            border-color: #bae6fd !important;
+            font-size: 0.86rem !important;
+            border-radius: 12px !important;
         }
         .ed-user-avatar {
-            padding: 2px 7px 2px 2px !important;
-            background: #f8fafc !important;
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 999px !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: none !important;
             color: #0f172a !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            position: relative !important;
         }
         .avatar-initials-mini {
-            width: 26px !important;
-            height: 26px !important;
-            font-size: 0.68rem !important;
+            width: 32px !important;
+            height: 32px !important;
+            font-size: 0.74rem !important;
         }
 
         /* ── MODERN KPI STAT CARDS (CLEAN WHITE AESTHETICS) ── */
@@ -694,8 +962,6 @@
                 opacity: 1 !important;
                 transform: scaleX(1) !important;
             }
-            #header-connection-hud,
-            #header-subscription-hud,
             #header-student-campus-badge {
                 display: none !important;
             }
@@ -878,58 +1144,66 @@
             </div>
 
             <nav class="ed-rail-nav" aria-label="Navegación Principal">
-                <button class="ed-rail-btn active" data-view="all-units" id="nav-btn-home"
-                    title="All Units / Dashboard">
-                    <span class="ed-rail-active-indicator"></span>
-                    <i class="fa-solid fa-house"></i>
-                    <span class="ed-rail-label">Unidades</span>
-                    <span class="ed-rail-tooltip">All Units (Catálogo)</span>
+                <button class="ed-rail-btn active" data-view="all-units" id="nav-btn-home" aria-current="page"
+                    title="Cursos — Tu ruta de aprendizaje">
+                    <span class="ed-rail-active-indicator" aria-hidden="true"></span>
+                    <span class="dock-icon-wrap" aria-hidden="true">
+                        <svg class="dock-icon-outline" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        <svg class="dock-icon-filled" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 2A2.5 2.5 0 0 0 4 4.5v15A2.5 2.5 0 0 0 6.5 22H20V2H6.5zm1 15H18v3H6.5a1 1 0 0 1 0-2H18v-1H7.5z"/></svg>
+                    </span>
+                    <span class="ed-rail-label">Cursos</span>
+                    <span class="ed-rail-tooltip">Cursos</span>
                 </button>
-                <a href="placement.html" class="ed-rail-btn" id="nav-btn-placement"
-                    title="Placement Test Diagnóstico MCER (A1–B2 · 30 min)">
-                    <span class="ed-rail-active-indicator"></span>
-                    <i class="fa-solid fa-clipboard-check"></i>
-                    <span class="ed-rail-label">Placement</span>
-                    <span class="ed-rail-tooltip">MCER Placement Test</span>
-                </a>
                 <button class="ed-rail-btn" data-view="world-map" id="nav-btn-world"
-                    title="Mundo stemOS 3D & Camino Gamificado">
-                    <span class="ed-rail-active-indicator"></span>
-                    <i class="fa-solid fa-earth-americas"></i>
-                    <span class="ed-rail-label">Mundo 3D</span>
-                    <span class="ed-rail-tooltip">Mundo stemOS (3D & Gamificado)</span>
+                    title="Mapa 3D y Camino Gamificado">
+                    <span class="ed-rail-active-indicator" aria-hidden="true"></span>
+                    <span class="dock-icon-wrap" aria-hidden="true">
+                        <svg class="dock-icon-outline" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        <svg class="dock-icon-filled" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                    </span>
+                    <span class="ed-rail-label">Mapa</span>
+                    <span class="ed-rail-tooltip">Mapa</span>
                 </button>
                 <button class="ed-rail-btn" data-view="atwork-lab" id="nav-btn-atwork"
-                    title="atWork Lab (Executive Email BLUF &amp; 8D Problem Solving Studio)">
-                    <span class="ed-rail-active-indicator"></span>
-                    <i class="fa-solid fa-briefcase"></i>
+                    title="atWork Lab (Correos Ejecutivos BLUF y Reportes 8D)">
+                    <span class="ed-rail-active-indicator" aria-hidden="true"></span>
+                    <span class="dock-icon-wrap" aria-hidden="true">
+                        <svg class="dock-icon-outline" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                        <svg class="dock-icon-filled" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14 6V4h-4v2h4zM4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8H4zm16-2a2 2 0 0 1 2 2v11a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a2 2 0 0 1 2-2h4V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2h4z"/></svg>
+                    </span>
                     <span class="ed-rail-label">atWork Lab</span>
                     <span class="ed-rail-tooltip">atWork Lab</span>
                 </button>
-                <button class="ed-rail-btn" data-view="micro-badges" id="nav-btn-badges"
-                    title="Insignias y Certificados">
-                    <span class="ed-rail-active-indicator"></span>
-                    <i class="fa-solid fa-award"></i>
-                    <span class="ed-rail-label">Badges</span>
-                    <span class="ed-rail-tooltip">Open Badges 3.0</span>
-                </button>
-                <button class="ed-rail-btn" data-view="glossary" id="nav-btn-glossary" title="Glosario Técnico ESP">
-                    <span class="ed-rail-active-indicator"></span>
-                    <i class="fa-solid fa-book-bookmark"></i>
+                <button class="ed-rail-btn" data-view="glossary" id="nav-btn-glossary" title="Glosario Técnico y Tarjetas SM-2">
+                    <span class="ed-rail-active-indicator" aria-hidden="true"></span>
+                    <span class="dock-icon-wrap" aria-hidden="true">
+                        <svg class="dock-icon-outline" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                        <svg class="dock-icon-filled" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2V3zm20 0h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7V3z"/></svg>
+                    </span>
                     <span class="ed-rail-label">Glosario</span>
-                    <span class="ed-rail-tooltip">Vocabulario & Frases</span>
+                    <span class="ed-rail-tooltip">Glosario</span>
+                </button>
+                <button class="ed-rail-btn" data-view="micro-badges" id="nav-btn-badges"
+                    title="Insignias y Certificados Open Badges 3.0">
+                    <span class="ed-rail-active-indicator" aria-hidden="true"></span>
+                    <span class="dock-icon-wrap" aria-hidden="true">
+                        <svg class="dock-icon-outline" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                        <svg class="dock-icon-filled" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-4 12.74V22l4-2.4L16 22v-7.26A7 7 0 0 0 12 2zm0 9a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+                    </span>
+                    <span class="ed-rail-label">Badges</span>
+                    <span class="ed-rail-tooltip">Badges</span>
                 </button>
             </nav>
 
             <div class="ed-sidebar-bottom">
-                <button class="ed-rail-btn" onclick="window.openStudentProfileModal()" id="nav-btn-profile" title="Mi Perfil & Estadísticas">
-                    <span class="ed-rail-active-indicator"></span>
-                    <i class="fa-solid fa-user-astronaut"></i>
-                    <span class="ed-rail-label">Mi Perfil</span>
-                    <span class="ed-rail-tooltip">Mi Perfil & Estadísticas</span>
+                <button class="ed-rail-btn" onclick="window.openStudentProfileModal()" id="nav-btn-profile" title="Mi Perfil y Estadísticas">
+                    <span class="ed-rail-active-indicator" aria-hidden="true"></span>
+                    <i class="fa-solid fa-user-astronaut" aria-hidden="true"></i>
+                    <span class="ed-rail-label">Perfil</span>
+                    <span class="ed-rail-tooltip">Mi Perfil</span>
                 </button>
                 <button class="ed-rail-btn" id="btn-student-logout" title="Cerrar sesión">
-                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
                     <span class="ed-rail-label">Salir</span>
                     <span class="ed-rail-tooltip">Cerrar sesión</span>
                 </button>
@@ -954,13 +1228,13 @@
                 </span>
                 <span class="ed-dock-label">Mapa</span>
             </button>
-            <button class="ed-dock-btn" data-view="atwork-lab" id="dock-btn-atwork" aria-label="atWork">
+            <button class="ed-dock-btn" data-view="atwork-lab" id="dock-btn-atwork" aria-label="atWork Lab">
                 <span class="ed-dock-indicator" aria-hidden="true"></span>
                 <span class="dock-icon-wrap" aria-hidden="true">
                     <svg class="dock-icon-outline" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
                     <svg class="dock-icon-filled" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14 6V4h-4v2h4zM4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8H4zm16-2a2 2 0 0 1 2 2v11a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a2 2 0 0 1 2-2h4V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2h4z"/></svg>
                 </span>
-                <span class="ed-dock-label">atWork</span>
+                <span class="ed-dock-label">atWork Lab</span>
             </button>
             <button class="ed-dock-btn" data-view="glossary" id="dock-btn-glossary" aria-label="Glosario">
                 <span class="ed-dock-indicator" aria-hidden="true"></span>
@@ -983,25 +1257,25 @@
         <!-- ── EXAM MODAL OVERLAY ── -->
         <div class="cs-modal-overlay" id="exam-modal-overlay" style="z-index: 10000000; overflow-y: auto;">
             <div class="cs-modal-card" style="max-width: 680px; text-align: left; padding: 2rem;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:1.25rem;">
                     <div>
-                        <span class="cs-modal-tag" id="exam-track-tag">AEROSPACE</span>
-                        <h2 class="cs-modal-title" id="exam-track-title" style="margin-bottom:0.2rem;">Track Certification Exam</h2>
-                        <p class="cs-modal-text" style="margin-bottom:0; font-size:0.85rem;">CEFR B1 · 10 Questions · 80% passing grade required.</p>
+                        <span class="cs-modal-tag" id="exam-track-tag">CERTIFICACIÓN</span>
+                        <h2 class="cs-modal-title" id="exam-track-title" style="margin-bottom:0.2rem;">Examen de Certificación</h2>
+                        <p class="cs-modal-text" style="margin-bottom:0; font-size:0.85rem;">MCER B1 · 10 preguntas · Mínimo 80% para aprobar.</p>
                     </div>
-                    <button id="btn-close-exam" style="background:none; border:none; color:#94a3b8; font-size:1.5rem; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+                    <button type="button" id="btn-close-exam" aria-label="Cerrar examen" style="min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:12px; background:#f8fafc; border:1px solid #e2e8f0; color:#475569; font-size:1.2rem; cursor:pointer;"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
 
                 <div class="duo-exam-launcher-card" style="padding:14px 18px; border-radius:12px; background:linear-gradient(135deg, rgba(16,185,129,0.08) 0%, rgba(2,132,199,0.06) 100%); border:1.5px solid rgba(16,185,129,0.3); display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:1.2rem; flex-wrap:wrap;">
                     <div style="display:flex; align-items:center; gap:10px;">
-                        <i class="fa-solid fa-gamepad" style="font-size:1.4rem; color:#10b981;"></i>
+                        <i class="fa-solid fa-gamepad" style="font-size:1.4rem; color:#10b981;" aria-hidden="true"></i>
                         <div>
                             <strong style="font-size:0.92rem; color:#0f172a; display:block;">Modo Examen Interactivo</strong>
                             <span style="font-size:0.78rem; color:#64748b;">Resuelve los reactivos con vidas, XP y retroalimentación acústica inmediata.</span>
                         </div>
                     </div>
-                    <button type="button" class="btn" id="btn-start-duo-exam" onclick="window.startDuoExamMarathon()" style="padding:8px 16px; font-size:0.82rem; font-weight:800; border-radius:8px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff; border:none; box-shadow:0 3px 8px rgba(16,185,129,0.3); cursor:pointer;">
-                        <i class="fa-solid fa-play"></i> Iniciar Modo Interactivo
+                    <button type="button" class="stemos-btn-ghost" id="btn-start-duo-exam" onclick="window.startDuoExamMarathon()" style="min-height:44px; padding:8px 16px; font-size:0.84rem; border-color:#10b981; color:#047857;">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> Inicia el examen interactivo
                     </button>
                 </div>
                 
@@ -1011,17 +1285,17 @@
 
                 <div id="exam-results-box" style="display:none; text-align:center; padding:1.5rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; margin-bottom:1.5rem;">
                     <div id="exam-score-display" style="font-size:2.5rem; font-weight:900; color:#0284c7; font-family:'Outfit',sans-serif; line-height:1;">90%</div>
-                    <div id="exam-feedback-msg" style="font-size:0.9rem; color:#475569; margin-top:0.5rem; font-weight:600;">PASSED! Open Badge Unlocked.</div>
+                    <div id="exam-feedback-msg" style="font-size:0.9rem; color:#475569; margin-top:0.5rem; font-weight:600;">¡Aprobado! Insignia Open Badge desbloqueada.</div>
                 </div>
 
-                <button class="cs-modal-btn" id="btn-submit-exam" style="width:100%;"><i class="fa-solid fa-check"></i> Submit Exam</button>
-                <button class="cs-modal-btn" id="btn-claim-badge" style="width:100%; display:none; background:linear-gradient(135deg, #10b981 0%, #059669 100%);"><i class="fa-solid fa-award"></i> Claim Open Badge</button>
+                <button type="button" class="cs-modal-btn" id="btn-submit-exam" style="width:100%; min-height:46px;"><i class="fa-solid fa-check" aria-hidden="true"></i> Envía tu examen</button>
+                <button type="button" class="cs-modal-btn" id="btn-claim-badge" style="width:100%; min-height:46px; display:none; background:linear-gradient(135deg, #10b981 0%, #059669 100%);"><i class="fa-solid fa-award" aria-hidden="true"></i> Reclama tu insignia</button>
             </div>
         </div>
 
         <!-- ── 2. Main Workspace Area ── -->
         <main class="ed-main-area">
-            <!-- Top Floating Header Bar (JSweb Floating Glass Island Style) -->
+            <!-- Top Floating Header Bar (Compact 3-Element Header + Native Utilities Popover — Phase P2.1) -->
             <div class="ed-top-header-wrapper">
                 <header class="ed-top-header">
                     <div class="ed-header-left">
@@ -1037,41 +1311,79 @@
                     </div>
 
                     <div class="ed-header-right">
-                        <!-- CEFR Level Indicator & Diagnostic Passport Trigger (Fase 66) -->
-                        <button type="button" class="ed-level-indicator" id="header-cefr-passport-hud" title="Ver Mi Pasaporte Diagnóstico MCER" onclick="if(window.openDiagnosticPassportModal){window.openDiagnosticPassportModal();}" style="cursor:pointer; background:rgba(2,132,199,0.08); border-color:rgba(2,132,199,0.3); color:#0284c7; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
-                            <i class="fa-solid fa-passport" style="color:#38bdf8;"></i>
+                        <!-- CEFR Level Indicator & Diagnostic Passport Trigger -->
+                        <button type="button" class="ed-level-indicator" id="header-cefr-passport-hud" title="Ver Mi Pasaporte Diagnóstico MCER" onclick="if(window.openDiagnosticPassportModal){window.openDiagnosticPassportModal();}" style="background:rgba(2,132,199,0.08); border-color:rgba(2,132,199,0.3); color:#0284c7;">
+                            <i class="fa-solid fa-passport" style="color:#0284c7;" aria-hidden="true"></i>
                             <span id="header-cefr-passport-text"><span class="hide-on-mobile">Diagnóstico Pendiente</span><span class="show-on-mobile">Diagnóstico</span></span>
                         </button>
 
-                        <!-- System Status Indicator (Minimalist Green Icon · OK) -->
-                        <div class="ed-level-indicator" id="header-connection-hud" title="Servicios Activos: Cloud Firestore &amp; Edge AI Operativos" style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); color:#10b981; width:34px; height:34px; padding:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; cursor:default;" aria-label="Estado del sistema: Operativo">
-                            <i class="fa-solid fa-cloud" style="color:#10b981; font-size:0.95rem;"></i>
-                            <span id="header-connection-text" style="display:none;"></span>
-                        </div>
-
-                        <!-- Individual Subscription Status & Quick Payment Trigger -->
-                        <button type="button" class="ed-level-indicator" id="header-subscription-hud" title="Plan Individual ($69 MXN/cuatrimestre): Acceso ilimitado a 34 Tracks" onclick="if(window.openStemosPaymentModal){openStemosPaymentModal(69);}" style="background:rgba(16,185,129,0.08); border-color:rgba(16,185,129,0.3); color:#10b981; font-weight:700; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-                            <i class="fa-solid fa-credit-card" style="color:#34d399;"></i>
-                            <span id="header-subscription-text">Plan Individual &bull; $69/cuatrimestre</span>
+                        <!-- Account & Utilities Native Popover Trigger (>= 44x44px touch box) -->
+                        <button type="button" class="ed-header-menu-trigger" id="btn-header-utilities-menu" popovertarget="header-utilities-popover" popovertargetaction="toggle" aria-controls="header-utilities-popover" aria-label="Menú de cuenta y utilidades">
+                            <span class="ed-user-avatar" id="header-user-avatar">
+                                <span class="avatar-initials-mini">ST</span>
+                                <i class="fa-solid fa-circle-check user-check-icon" aria-hidden="true"></i>
+                            </span>
+                            <span class="hide-on-mobile">Mi cuenta</span>
+                            <i class="fa-solid fa-chevron-down" style="font-size:0.7rem; color:#64748b;" aria-hidden="true"></i>
                         </button>
 
-                        <!-- Voice TTS Audio Status -->
-                        <button class="ed-header-icon-btn" id="btn-header-voice"
-                            title="Piper Neural TTS (es_MX / en_US Activo)">
-                            <i class="fa-solid fa-volume-high"></i>
-                            <span class="voice-status-dot"></span>
-                        </button>
+                        <div id="header-utilities-popover" class="ed-utilities-popover" popover="auto" aria-label="Cuenta y herramientas">
+                            <div class="ed-popover-section-label">Tu cuenta</div>
+                            <button type="button" class="ed-popover-item" onclick="document.getElementById('header-utilities-popover')?.hidePopover?.(); if(window.openStudentProfileModal){window.openStudentProfileModal();}">
+                                <span class="ed-popover-item-left">
+                                    <i class="fa-solid fa-user-astronaut" style="color:#0284c7;" aria-hidden="true"></i>
+                                    <span>Mi perfil y avance<span class="ed-popover-item-sub">Nivel, carrera e historial</span></span>
+                                </span>
+                                <i class="fa-solid fa-chevron-right" style="font-size:0.72rem; color:#94a3b8;" aria-hidden="true"></i>
+                            </button>
 
-                        <!-- Help / FAQ Center -->
-                        <button type="button" class="ed-header-help-btn" id="btn-header-help" title="Centro de Ayuda y Preguntas Frecuentes" aria-label="Centro de Ayuda y Preguntas Frecuentes">
-                            <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
-                            <span class="help-btn-text">Ayuda</span>
-                        </button>
+                            <a href="placement.html" class="ed-popover-item" id="popover-link-placement">
+                                <span class="ed-popover-item-left">
+                                    <i class="fa-solid fa-clipboard-check" style="color:#059669;" aria-hidden="true"></i>
+                                    <span>Haz tu diagnóstico MCER<span class="ed-popover-item-sub">Ubica tu nivel A1–B2</span></span>
+                                </span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.72rem; color:#94a3b8;" aria-hidden="true"></i>
+                            </a>
 
-                        <!-- User Profile Avatar -->
-                        <div class="ed-user-avatar" id="header-user-avatar" title="Perfil del Estudiante">
-                            <div class="avatar-initials-mini">ST</div>
-                            <i class="fa-solid fa-circle-check user-check-icon"></i>
+                            <button type="button" class="ed-popover-item" id="header-subscription-hud" title="Plan Individual ($69 MXN/cuatrimestre): Acceso ilimitado a 34 Tracks" onclick="document.getElementById('header-utilities-popover')?.hidePopover?.(); if(window.openStemosPaymentModal){openStemosPaymentModal(69);}">
+                                <span class="ed-popover-item-left">
+                                    <i class="fa-solid fa-credit-card" style="color:#10b981;" aria-hidden="true"></i>
+                                    <span><span id="header-subscription-text">Plan Individual · $69/cuatrimestre</span><span class="ed-popover-item-sub">Suscripción o beca institucional</span></span>
+                                </span>
+                            </button>
+
+                            <div class="ed-popover-divider"></div>
+                            <div class="ed-popover-section-label">Herramientas</div>
+
+                            <button type="button" class="ed-popover-item" id="btn-header-voice" title="Piper Neural TTS (es_MX / en_US Activo)">
+                                <span class="ed-popover-item-left">
+                                    <i class="fa-solid fa-volume-high" style="color:#0284c7;" aria-hidden="true"></i>
+                                    <span>Voz Neural Piper TTS<span class="ed-popover-item-sub">Pronunciación nativa activa</span></span>
+                                </span>
+                                <span class="voice-status-dot" style="position:static; width:9px; height:9px; border-radius:50%; background:#10b981; display:inline-block;"></span>
+                            </button>
+
+                            <div class="ed-popover-item" id="header-connection-hud" title="Servicios Activos: Cloud Firestore y Edge AI Operativos" style="cursor:default;">
+                                <span class="ed-popover-item-left">
+                                    <i class="fa-solid fa-cloud" style="color:#10b981;" aria-hidden="true"></i>
+                                    <span>Estado de sincronización<span id="header-connection-text" class="ed-popover-item-sub">Cloud Firestore y Edge AI activos</span></span>
+                                </span>
+                            </div>
+
+                            <button type="button" class="ed-popover-item" id="btn-header-help" onclick="document.getElementById('header-utilities-popover')?.hidePopover?.();" title="Centro de Ayuda y Preguntas Frecuentes" aria-label="Centro de Ayuda y Preguntas Frecuentes">
+                                <span class="ed-popover-item-left">
+                                    <i class="fa-solid fa-circle-question" style="color:#6366f1;" aria-hidden="true"></i>
+                                    <span class="help-btn-text">Centro de ayuda y FAQ</span>
+                                </span>
+                            </button>
+
+                            <div class="ed-popover-divider"></div>
+                            <button type="button" class="ed-popover-item ed-popover-item--danger" onclick="document.getElementById('header-utilities-popover')?.hidePopover?.(); document.getElementById('btn-student-logout')?.click();">
+                                <span class="ed-popover-item-left">
+                                    <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                                    <span>Cerrar sesión</span>
+                                </span>
+                            </button>
                         </div>
                     </div>
                 </header>
@@ -1080,58 +1392,8 @@
             <!-- Active Teacher Cohort Assignment Banner (Fase 68 / LXP Task Engine) -->
             <div id="stemos-student-assignment-mount" style="max-width: 1400px; margin: 0 auto; padding: 0 24px;"></div>
 
-            <!-- Scenic Mountain Hero Banner with 4 KPI Cards (English Discoveries Reference) -->
-            <section class="ed-hero-banner">
-                <div class="ed-hero-scenery-overlay"></div>
-
-                <!-- 4 Floating White KPI Stat Cards (Fase 53) -->
-                <div class="ed-kpi-cards-grid">
-                    <!-- KPI 1: Course Completion -->
-                    <div class="ed-kpi-card">
-                        <div class="ed-kpi-icon-col">
-                            <i class="fa-solid fa-flag ed-kpi-icon"></i>
-                        </div>
-                        <div class="ed-kpi-info-col">
-                            <div class="ed-kpi-value" id="kpi-course-completion">0%</div>
-                            <div class="ed-kpi-label">Course Completion</div>
-                        </div>
-                    </div>
-
-                    <!-- KPI 2: Average Test Score -->
-                    <div class="ed-kpi-card">
-                        <div class="ed-kpi-icon-col">
-                            <i class="fa-solid fa-chart-line ed-kpi-icon"></i>
-                        </div>
-                        <div class="ed-kpi-info-col">
-                            <div class="ed-kpi-value" id="kpi-avg-score">--</div>
-                            <div class="ed-kpi-label">Average Test Score</div>
-                        </div>
-                    </div>
-
-                    <!-- KPI 3: Time on Task -->
-                    <div class="ed-kpi-card">
-                        <div class="ed-kpi-icon-col">
-                            <i class="fa-solid fa-hourglass-half ed-kpi-icon"></i>
-                        </div>
-                        <div class="ed-kpi-info-col">
-                            <div class="ed-kpi-value"><span id="kpi-time-hours">00</span> : <span
-                                    id="kpi-time-mins">00</span> <span class="ed-kpi-unit">HR MIN</span></div>
-                            <div class="ed-kpi-label">Time on Task</div>
-                        </div>
-                    </div>
-
-                    <!-- KPI 4: Curricular XP & Rank (Fase 53) -->
-                    <div class="ed-kpi-card" id="kpi-card-xp" title="Puntos XP ganados por práctica (independiente de tu nivel MCER A1–C2)">
-                        <div class="ed-kpi-icon-col">
-                            <i class="fa-solid fa-bolt ed-kpi-icon" style="color:#f59e0b;"></i>
-                        </div>
-                        <div class="ed-kpi-info-col">
-                            <div class="ed-kpi-value"><span id="kpi-total-xp">0</span> <span class="ed-kpi-unit">XP</span></div>
-                            <div class="ed-kpi-label" id="kpi-student-rank">Nivel XP 1 · Aprendiz (Meta: 500 XP)</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <!-- Legacy hero anchor retained hidden for view-toggle compatibility (metrics consolidated into Hero Next Step card) -->
+            <section class="ed-hero-banner" aria-hidden="true" style="display:none;"></section>
 
             <!-- ── 3. Content Views Container ── -->
             <div class="ed-views-container">
@@ -1143,117 +1405,126 @@
                     </div>
                 </section>
 
-                <!-- ════ VIEW 1: ALL UNITS & CURRICULUM (MCER Tracks vs ESP Industry Hub) ════ -->
+                <!-- ════ VIEW 1: ALL UNITS & CURRICULUM (3 Clean Blocks Above the Fold — Phase P2.1) ════ -->
                 <section class="ed-view active" id="view-all-units">
 
-                    <!-- Dual-World Program Switcher Bar (Fase 62) -->
-                    <div class="ed-program-world-bar" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:20px; padding:12px 18px; background:linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border:1px solid #e2e8f0; border-radius:18px; box-shadow:0 4px 16px rgba(15,23,42,0.04);">
-                        <div style="display:inline-flex; background:#e2e8f0; padding:4px; border-radius:14px; gap:4px;">
-                            <button class="ed-world-tab-btn active" id="btn-world-mcer" style="padding:9px 20px; border-radius:10px; border:none; font-weight:800; font-size:0.92rem; display:inline-flex; align-items:center; gap:8px; cursor:pointer; background:#ffffff; color:#0f172a; box-shadow:0 2px 8px rgba(0,0,0,0.08); transition:all 0.2s;">
-                                <i class="fa-solid fa-earth-americas" style="color:#0284c7;"></i>
-                                <span>MCER Tracks <span style="font-size:0.72rem; font-weight:800; background:rgba(2,132,199,0.12); color:#0284c7; padding:2px 8px; border-radius:999px;">A1–B2</span></span>
-                            </button>
-                            <button class="ed-world-tab-btn" id="btn-world-esp" style="padding:9px 20px; border-radius:10px; border:none; font-weight:700; font-size:0.92rem; display:inline-flex; align-items:center; gap:8px; cursor:pointer; background:transparent; color:#64748b; transition:all 0.2s;">
-                                <i class="fa-solid fa-microchip" style="color:#64748b;"></i>
-                                <span>ESP Industry Hub <span style="font-size:0.72rem; font-weight:800; background:rgba(100,116,139,0.15); color:#475569; padding:2px 8px; border-radius:999px;">34 Tracks</span></span>
-                            </button>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                            <div id="user-placement-badge-pill" style="display:none; align-items:center; gap:6px; font-size:0.75rem; font-weight:800; padding:6px 12px; border-radius:999px; background:#ecfdf5; color:#059669; border:1px solid #a7f3d0;">
-                                <i class="fa-solid fa-circle-check"></i> <span id="user-placement-badge-text">Nivel B1 Asignado</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ════ MI RUTA ACTIVA & CONTINUAR APRENDIZAJE (Hero Anchor Móvil & Desktop) ════ -->
-                    <div class="stemos-active-path-card" id="stemos-active-path-card" style="margin-bottom:20px; padding:18px 20px; border-radius:18px; background:linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%); border:1.5px solid rgba(2,132,199,0.3); box-shadow:0 8px 24px rgba(2,132,199,0.08); position:relative; overflow:hidden;">
-                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                            <div style="display:inline-flex; align-items:center; gap:8px;">
-                                <span style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; font-size:0.72rem; font-weight:800; padding:3px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:0.04em; display:inline-flex; align-items:center; gap:5px;">
-                                    <i class="fa-solid fa-play"></i> Continúa Donde Te Quedaste
+                    <!-- BLOQUE 2: HERO CARD ÚNICA "TU SIGUIENTE PASO" (Lección Activa + Métricas + 1 Primario / 1 Ghost) -->
+                    <div class="stemos-active-path-card stemos-hero-next" id="stemos-active-path-card">
+                        <div class="stemos-hero-top">
+                            <div class="stemos-hero-badges">
+                                <span class="stemos-hero-pill-primary">
+                                    <i class="fa-solid fa-play" aria-hidden="true"></i> Tu siguiente paso
                                 </span>
-                                <span id="active-path-level-pill" style="background:#e0f2fe; color:#0284c7; font-size:0.75rem; font-weight:800; padding:2px 8px; border-radius:6px; border:1px solid #bae6fd;">CEFR A1</span>
-                                <span style="font-size:0.75rem; color:#64748b; font-weight:600;"><i class="fa-solid fa-clock"></i> 15.0h Curriculares</span>
+                                <span id="active-path-level-pill" class="stemos-hero-pill-level">MCER A1</span>
+                                <div id="user-placement-badge-pill" style="display:none; align-items:center; gap:6px; font-size:0.74rem; font-weight:800; padding:3px 10px; border-radius:999px; background:#ecfdf5; color:#059669; border:1px solid #a7f3d0;">
+                                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i> <span id="user-placement-badge-text">Nivel B1 asignado</span>
+                                </div>
                             </div>
-                            <div style="font-size:0.8rem; font-weight:800; color:#0284c7; display:inline-flex; align-items:center; gap:4px;">
-                                <i class="fa-solid fa-chart-line"></i> <span id="active-path-pct-label">Paso 1 de 8 (12%)</span>
+                            <div style="font-size:0.8rem; font-weight:800; color:#0284c7; display:inline-flex; align-items:center; gap:5px;">
+                                <i class="fa-solid fa-chart-line" aria-hidden="true"></i> <span id="active-path-pct-label">Paso 1 de 8 (12%)</span>
                             </div>
                         </div>
-                        
-                        <div style="display:flex; align-items:flex-start; gap:14px; margin-bottom:14px;">
-                            <div style="width:46px; height:46px; border-radius:14px; background:linear-gradient(135deg, #0284c7 0%, #2563eb 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; box-shadow:0 4px 12px rgba(2,132,199,0.25);">
-                                <i class="fa-solid fa-graduation-cap" id="active-path-icon"></i>
+
+                        <div style="display:flex; align-items:flex-start; gap:14px; margin-bottom:12px;">
+                            <div style="width:46px; height:46px; border-radius:14px; background:linear-gradient(135deg, #0284c7 0%, #2563eb 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:1.25rem; flex-shrink:0; box-shadow:0 4px 12px rgba(2,132,199,0.22);">
+                                <i class="fa-solid fa-graduation-cap" id="active-path-icon" aria-hidden="true"></i>
                             </div>
                             <div style="flex:1; min-width:0;">
-                                <h3 id="active-path-title" style="margin:0; font-size:1.12rem; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Módulo 01 · Introductions & Personal Info</h3>
-                                <p id="active-path-step-label" style="margin:4px 0 0; font-size:0.86rem; color:#475569; line-height:1.4;">Siguiente tema: <strong>Fundamentos & Can-Do Objectives</strong> — Conceptos esenciales de ingeniería.</p>
+                                <h2 id="active-path-title" style="margin:0; font-size:1.15rem; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Módulo 01 · Introductions &amp; Personal Info</h2>
+                                <p id="active-path-step-label" style="margin:3px 0 0; font-size:0.86rem; color:#475569; line-height:1.4;">Siguiente actividad: <strong>Fundamentos y objetivos Can-Do</strong>.</p>
                             </div>
                         </div>
 
                         <!-- Active Unit Micro-Progress Track -->
-                        <div style="width:100%; height:7px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:14px;">
+                        <div style="width:100%; height:7px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
                             <div id="active-path-fill" style="height:100%; width:12%; background:linear-gradient(90deg, #0284c7 0%, #38bdf8 100%); border-radius:999px; transition:width 0.3s ease;"></div>
                         </div>
 
-                        <!-- Actions Row -->
-                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; width:100%;">
-                                <button type="button" class="btn" id="btn-active-path-resume" onclick="window.resumeActiveLearningUnit()" style="flex:1; min-width:180px; min-height:44px; padding:10px 20px; font-size:0.92rem; font-weight:800; border-radius:12px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff; border:none; box-shadow:0 4px 14px rgba(16,185,129,0.3); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:all 0.15s ease;">
-                                    <i class="fa-solid fa-gamepad"></i> Continuar Ruta Interactiva
-                                </button>
-                                <button type="button" class="btn" id="btn-active-path-syllabus" onclick="window.openCourseSyllabus()" style="min-height:44px; padding:10px 18px; font-size:0.88rem; font-weight:700; border-radius:12px; background:#ffffff; color:#0284c7; border:1.5px solid #0284c7; box-shadow:0 2px 6px rgba(2,132,199,0.08); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
-                                    <i class="fa-solid fa-list-check"></i> Ver Temario & Avance (8 Temas)
-                                </button>
+                        <!-- Consolidated KPI Strip (Zero Spanglish — Phase P2.3) -->
+                        <div class="stemos-hero-kpis-strip">
+                            <div class="stemos-hero-kpi">
+                                <div class="stemos-hero-kpi-icon"><i class="fa-solid fa-flag" aria-hidden="true"></i></div>
+                                <div style="min-width:0;">
+                                    <div class="stemos-hero-kpi-val" id="kpi-course-completion">0%</div>
+                                    <div class="stemos-hero-kpi-lbl">Avance del curso</div>
+                                </div>
                             </div>
+                            <div class="stemos-hero-kpi">
+                                <div class="stemos-hero-kpi-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
+                                <div style="min-width:0;">
+                                    <div class="stemos-hero-kpi-val" id="kpi-avg-score">--</div>
+                                    <div class="stemos-hero-kpi-lbl">Promedio de exámenes</div>
+                                </div>
+                            </div>
+                            <div class="stemos-hero-kpi">
+                                <div class="stemos-hero-kpi-icon"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></div>
+                                <div style="min-width:0;">
+                                    <div class="stemos-hero-kpi-val"><span id="kpi-time-hours">00</span>:<span id="kpi-time-mins">00</span> <span style="font-size:0.68rem; font-weight:700; color:#64748b;">h</span></div>
+                                    <div class="stemos-hero-kpi-lbl">Tiempo de estudio</div>
+                                </div>
+                            </div>
+                            <div class="stemos-hero-kpi" id="kpi-card-xp" title="Puntos XP ganados por práctica (independiente de tu nivel MCER A1–C2)">
+                                <div class="stemos-hero-kpi-icon" style="background:#fffbeb; color:#d97706;"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div>
+                                <div style="min-width:0;">
+                                    <div class="stemos-hero-kpi-val"><span id="kpi-total-xp">0</span> <span style="font-size:0.68rem; font-weight:700; color:#d97706;">XP</span></div>
+                                    <div class="stemos-hero-kpi-lbl" id="kpi-student-rank">Nivel XP 1 · Aprendiz</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Single Primary Button + Ghost Secondary (Rule 4.1 & Rule 5.2 Imperative Voice) -->
+                        <div class="stemos-hero-actions">
+                            <button type="button" class="stemos-btn-primary" id="btn-active-path-resume" onclick="window.resumeActiveLearningUnit()">
+                                <i class="fa-solid fa-play" aria-hidden="true"></i> Continúa tu lección
+                            </button>
+                            <button type="button" class="stemos-btn-ghost" id="btn-active-path-syllabus" onclick="window.openCourseSyllabus()">
+                                <i class="fa-solid fa-list-check" aria-hidden="true"></i> Explora el temario
+                            </button>
                         </div>
                     </div>
 
-                    <!-- ════ NOTIFICACIÓN: PLACEMENT REQUERIDO PARA ACTIVAR TRACK PERSONALIZADO ════ -->
-                    <div id="panel-placement-pending-banner" style="display:none; margin-bottom:24px; padding:22px 26px; border-radius:18px; background:linear-gradient(135deg, rgba(2,132,199,0.08) 0%, rgba(16,185,129,0.06) 100%); border:1.5px solid rgba(2,132,199,0.3); box-shadow:0 8px 24px rgba(2,132,199,0.08); position:relative; overflow:hidden;">
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; position:relative; z-index:2;">
-                            <div style="display:flex; align-items:flex-start; gap:16px; max-width:760px;">
-                                <div style="width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg, #0284c7 0%, #4f46e5 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; box-shadow:0 4px 12px rgba(2,132,199,0.3);">
-                                    <i class="fa-solid fa-graduation-cap"></i>
+                    <!-- ════ NOTIFICACIÓN: PLACEMENT PENDIENTE (1 Primario + 1 Ghost, voz imperativa) ════ -->
+                    <div id="panel-placement-pending-banner" style="display:none; margin-bottom:18px; padding:18px 22px; border-radius:18px; background:linear-gradient(135deg, rgba(2,132,199,0.08) 0%, rgba(16,185,129,0.06) 100%); border:1.5px solid rgba(2,132,199,0.3); position:relative; overflow:hidden;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+                            <div style="display:flex; align-items:flex-start; gap:14px; max-width:740px;">
+                                <div style="width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg, #0284c7 0%, #4f46e5 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:1.25rem; flex-shrink:0;">
+                                    <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
                                 </div>
                                 <div>
-                                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-                                        <span style="background:#0284c7; color:#ffffff; font-size:0.75rem; font-weight:800; padding:2px 10px; border-radius:999px; text-transform:uppercase;">Acceso Disponible</span>
-                                        <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:#0f172a;" id="pending-banner-student-name">¡Comienza con Nivel A1 desde cero o Haz tu Diagnóstico!</h3>
-                                    </div>
-                                    <p style="margin:0; font-size:0.92rem; color:#475569; line-height:1.45;">
-                                        <i class="fa-regular fa-lightbulb" style="color:#0284c7;"></i> <strong>Acceso Abierto a Nivel A1:</strong> Tienes acceso libre e inmediato a las 4 Unidades del Nivel A1 (Tronco Común canónico). Si eres principiante, puedes empezar ahora mismo sin examen. Si ya tienes conocimientos previos y deseas ubicar tu nivel para acceder a A2, B1, B2 o a los 34 tracks industriales, realiza tu diagnóstico orientativo de 30 minutos (32 reactivos).
+                                    <h3 style="margin:0 0 4px; font-size:1.05rem; font-weight:800; color:#0f172a;" id="pending-banner-student-name">Ubica tu nivel o comienza desde A1</h3>
+                                    <p style="margin:0; font-size:0.88rem; color:#475569; line-height:1.45;">
+                                        Tienes acceso abierto al Nivel A1. Si ya cuentas con bases de inglés, haz tu diagnóstico adaptativo para desbloquear A2, B1, B2 y los 34 tracks industriales.
                                     </p>
-                                    <div style="display:flex; align-items:center; gap:16px; margin-top:8px; font-size:0.8rem; color:#64748b; font-weight:600; flex-wrap:wrap;">
-                                        <span><i class="fa-solid fa-seedling" style="color:#10b981;"></i> Nivel A1 Desbloqueado</span>
-                                        <span><i class="fa-solid fa-clock" style="color:#0284c7;"></i> Diagnóstico: ~30 minutos (32 reactivos)</span>
-                                        <span><i class="fa-solid fa-sliders" style="color:#0284c7;"></i> Ubicación Orientativa de Tracks</span>
-                                    </div>
                                 </div>
                             </div>
                             <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                                <button type="button" class="btn" id="btn-banner-start-a1" onclick="window.startA1LevelDirectly()" style="padding:10px 20px; min-height:44px; font-size:0.9rem; font-weight:800; border-radius:12px; background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; border:none; box-shadow:0 4px 12px rgba(2,132,199,0.25); cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
-                                    <i class="fa-solid fa-play"></i> Comenzar Nivel A1 (Desde cero)
+                                <a href="placement.html" class="stemos-btn-primary" id="btn-banner-go-placement" style="flex:0 0 auto; text-decoration:none; min-height:44px; padding:10px 18px; font-size:0.88rem;">
+                                    <i class="fa-solid fa-bolt" aria-hidden="true"></i> Haz tu diagnóstico MCER
+                                </a>
+                                <button type="button" class="stemos-btn-ghost" id="btn-banner-start-a1" onclick="window.startA1LevelDirectly()" style="min-height:44px; padding:10px 16px; font-size:0.86rem;">
+                                    <i class="fa-solid fa-play" aria-hidden="true"></i> Inicia en Nivel A1
                                 </button>
-                                <button type="button" class="btn" id="btn-banner-waive-placement" onclick="window.handlePlacementWaiverFromApp()" style="padding:10px 16px; min-height:44px; font-size:0.86rem; font-weight:700; border-radius:12px; background:#ffffff; color:#475569; border:1px solid #cbd5e1; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
-                                    <i class="fa-solid fa-hand"></i> Iniciar desde Nivel 0 (Principiante)
-                                </button>
+                                <button type="button" id="btn-banner-waive-placement" onclick="window.handlePlacementWaiverFromApp()" style="display:none;" aria-hidden="true"></button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- ════ WORLD A: MCER TRACKS (General American English A1–B2) ════ -->
-                    <div id="section-world-mcer">
-                        <!-- MCER Header Row -->
-                        <div class="ed-units-header-row" style="margin-bottom:18px;">
-                            <div class="ed-units-title-box">
-                                <h2 class="ed-section-heading">MCER Tracks (Standard American English)</h2>
-                                <span class="ed-units-subheading">16 Unidades Curriculares Canónicas · Descriptores del Marco Común Europeo (A1 a B2)</span>
-                                <div style="display:inline-flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:700; color:#059669; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25); border-radius:999px; padding:3px 10px; margin-top:6px; width:fit-content;">
-                                    <i class="fa-solid fa-shield-halved"></i> Práctica Complementaria Universitaria · Preparación para Certificaciones Externas (MCER A1–B2)
-                                </div>
-                            </div>
+                    <!-- BLOQUE 3: SELECTOR DE PROGRAMA + RUTA / CATÁLOGO INMEDIATO -->
+                    <div class="ed-program-world-bar" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:14px; padding:8px 12px; border-radius:16px;">
+                        <div style="display:inline-flex; background:#e2e8f0; padding:4px; border-radius:12px; gap:4px; flex-wrap:wrap;">
+                            <button type="button" class="ed-world-tab-btn active" id="btn-world-mcer" style="min-height:44px; padding:8px 16px; border-radius:10px; border:none; font-weight:800; font-size:0.88rem; display:inline-flex; align-items:center; gap:8px; cursor:pointer; transition:all 0.2s;">
+                                <i class="fa-solid fa-earth-americas" aria-hidden="true"></i>
+                                <span>Inglés General <span style="font-size:0.72rem; font-weight:800; background:rgba(2,132,199,0.12); color:#0284c7; padding:2px 8px; border-radius:999px;">MCER A1–C2</span></span>
+                            </button>
+                            <button type="button" class="ed-world-tab-btn" id="btn-world-esp" style="min-height:44px; padding:8px 16px; border-radius:10px; border:none; font-weight:700; font-size:0.88rem; display:inline-flex; align-items:center; gap:8px; cursor:pointer; transition:all 0.2s;">
+                                <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+                                <span>Especialización ESP <span style="font-size:0.72rem; font-weight:800; background:rgba(100,116,139,0.15); color:#475569; padding:2px 8px; border-radius:999px;">34 Tracks</span></span>
+                            </button>
                         </div>
+                    </div>
 
+                    <!-- ════ WORLD A: MCER TRACKS (General American English A1–C2) ════ -->
+                    <div id="section-world-mcer">
                         <!-- ════ INTERACTIVE HUD & MODE SWITCHER BAR ════ -->
                         <div class="stemos-duo-hud-bar" id="stemos-duo-hud-bar">
                             <div class="stemos-duo-mode-switch" role="tablist" aria-label="Modo de visualización de estudio">

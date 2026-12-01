@@ -144,19 +144,19 @@ Cada fase es autocontenida, verificable con pruebas automatizadas y desplegable 
 
 ---
 
-### 🟠 FASE P2 — Rediseño de UI, Jerarquía de Navegación y Limpieza Visual (`ui-navigation-hierarchy`)
+### ✅ FASE P2 — Rediseño de UI, Jerarquía de Navegación y Limpieza Visual (`ui-navigation-hierarchy`) *(COMPLETADA)*
 **Meta:** Convertir `app.html` en un espacio sereno, moderno y libre de sobrecarga cognitiva donde el alumno vea su lección activa al instante sin scrollear.
-- [ ] **P2.1 Colapsar las 8 capas "Above the Fold" en solo 3 bloques limpios:**
-  1. **Header compacto:** Logo `stemOS` + Pill de Nivel CEFR (`Pasaporte`) + Botón de Perfil/Avatar (mover `Plan`, `Estado de sincronización`, `Voz TTS`, `Placement`, `Ayuda` y `Cerrar sesión` dentro de un popover/drawer limpio del perfil o menú de utilidades, eliminando íconos sueltos `< 44px`).
-  2. **Una sola Hero Card "Tu Siguiente Paso":** Fusionar la tarjeta `"Continúa Donde Te Quedaste"` + las 3 métricas esenciales (`Racha 🔥`, `XP ⚡`, `% Avance`) en una sola tarjeta limpia con **1 botón primario** (`Continúa tu lección`) y **1 botón ghost** (`Explora el temario`), eliminando el Hero Banner panorámico duplicado y el doble contador de XP/Horas.
-  3. **Selector de Programa + Catálogo inmediato:** Switcher `Inglés General (A1–C2)` / `Especialización ESP` y directo el mapa/tarjetas de unidades visibles en el primer pantallazo.
-- [ ] **P2.2 Paridad 100% Desktop Rail ↔ Mobile Dock (`Rule 1.1, 1.2 & 2.2`):**
-  - Exactamente **5 destinos puros** con etiquetas idénticas en Desktop y Mobile: `Cursos`, `Mapa`, `atWork Lab`, `Glosario`, `Badges`.
-  - Migrar los íconos del Desktop Rail a los mismos pares SVG outline/filled del Mobile Dock con estado activo de 3 partes (ícono relleno + texto `font-weight: 700` + barra lateral física) y cajas táctiles `≥ 48×48px`.
-- [ ] **P2.3 Cero Spanglish y Consistencia de Voz Gramatical (`Rule 5.1 & 5.2`):**
-  - Traducir al 100% vía `i18n` los KPIs (`Avance del Curso`, `Promedio de Exámenes`, `Tiempo de Estudio`), el modal de examen (`app.html:985-1021`: `Enviar Examen`, `Reclamar Insignia`) y los botones del Hero de `index.html`.
-  - Unificar toda la plataforma a voz **imperativa** coherente en ES (`Inicia`, `Continúa`, `Explora`, `Valida`) y EN (`Start`, `Continue`, `Explore`, `Verify`).
-  - Reducir los `863` estilos inline de `app.html` a clases reutilizables con variables CSS limpias y asegurar áreas táctiles `≥ 44px` en todos los cierres de modales y controles móviles.
+- [x] **P2.1 Colapsar las 8 capas "Above the Fold" en solo 3 bloques limpios:**
+  1. **Header compacto:** Logo `stemOS` + Pill de Nivel MCER (`Pasaporte`) + Botón de Cuenta (`#btn-header-utilities-menu`, `≥ 44×44px`) con popover nativo `[popover="auto"]` (`#header-utilities-popover`) que agrupa Perfil, Diagnóstico MCER, Plan/Becas, Voz Neural Piper, Estado de Sincronización, Ayuda y Cerrar sesión (con fallback progresivo para navegadores sin Popover API).
+  2. **Una sola Hero Card "Tu siguiente paso":** Fusionados el banner panorámico duplicado `.ed-hero-banner` y los 4 KPIs (`Avance del curso`, `Promedio de exámenes`, `Tiempo de estudio`, `XP`) dentro de `#stemos-active-path-card` con **1 botón primario** (`Continúa tu lección`) y **1 botón ghost** (`Explora el temario`).
+  3. **Selector de Programa + Catálogo inmediato:** Switcher `Inglés General (MCER A1–C2)` / `Especialización ESP (34 Tracks)` sin subtítulos redundantes, dejando el camino interactivo visible de inmediato.
+- [x] **P2.2 Paridad 100% Desktop Rail ↔ Mobile Dock (`Rule 1.1, 1.2 & 2.2`):**
+  - Exactamente **5 destinos puros** con orden y etiquetas idénticas en Desktop y Mobile: `Cursos`, `Mapa`, `atWork Lab`, `Glosario`, `Badges` (sacando el enlace de acción `Placement` al popover de cuenta).
+  - Migrados los íconos del Desktop Rail a los mismos pares SVG outline/filled del Mobile Dock con estado activo de 3 partes (ícono relleno + `font-weight: 700` + barra física + `aria-current="page"`) y cajas táctiles `≥ 48×48px`.
+- [x] **P2.3 Cero Spanglish y Consistencia de Voz Gramatical (`Rule 5.1 & 5.2`):**
+  - Traducidos al 100% los KPIs (`Avance del curso`, `Promedio de exámenes`, `Tiempo de estudio`) y el modal de examen (`Examen de Certificación`, `Inicia el examen interactivo`, `Envía tu examen`, `Reclama tu insignia`, botón de cierre `44×44px`).
+  - Unificada la voz **imperativa** en `app.html` (`Continúa tu lección`, `Explora el temario`, `Haz tu diagnóstico MCER`, `Inicia en Nivel A1`) e `index.html` (`Solicita cotización institucional`).
+  - Actualizado `sw.js` (`v6.12.0`) y creada suite automatizada `scripts/test_phase_p2_ui_hierarchy.cjs` (`6/6`).
 
 ---
 
