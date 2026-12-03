@@ -752,6 +752,123 @@
             border: 1px solid #ddd6fe;
         }
 
+        .skill-badge.speaking {
+            background: #fdf2f8;
+            color: #db2777;
+            border: 1px solid #fbcfe8;
+        }
+
+        .skill-badge.writing {
+            background: #fffbeb;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+
+        /* Fase 4 Speaking & Writing Panels */
+        .productive-panel {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 22px;
+            text-align: left;
+        }
+
+        .speaking-panel {
+            border-left: 5px solid #db2777;
+        }
+
+        .writing-panel {
+            border-left: 5px solid #d97706;
+        }
+
+        .mic-meter-bg {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            flex: 1;
+            min-width: 90px;
+        }
+
+        .mic-meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #10b981, #0284c7);
+            transition: width 0.08s linear;
+        }
+
+        .btn-rec {
+            background: linear-gradient(135deg, #db2777 0%, #be185d 100%);
+            color: #ffffff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.92rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(219, 39, 119, 0.28);
+            transition: all 0.2s;
+        }
+
+        .btn-rec.recording {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            animation: stemosPulseDot 1s infinite alternate;
+        }
+
+        .btn-rec:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .writing-textarea {
+            width: 100%;
+            min-height: 165px;
+            padding: 14px 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            color: #0f172a;
+            background: #ffffff;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+
+        .writing-textarea:focus {
+            outline: none;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+        }
+
+        .word-counter-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .paste-warning-banner {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
         /* Audio Player Card for Listening */
         .audio-player-card {
             background: linear-gradient(135deg, #0284c70f 0%, #4f46e508 100%);
@@ -1012,6 +1129,33 @@
         .fill-grammar { background: linear-gradient(90deg, #10b981, #059669); }
         .fill-listening { background: linear-gradient(90deg, #0284c7, #0369a1); }
         .fill-reading { background: linear-gradient(90deg, #8b5cf6, #7c3aed); }
+        .fill-writing { background: linear-gradient(90deg, #f59e0b, #d97706); }
+        .fill-speaking { background: linear-gradient(90deg, #ec4899, #db2777); }
+
+        .scope-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            margin: 4px;
+        }
+
+        .feedback-detail-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-top: 12px;
+            text-align: left;
+            font-size: 0.85rem;
+            color: #334155;
+        }
 
         .recommendation-box {
             background: linear-gradient(135deg, rgba(2, 132, 199, 0.08) 0%, rgba(79, 70, 229, 0.05) 100%);
@@ -1179,7 +1323,7 @@
                         <span style="color:#94a3b8; font-weight:600; font-size:0.95rem;">·</span>
                         <span class="brand-title" style="font-weight:800; font-size:1.05rem; letter-spacing:-0.02em; color:#0f172a;">Rapid<span class="brand-accent" style="color:#0284c7;">Check</span></span>
                     </div>
-                    <span class="brand-subtitle" id="top-bar-subtitle">Placement Test · Nivelación 30m</span>
+                    <span class="brand-subtitle" id="top-bar-subtitle">Placement Test · Nivelación 30–45m</span>
                 </div>
             </a>
         </div>
@@ -1196,7 +1340,7 @@
             </button>
             <div class="timer-badge" id="timer-badge" style="display: none;">
                 <i class="fa-solid fa-stopwatch"></i>
-                <span id="timer-val" class="timer-digits">30:00</span>
+                <span id="timer-val" class="timer-digits">40:00</span>
             </div>
         </div>
     </header>
@@ -1211,11 +1355,11 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="#0ea5e9" stroke="#0ea5e9" stroke-width="1.5" style="margin-right: 6px; display: inline-block; vertical-align: -2px;" aria-hidden="true">
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                     </svg>
-                    <span id="welcome-badge-text">RapidCheck · Examen de Colocación 30 Min</span>
+                    <span id="welcome-badge-text">RapidCheck · Examen de Colocación 30–45 Min (5 Competencias)</span>
                 </div>
                 <h1 id="welcome-heading">RapidCheck <span class="highlight">Placement Test</span></h1>
                 <p class="subtitle" id="welcome-subtitle-text" style="font-size:1.02rem; color:#475569; margin-bottom:20px; line-height:1.6;">
-                    Evaluación diagnóstica estandarizada de 30 minutos calibrada bajo el Marco Común Europeo (MCER/CEFR A1–B2) con reactivos anti-fraude y registro continuo en tu historial académico.
+                    Evaluación diagnóstica estandarizada de 30–45 minutos calibrada bajo el Marco Común Europeo (MCER/CEFR A1–B2) que integra Gramática, Listening, Reading, Speaking y Writing 100% locales.
                 </p>
                 <!-- Announcement: Completa tu cuestionario para acceder a los módulos -->
                 <div class="diagnostic-access-notice" style="background: linear-gradient(135deg, rgba(2, 132, 199, 0.12) 0%, rgba(99, 102, 241, 0.08) 100%); border: 1.5px solid rgba(2, 132, 199, 0.35); border-radius: 16px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 14px; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);">
@@ -1227,11 +1371,11 @@
                     </div>
                     <div style="flex: 1;">
                         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
-                            <span id="diag-notice-badge" style="background: #0284c7; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px;">Diagnóstico Orientativo</span>
-                            <strong id="diag-notice-title" style="color: #0f172a; font-size: 0.98rem;">Diagnóstico Inicial RapidCheck</strong>
+                            <span id="diag-notice-badge" style="background: #0284c7; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px;">Diagnóstico Integral 5 Habilidades</span>
+                            <strong id="diag-notice-title" style="color: #0f172a; font-size: 0.98rem;">Diagnóstico Inicial RapidCheck (Ruta A Local)</strong>
                         </div>
                         <p id="diag-notice-desc" style="margin: 0; font-size: 0.88rem; color: #475569; line-height: 1.5;">
-                            Esta sesión genera un conjunto de 32 reactivos rotativos seleccionados de nuestro banco calibrado para orientar tu punto de partida curricular. Al finalizar, tu nivel MCER estimado y tu historial quedarán registrados en tu perfil de estudiante.
+                            Esta sesión combina 26 reactivos objetivos (Gramática, Listening, Reading), 4 ítems de Speaking (2 lectura en voz alta + 2 respuestas breves) y 2 de Writing (1 corto + 1 medio) evaluados localmente con IA y regla de techo productivo.
                         </p>
                     </div>
                 </div>
@@ -1239,11 +1383,11 @@
                 <div class="intro-stats-grid">
                     <div class="stat-card">
                         <div class="stat-val">32</div>
-                        <div class="stat-label" id="stat-label-1">Reactivos Calibrados</div>
+                        <div class="stat-label" id="stat-label-1">Ítems (5 Competencias)</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-val">30m</div>
-                        <div class="stat-label" id="stat-label-2">Tiempo Estimado</div>
+                        <div class="stat-val">30–45m</div>
+                        <div class="stat-label" id="stat-label-2">Duración Máxima (40m)</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-val">A1–B2</div>
@@ -1251,13 +1395,27 @@
                     </div>
                 </div>
 
-                <div class="notice-box">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="notice-icon" style="flex-shrink: 0; margin-top: 2px;" aria-hidden="true">
-                        <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
-                        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
-                    </svg>
-                    <div class="notice-text" id="audio-notice-text">
-                        <strong>Audio Requerido en Sección 2:</strong> Este diagnóstico incluye 10 reactivos de comprensión auditiva con voces neuronales de alta definición en inglés estadounidense (en-US). Conecta tus audífonos o verifica el volumen de tu equipo.
+                <div class="notice-box" style="flex-direction:column; align-items:stretch; gap:12px;">
+                    <div style="display:flex; align-items:flex-start; gap:12px;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="notice-icon" style="flex-shrink: 0; margin-top: 2px;" aria-hidden="true">
+                            <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                        </svg>
+                        <div class="notice-text" id="audio-notice-text">
+                            <strong>Audio y Micrófono (Secciones 2 y 4):</strong> Incluye 8 reactivos de Listening y 4 de Speaking. Prueba tu micrófono aquí o elige continuar sin micrófono si estás en un laboratorio sin diadema.
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding-top:8px; border-top:1px solid rgba(2,132,199,0.18);">
+                        <button type="button" class="btn-audio-test" id="btn-mic-test" style="margin:0;">
+                            <i class="fa-solid fa-microphone"></i> <span id="lbl-mic-test">Probar Micrófono</span>
+                        </button>
+                        <div class="mic-meter-bg" aria-label="Nivel de micrófono">
+                            <div class="mic-meter-fill" id="mic-level-bar"></div>
+                        </div>
+                        <span id="mic-test-status" style="font-size:0.78rem; font-weight:700; color:#475569;">Sin probar</span>
+                        <button type="button" id="btn-skip-speaking-intro" style="background:#ffffff; border:1px solid #cbd5e1; color:#475569; font-size:0.78rem; font-weight:700; padding:6px 12px; border-radius:8px; cursor:pointer;">
+                            Continuar sin micrófono
+                        </button>
                     </div>
                 </div>
 
@@ -1386,10 +1544,10 @@
                         </div>
 
                         <div class="form-group full-width">
-                            <label class="form-label"><i class="fa-solid fa-headphones"></i> ¿Cuentas con audífonos o audio habilitado en esta computadora?</label>
+                            <label class="form-label"><i class="fa-solid fa-headphones"></i> ¿Cuentas con audífonos y micrófono habilitados en este equipo?</label>
                             <div class="toggle-group" id="toggle-audio-check">
-                                <button type="button" class="toggle-btn active" data-val="yes"><i class="fa-solid fa-check"></i> Sí, audio listo</button>
-                                <button type="button" class="toggle-btn" data-val="no"><i class="fa-solid fa-volume-xmark"></i> No (Solo lectura)</button>
+                                <button type="button" class="toggle-btn active" data-val="yes"><i class="fa-solid fa-check"></i> Sí, audio y micrófono listos</button>
+                                <button type="button" class="toggle-btn" data-val="no"><i class="fa-solid fa-microphone-slash"></i> Continuar sin micrófono</button>
                             </div>
                         </div>
                     </div>
@@ -1424,13 +1582,13 @@
                     <div class="instruction-item">
                         <i class="fa-solid fa-stopwatch instruction-icon"></i>
                         <div id="instruction-item-1">
-                            <strong>Tiempo Límite de 30 Minutos:</strong> El cronómetro oficial correrá en la barra superior. Si concluye el tiempo, el sistema enviará automáticamente las respuestas capturadas.
+                            <strong>Duración 30–45 Minutos (Límite 40 min):</strong> El cronómetro oficial correrá en la barra superior. Al concluir el tiempo, se evaluarán automáticamente las respuestas capturadas.
                         </div>
                     </div>
                     <div class="instruction-item">
                         <i class="fa-solid fa-list-check instruction-icon"></i>
                         <div id="instruction-item-2">
-                            <strong>32 Reactivos Estandarizados:</strong> 12 de Gramática & Estructura, 10 de Comprensión Auditiva (Listening con voz neuronal de alta definición en-US) y 10 de Comprensión Lectora de Planta.
+                            <strong>32 Ítems en 5 Competencias:</strong> 10 Gramática, 8 Listening, 8 Reading, 4 Speaking (máx. 2 intentos por ítem, con opción sin micrófono) y 2 Writing (sin copiar/pegar).
                         </div>
                     </div>
                     <div class="instruction-item">
@@ -1443,7 +1601,7 @@
 
                 <button class="btn btn-primary" id="btn-start-quiz" style="font-size:1.05rem; padding:16px;">
                     <i class="fa-solid fa-bolt"></i>
-                    <span id="btn-start-quiz-text">¡INICIAR EVALUACIÓN DIAGNÓSTICA! (30 MIN)</span>
+                    <span id="btn-start-quiz-text">¡INICIAR EVALUACIÓN DIAGNÓSTICA! (40 MIN)</span>
                 </button>
 
                 <div style="margin-top: 14px; text-align: center;">
@@ -1462,7 +1620,7 @@
                     <div class="quiz-meta-row">
                         <span class="skill-badge grammar" id="quiz-skill-badge">Grammar & Structure</span>
                         <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--text-dim);">
-                            Pregunta <strong id="quiz-current-num" style="color:var(--text-main);">1</strong> / 32
+                            Ítem <strong id="quiz-current-num" style="color:var(--text-main);">1</strong> / <span id="quiz-total-num">32</span>
                         </span>
                     </div>
                     <div class="quiz-progress-track">
@@ -1496,6 +1654,69 @@
                     <div class="passage-text" id="reading-passage-text">Plant reading text goes here...</div>
                 </div>
 
+                <!-- Speaking Recording Panel (Hidden unless speaking) -->
+                <div class="productive-panel speaking-panel" id="speaking-panel" style="display: none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <span id="speaking-mode-badge" style="font-size:0.74rem; font-weight:800; padding:3px 10px; border-radius:999px; background:#fce7f3; color:#be185d;">READ ALOUD</span>
+                        <span id="speaking-attempt-label" style="font-family:var(--font-mono); font-size:0.78rem; font-weight:800; color:#475569;">Intento 0 de 2</span>
+                    </div>
+                    <div id="speaking-prompt-title" style="font-size:0.95rem; font-weight:800; color:#0f172a; margin-bottom:6px;"></div>
+                    <div id="speaking-instruction-es" style="font-size:0.85rem; color:#475569; margin-bottom:12px;"></div>
+
+                    <div id="speaking-expected-box" style="display:none; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin-bottom:12px; font-size:1.05rem; font-weight:700; color:#0f172a; line-height:1.5;">
+                        <div style="font-size:0.7rem; text-transform:uppercase; color:#64748b; margin-bottom:4px;">Texto para leer en voz alta:</div>
+                        <div id="speaking-expected-text"></div>
+                    </div>
+
+                    <ul id="speaking-guiding-points" style="display:none; margin:0 0 14px 18px; font-size:0.86rem; color:#334155; line-height:1.5;"></ul>
+
+                    <div style="font-size:0.76rem; color:#64748b; background:#ffffff; border:1px dashed #cbd5e1; border-radius:10px; padding:8px 12px; margin-bottom:14px;">
+                        <i class="fa-solid fa-circle-info" style="color:#db2777;"></i>
+                        Evaluación local (Ruta A): mide <strong>inteligibilidad, fluidez básica y producción oral</strong> (no pronunciación fonética fina). Máximo 2 intentos.
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <button type="button" class="btn-rec" id="btn-speaking-record">
+                            <i class="fa-solid fa-microphone" id="speaking-rec-icon"></i>
+                            <span id="speaking-rec-label">Grabar Respuesta</span>
+                        </button>
+                        <span id="speaking-rec-timer" style="font-family:var(--font-mono); font-size:0.9rem; font-weight:800; color:#0f172a;">00:00</span>
+                        <button type="button" id="btn-skip-speaking-inline" style="margin-left:auto; background:#ffffff; border:1px solid #cbd5e1; color:#475569; padding:8px 12px; border-radius:10px; font-size:0.8rem; font-weight:700; cursor:pointer;">
+                            <i class="fa-solid fa-microphone-slash"></i> Continuar sin micrófono
+                        </button>
+                    </div>
+
+                    <div id="speaking-playback-wrap" style="display:none; margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0;">
+                        <div style="font-size:0.78rem; font-weight:700; color:#059669; margin-bottom:6px;">
+                            <i class="fa-solid fa-circle-check"></i> Audio capturado listo para evaluación local (no se guarda el archivo de audio en la nube)
+                        </div>
+                        <audio id="speaking-playback-audio" controls style="width:100%; height:38px;"></audio>
+                        <div id="speaking-transcript-preview" style="margin-top:6px; font-size:0.8rem; color:#475569;"></div>
+                    </div>
+                </div>
+
+                <!-- Writing Prompt Panel (Hidden unless writing) -->
+                <div class="productive-panel writing-panel" id="writing-panel" style="display: none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <span id="writing-tier-badge" style="font-size:0.74rem; font-weight:800; padding:3px 10px; border-radius:999px; background:#fef3c7; color:#b45309;">WRITING MCER</span>
+                        <span id="writing-target-words" style="font-family:var(--font-mono); font-size:0.78rem; font-weight:800; color:#475569;">Meta: 30–50 palabras</span>
+                    </div>
+                    <div id="writing-prompt-title" style="font-size:0.95rem; font-weight:800; color:#0f172a; margin-bottom:6px;"></div>
+                    <div id="writing-instruction-es" style="font-size:0.85rem; color:#475569; margin-bottom:10px;"></div>
+                    <ul id="writing-expected-elements" style="margin:0 0 12px 18px; font-size:0.84rem; color:#334155; line-height:1.45;"></ul>
+
+                    <textarea id="writing-response-input" class="writing-textarea" placeholder="Write your response in English here... (Paste disabled)"></textarea>
+
+                    <div class="word-counter-row">
+                        <span>Palabras escritas: <strong id="writing-word-count" style="color:#0284c7; font-family:var(--font-mono);">0</strong></span>
+                        <span style="font-size:0.76rem; color:#64748b;"><i class="fa-solid fa-shield-halved"></i> Pegar texto (paste) deshabilitado</span>
+                    </div>
+
+                    <div id="writing-paste-warning" class="paste-warning-banner">
+                        <i class="fa-solid fa-ban"></i> Pegar texto está deshabilitado en el examen diagnóstico. Redacta tu respuesta directamente en inglés.
+                    </div>
+                </div>
+
                 <!-- Question Prompt -->
                 <h2 class="question-prompt" id="quiz-question-text">Loading question prompt...</h2>
 
@@ -1517,57 +1738,103 @@
             </div>
         </section>
 
+        <!-- ════ SCREEN 4.5: LOCAL AI GRADING SCREEN ════ -->
+        <section id="screen-grading" class="screen">
+            <div class="glass-card" style="text-align:center; padding:40px 28px;">
+                <div class="badge"><i class="fa-solid fa-microchip"></i> Evaluación Local en Curso (Ruta A)</div>
+                <h2 style="margin:12px 0 8px; font-size:1.45rem; font-weight:900; color:#0f172a;">Calificando Speaking y Writing...</h2>
+                <p id="grading-status-text" style="font-size:0.95rem; color:#475569; margin-bottom:22px;">
+                    Procesando transcripciones locales y rúbrica MCER sin enviar audio a la nube comercial...
+                </p>
+                <div class="quiz-progress-track" style="max-width:420px; margin:0 auto;">
+                    <div class="quiz-progress-fill" id="grading-progress-fill" style="width:20%;"></div>
+                </div>
+            </div>
+        </section>
+
         <!-- ════ SCREEN 5: RESULTS SCORECARD SCREEN ════ -->
         <section id="screen-results" class="screen">
             <div class="glass-card" style="text-align: center;">
-                <div class="badge"><i class="fa-solid fa-award"></i> Diagnóstico Oficial stemOS</div>
+                <div class="badge"><i class="fa-solid fa-award"></i> Diagnóstico Oficial stemOS · 5 Competencias</div>
                 <h1>Resultado del <span class="highlight">Placement Test</span></h1>
                 <p class="subtitle" style="margin-bottom:16px;">Evaluación diagnóstica concluida con éxito. Este resultado determina tu nivel de ingreso curricular.</p>
 
                 <div class="score-circle-wrap">
-                    <span class="score-number" id="res-score-number">24</span>
-                    <span class="score-denom">de 32 (<span id="res-score-pct">75%</span>)</span>
+                    <span class="score-number" id="res-score-number">74</span>
+                    <span class="score-denom">de 100 (<span id="res-score-pct">74%</span>)</span>
                 </div>
 
                 <div>
                     <span class="cefr-level-badge level-B1" id="res-cefr-badge">CEFR B1 · Threshold</span>
                 </div>
 
-                <!-- 3-Skill Breakdown Card -->
+                <div style="margin-bottom:16px;">
+                    <span class="scope-badge-pill" id="res-scope-badge"><i class="fa-solid fa-layer-group"></i> 5 Competencias MCER</span>
+                    <span class="scope-badge-pill" id="res-provisional-badge" style="display:none; background:#fffbeb; color:#b45309; border-color:#fde68a;"><i class="fa-solid fa-triangle-exclamation"></i> Bandera Provisional (Degradación Local)</span>
+                </div>
+
+                <div id="res-productive-cap-notice" style="display:none; background:#fffbeb; border:1.5px solid #fde68a; border-radius:14px; padding:12px 16px; margin-bottom:18px; font-size:0.84rem; color:#92400e; text-align:left;">
+                    <i class="fa-solid fa-shield-halved"></i> <strong>Regla de Techo Productivo Aplicada:</strong> Para evitar ubicarte en un nivel superior a tu producción activa, tu nivel final fue ajustado en función de tus competencias de Writing y Speaking.
+                </div>
+
+                <!-- 5-Skill Breakdown Card -->
                 <div class="breakdown-card">
                     <h3 style="font-size:0.95rem; font-weight:800; color:var(--text-main); margin-bottom:14px; text-transform:uppercase; letter-spacing:0.5px;">
-                        <i class="fa-solid fa-chart-simple" style="color:var(--primary); margin-right:6px;"></i> Desglose por Competencia
+                        <i class="fa-solid fa-chart-simple" style="color:var(--primary); margin-right:6px;"></i> Scorecard de 5 Competencias
                     </h3>
 
                     <div class="breakdown-row">
                         <div class="breakdown-info">
-                            <span><i class="fa-solid fa-book" style="color:#10b981; margin-right:6px;"></i> Grammar & Syntax</span>
-                            <span id="res-grammar-score">10 / 12 (83%)</span>
+                            <span><i class="fa-solid fa-book" style="color:#10b981; margin-right:6px;"></i> Grammar &amp; Syntax (22.5%)</span>
+                            <span id="res-grammar-score">8 / 10 (80%)</span>
                         </div>
                         <div class="breakdown-bar-bg">
-                            <div class="breakdown-bar-fill fill-grammar" id="res-grammar-bar" style="width: 83%;"></div>
+                            <div class="breakdown-bar-fill fill-grammar" id="res-grammar-bar" style="width: 80%;"></div>
                         </div>
                     </div>
 
                     <div class="breakdown-row">
                         <div class="breakdown-info">
-                            <span><i class="fa-solid fa-headphones" style="color:#0284c7; margin-right:6px;"></i> Listening Comprehension</span>
-                            <span id="res-listening-score">7 / 10 (70%)</span>
+                            <span><i class="fa-solid fa-headphones" style="color:#0284c7; margin-right:6px;"></i> Listening Comprehension (22.5%)</span>
+                            <span id="res-listening-score">6 / 8 (75%)</span>
                         </div>
                         <div class="breakdown-bar-bg">
-                            <div class="breakdown-bar-fill fill-listening" id="res-listening-bar" style="width: 70%;"></div>
+                            <div class="breakdown-bar-fill fill-listening" id="res-listening-bar" style="width: 75%;"></div>
                         </div>
                     </div>
 
                     <div class="breakdown-row">
                         <div class="breakdown-info">
-                            <span><i class="fa-solid fa-file-lines" style="color:#8b5cf6; margin-right:6px;"></i> Reading Comprehension</span>
-                            <span id="res-reading-score">7 / 10 (70%)</span>
+                            <span><i class="fa-solid fa-file-lines" style="color:#8b5cf6; margin-right:6px;"></i> Reading Comprehension (22.5%)</span>
+                            <span id="res-reading-score">6 / 8 (75%)</span>
                         </div>
                         <div class="breakdown-bar-bg">
-                            <div class="breakdown-bar-fill fill-reading" id="res-reading-bar" style="width: 70%;"></div>
+                            <div class="breakdown-bar-fill fill-reading" id="res-reading-bar" style="width: 75%;"></div>
                         </div>
                     </div>
+
+                    <div class="breakdown-row">
+                        <div class="breakdown-info">
+                            <span><i class="fa-solid fa-pen-nib" style="color:#d97706; margin-right:6px;"></i> Writing · Producción Escrita (22.5%)</span>
+                            <span id="res-writing-score">70 / 100 (70%)</span>
+                        </div>
+                        <div class="breakdown-bar-bg">
+                            <div class="breakdown-bar-fill fill-writing" id="res-writing-bar" style="width: 70%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="breakdown-row">
+                        <div class="breakdown-info">
+                            <span><i class="fa-solid fa-microphone" style="color:#db2777; margin-right:6px;"></i> Speaking · Inteligibilidad/Fluidez (10%)</span>
+                            <span id="res-speaking-score">68 / 100 (68%)</span>
+                        </div>
+                        <div class="breakdown-bar-bg">
+                            <div class="breakdown-bar-fill fill-speaking" id="res-speaking-bar" style="width: 68%;"></div>
+                        </div>
+                    </div>
+
+                    <div id="res-speaking-note" style="margin-top:12px; font-size:0.78rem; color:#64748b; line-height:1.45;"></div>
+                    <div id="res-productive-feedback-list" style="margin-top:12px;"></div>
                 </div>
 
                 <!-- Recommendation Enrollment Box -->
@@ -1608,7 +1875,7 @@
         <footer class="lxp-footer">
             <div style="display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;">
                 <p style="margin:0;"><strong>stemOS LXP</strong> · Institutional Language Placement Engine · MCER / CEFR Standard A1–B2</p>
-                <span class="stemos-version-badge" style="display:inline-flex; align-items:center; gap:6px; font-size:0.75rem; font-family:'JetBrains Mono',monospace; color:#38bdf8; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); padding:2px 8px; border-radius:999px; font-weight:700;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#22c55e;"></span>v1.1.7</span>
+                <span class="stemos-version-badge" style="display:inline-flex; align-items:center; gap:6px; font-size:0.75rem; font-family:'JetBrains Mono',monospace; color:#38bdf8; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); padding:2px 8px; border-radius:999px; font-weight:700;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#22c55e;"></span>v1.2.0</span>
                 <span>&bull;</span>
                 <a href="/privacy" target="_blank" rel="noopener" style="color:#0284c7; font-weight:600; text-decoration:underline;">Privacy Policy</a>
                 <a href="/terms" target="_blank" rel="noopener" style="color:#0284c7; font-weight:600; text-decoration:underline;">Terms of Service</a>
@@ -1698,11 +1965,11 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" defer></script>
     <script src="content/firebase_config.js?v=6.2.0" defer></script>
-    <script src="content/firebase_adapter.js?v=6.1.0" defer></script>
-    <script src="content/gemini_service.js?v=6.2.0" defer></script>
+    <script src="content/firebase_adapter.js?v=6.2.0" defer></script>
+    <script src="content/gemini_service.js?v=6.3.0" defer></script>
     <script src="content/career_tracks.js?v=2.1.0" defer></script>
     <script src="content/stemos_tts.js?v=2.2.0" defer></script>
-    <script src="content/placement_test.js?v=1.0.0" defer></script>
+    <script src="content/placement_test.js?v=3.0.0" defer></script>
     <script>
         // ── Bilingual Language Engine (ES / EN) ──
         let currentLang = (function() {
@@ -1712,17 +1979,17 @@
         const PLACEMENT_I18N = {
             es: {
                 lblBackToApp: 'Volver a la App',
-                topBarSubtitle: 'Placement Test · Nivelación 30m',
+                topBarSubtitle: 'Placement Test · Nivelación 30–45m',
                 lblAudioTest: 'Probar Audio',
-                welcomeBadgeText: 'RapidCheck · Examen de Colocación 30 Min',
-                welcomeSubtitleText: 'Evaluación diagnóstica estandarizada de 30 minutos calibrada bajo el Marco Común Europeo (MCER/CEFR A1–B2) con reactivos anti-fraude y registro continuo en tu historial académico.',
-                diagNoticeBadge: 'Diagnóstico Orientativo',
-                diagNoticeTitle: 'Diagnóstico Inicial RapidCheck',
-                diagNoticeDesc: 'Esta sesión genera un conjunto de 32 reactivos rotativos seleccionados de nuestro banco calibrado para orientar tu punto de partida curricular. Al finalizar, tu nivel MCER estimado y tu historial quedarán registrados en tu perfil de estudiante.',
-                statLabel1: 'Reactivos Calibrados',
-                statLabel2: 'Tiempo Estimado',
+                welcomeBadgeText: 'RapidCheck · Examen de Colocación 30–45 Min (5 Competencias)',
+                welcomeSubtitleText: 'Evaluación diagnóstica estandarizada de 30–45 minutos calibrada bajo el Marco Común Europeo (MCER/CEFR A1–B2) que integra Gramática, Listening, Reading, Speaking y Writing 100% locales.',
+                diagNoticeBadge: 'Diagnóstico Integral 5 Habilidades',
+                diagNoticeTitle: 'Diagnóstico Inicial RapidCheck (Ruta A Local)',
+                diagNoticeDesc: 'Esta sesión combina 26 reactivos objetivos (Gramática, Listening, Reading), 4 ítems de Speaking (2 lectura en voz alta + 2 respuestas breves) y 2 de Writing (1 corto + 1 medio) evaluados localmente con IA y regla de techo productivo.',
+                statLabel1: 'Ítems (5 Competencias)',
+                statLabel2: 'Duración Máxima (40m)',
                 statLabel3: 'Nivel MCER / CEFR',
-                audioNoticeText: '<strong>Audio Requerido en Sección 2:</strong> Este diagnóstico incluye 10 reactivos de comprensión auditiva con voces neuronales de alta definición en inglés estadounidense (en-US). Conecta tus audífonos o verifica el volumen de tu equipo.',
+                audioNoticeText: '<strong>Audio y Micrófono (Secciones 2 y 4):</strong> Incluye 8 reactivos de Listening y 4 de Speaking. Prueba tu micrófono aquí o elige continuar sin micrófono si estás en un laboratorio sin diadema.',
                 btnGoogleText: 'Continuar con Google',
                 btnWelcomeStartText: 'Comenzar Registro Manual y Evaluación',
                 resumePromptText: '¿Ya realizaste tu evaluación y tienes un folio previo?',
@@ -1732,10 +1999,10 @@
                 instSubtitleText: 'Guarda tu folio generado. Es tu identificación de diagnóstico dentro de la plataforma.',
                 instFolioLabel: 'Tu Folio Único de Diagnóstico:',
                 instRegisteredTo: 'Registrado a nombre de:',
-                instructionItem1: '<strong>Tiempo Límite de 30 Minutos:</strong> El cronómetro oficial correrá en la barra superior. Si concluye el tiempo, el sistema enviará automáticamente las respuestas capturadas.',
-                instructionItem2: '<strong>32 Reactivos Estandarizados:</strong> 12 de Gramática & Estructura, 10 de Comprensión Auditiva (Listening con voz neuronal de alta definición en-US) y 10 de Comprensión Lectora de Planta.',
+                instructionItem1: '<strong>Duración 30–45 Minutos (Límite 40 min):</strong> El cronómetro oficial correrá en la barra superior. Al concluir el tiempo, se evaluarán automáticamente las respuestas capturadas.',
+                instructionItem2: '<strong>32 Ítems en 5 Competencias:</strong> 10 Gramática, 8 Listening, 8 Reading, 4 Speaking (máx. 2 intentos por ítem, con opción sin micrófono) y 2 Writing (sin copiar/pegar).',
                 instructionItem3: '<strong>Diagnóstico Individual:</strong> Responde de forma honesta. Este examen ubicará tu nivel real para que no comiences con contenidos demasiado básicos ni excesivamente frustrantes.',
-                btnStartQuizText: '¡INICIAR EVALUACIÓN DIAGNÓSTICA! (30 MIN)',
+                btnStartQuizText: '¡INICIAR EVALUACIÓN DIAGNÓSTICA! (40 MIN)',
                 // Modal
                 googleModalTitle: 'Acceso Institucional stemOS',
                 googleModalSubtitle: 'Vincular evaluación con cuenta de estudiante',
@@ -1750,17 +2017,17 @@
             },
             en: {
                 lblBackToApp: 'Back to App',
-                topBarSubtitle: 'Placement Test · 30m Leveling',
+                topBarSubtitle: 'Placement Test · 30–45m Leveling',
                 lblAudioTest: 'Audio Test',
-                welcomeBadgeText: 'RapidCheck · 30-Minute Placement Diagnostic',
-                welcomeSubtitleText: '30-Minute comprehensive standardized diagnostic leveling calibrated under the Common European Framework of Reference (CEFR A1–B2) with anti-fraud items and permanent academic history.',
-                diagNoticeBadge: 'Advisory Placement Diagnostic',
-                diagNoticeTitle: 'RapidCheck Initial Diagnostic',
-                diagNoticeDesc: 'This session generates a balanced set of 32 rotating items selected from our calibrated item bank to recommend your starting curriculum point. Upon completion, your estimated CEFR level and score trail will be recorded in your student profile.',
-                statLabel1: 'Calibrated Items',
-                statLabel2: 'Estimated Time',
+                welcomeBadgeText: 'RapidCheck · 30–45 Min Placement Diagnostic (5 Skills)',
+                welcomeSubtitleText: '30–45 Minute standardized diagnostic leveling calibrated under the Common European Framework of Reference (CEFR A1–B2) integrating Grammar, Listening, Reading, Speaking, and Writing 100% locally.',
+                diagNoticeBadge: '5-Skill Diagnostic',
+                diagNoticeTitle: 'RapidCheck Initial Diagnostic (Local Path A)',
+                diagNoticeDesc: 'This session combines 26 objective items (Grammar, Listening, Reading), 4 Speaking items (2 Read Aloud + 2 Short Answer), and 2 Writing prompts (1 short + 1 medium) graded locally with a productive ceiling rule.',
+                statLabel1: 'Items (5 Skills)',
+                statLabel2: 'Max Time (40m)',
                 statLabel3: 'CEFR Level',
-                audioNoticeText: '<strong>Audio Required in Section 2:</strong> This diagnostic includes 10 listening comprehension items synthesized with high-definition US English neural voices (en-US). Please connect your headphones or verify your system volume.',
+                audioNoticeText: '<strong>Audio &amp; Microphone (Sections 2 &amp; 4):</strong> Includes 8 Listening items and 4 Speaking items. Test your microphone here or choose to continue without a microphone.',
                 btnGoogleText: 'Continue with Google',
                 btnWelcomeStartText: 'Start Manual Registration & Assessment',
                 resumePromptText: 'Already completed your evaluation and have a previous folio?',
@@ -1770,10 +2037,10 @@
                 instSubtitleText: 'Save your generated folio. It is your diagnostic identifier inside the platform.',
                 instFolioLabel: 'Your Unique Diagnostic Folio:',
                 instRegisteredTo: 'Registered to:',
-                instructionItem1: '<strong>30-Minute Time Limit:</strong> The official timer will run in the top bar. When time expires, captured answers will be submitted automatically.',
-                instructionItem2: '<strong>32 Standardized Items:</strong> 12 Grammar & Structure, 10 Listening Comprehension (HD US English neural voice), and 10 Plant Reading Comprehension.',
+                instructionItem1: '<strong>30–45 Minute Session (40-min Limit):</strong> The official timer runs in the top bar. When time expires, captured answers will be graded automatically.',
+                instructionItem2: '<strong>32 Items across 5 Skills:</strong> 10 Grammar, 8 Listening, 8 Reading, 4 Speaking (max 2 recording attempts per item, mic-optional), and 2 Writing prompts (paste disabled).',
                 instructionItem3: '<strong>Individual Diagnostic:</strong> Answer honestly. This test places your real proficiency level so you begin directly at the right curriculum depth.',
-                btnStartQuizText: 'START DIAGNOSTIC EVALUATION! (30 MIN)',
+                btnStartQuizText: 'START DIAGNOSTIC EVALUATION! (40 MIN)',
                 // Modal
                 googleModalTitle: 'stemOS Institutional Access',
                 googleModalSubtitle: 'Link evaluation to student account',
@@ -1870,8 +2137,18 @@
         const state = {
             currentScreen: 'screen-welcome',
             currentIndex: 0,
-            answers: new Array(32).fill(null),
-            timeRemainingSeconds: 30 * 60, // 30 minutes
+            answers: new Array(26).fill(null),
+            speakingResponses: {}, // { [itemId]: { attempts, audioBlob, audioUrl, durationSec, browserTranscript, skipped } }
+            writingResponses: {},  // { [itemId]: text }
+            speakingSkipped: false,
+            activeRecorder: null,
+            activeRecStream: null,
+            activeRecRecognition: null,
+            recTimerInterval: null,
+            recStartedAt: 0,
+            isRecordingSpeaking: false,
+            isSubmitting: false,
+            timeRemainingSeconds: 40 * 60, // 40 minutes (30-45 min window)
             timerInterval: null,
             student: {
                 firstName: '',
@@ -2050,6 +2327,94 @@
                 document.getElementById('btn-audio-test').innerHTML = '<i class="fa-solid fa-circle-check" style="color:#10b981;"></i> Audio OK (Web Speech)';
             }
         });
+
+        // ── Microphone Test & Continue Without Microphone (Fase 4) ──
+        let micTestTimer = null;
+        let micTestStream = null;
+        const btnMicTest = document.getElementById('btn-mic-test');
+        if (btnMicTest) {
+            btnMicTest.addEventListener('click', async () => {
+                const statusEl = document.getElementById('mic-test-status');
+                const barEl = document.getElementById('mic-level-bar');
+                if (micTestTimer) {
+                    clearInterval(micTestTimer);
+                    micTestTimer = null;
+                }
+                if (micTestStream) {
+                    micTestStream.getTracks().forEach(t => t.stop());
+                    micTestStream = null;
+                }
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    if (statusEl) statusEl.textContent = 'Navegador sin micrófono';
+                    return;
+                }
+                try {
+                    if (statusEl) statusEl.textContent = 'Escuchando 4s...';
+                    micTestStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    const ctx = new AudioCtx();
+                    const src = ctx.createMediaStreamSource(micTestStream);
+                    const analyser = ctx.createAnalyser();
+                    analyser.fftSize = 256;
+                    src.connect(analyser);
+                    const dataArr = new Uint8Array(analyser.frequencyBinCount);
+                    let peak = 0;
+                    const started = Date.now();
+                    micTestTimer = setInterval(() => {
+                        analyser.getByteTimeDomainData(dataArr);
+                        let sum = 0;
+                        for (let i = 0; i < dataArr.length; i++) {
+                            const v = (dataArr[i] - 128) / 128;
+                            sum += v * v;
+                        }
+                        const rms = Math.min(100, Math.round(Math.sqrt(sum / dataArr.length) * 320));
+                        if (rms > peak) peak = rms;
+                        if (barEl) barEl.style.width = `${Math.max(8, rms)}%`;
+                        if (Date.now() - started > 4000) {
+                            clearInterval(micTestTimer);
+                            micTestTimer = null;
+                            if (micTestStream) {
+                                micTestStream.getTracks().forEach(t => t.stop());
+                                micTestStream = null;
+                            }
+                            try { ctx.close(); } catch (_) {}
+                            if (statusEl) {
+                                statusEl.textContent = peak > 4 ? 'Micrófono OK' : 'Señal baja — verifica permiso';
+                                statusEl.style.color = peak > 4 ? '#059669' : '#d97706';
+                            }
+                            state.speakingSkipped = false;
+                            state.student.audioCheck = 'yes';
+                        }
+                    }, 80);
+                } catch (_) {
+                    if (statusEl) {
+                        statusEl.textContent = 'Sin permiso de micrófono';
+                        statusEl.style.color = '#d97706';
+                    }
+                }
+            });
+        }
+
+        function activateNoMicrophoneMode(advanceScreen) {
+            state.speakingSkipped = true;
+            state.student.audioCheck = 'no';
+            const statusEl = document.getElementById('mic-test-status');
+            if (statusEl) {
+                statusEl.textContent = 'Modo sin micrófono activo';
+                statusEl.style.color = '#0284c7';
+            }
+            document.querySelectorAll('#toggle-audio-check .toggle-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.val === 'no');
+            });
+            if (advanceScreen) {
+                switchScreen('screen-survey');
+            }
+        }
+
+        const btnSkipIntro = document.getElementById('btn-skip-speaking-intro');
+        if (btnSkipIntro) {
+            btnSkipIntro.addEventListener('click', () => activateNoMicrophoneMode(true));
+        }
 
         // Helper to ensure Firebase SDK and Auth are loaded
         async function ensurePlacementFirebaseAuthReady() {
@@ -2458,6 +2823,7 @@
                 document.querySelectorAll('#toggle-audio-check .toggle-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 state.student.audioCheck = btn.dataset.val;
+                state.speakingSkipped = (btn.dataset.val === 'no');
             });
         });
 
@@ -2509,7 +2875,6 @@
                 if (state.timeRemainingSeconds <= 0) {
                     clearInterval(state.timerInterval);
                     timerVal.textContent = '00:00';
-                    alert('El tiempo límite de 30 minutos ha concluido. Calificando tus reactivos completados...');
                     finishQuiz();
                     return;
                 }
@@ -2527,12 +2892,18 @@
         // ── Start Quiz Handler ──
         document.getElementById('btn-start-quiz').addEventListener('click', () => {
             state.currentIndex = 0;
+            state.speakingResponses = {};
+            state.writingResponses = {};
+            state.isSubmitting = false;
+            state.timeRemainingSeconds = 40 * 60;
             if (window.STEMOS_PLACEMENT_TEST && typeof window.STEMOS_PLACEMENT_TEST.createRapidCheckSession === 'function') {
-                state.rapidSession = window.STEMOS_PLACEMENT_TEST.createRapidCheckSession(state.student);
-                state.activeQuestions = state.rapidSession.questions;
+                state.rapidSession = window.STEMOS_PLACEMENT_TEST.createRapidCheckSession(state.student, { includeProductive: true });
+                state.activeObjectiveQuestions = state.rapidSession.questions || [];
+                state.activeQuestions = state.rapidSession.allItems || state.activeObjectiveQuestions;
                 state.sessionId = state.rapidSession.sessionId;
             } else {
-                state.activeQuestions = window.STEMOS_PLACEMENT_TEST.questions;
+                state.activeObjectiveQuestions = window.STEMOS_PLACEMENT_TEST.questions;
+                state.activeQuestions = state.activeObjectiveQuestions;
             }
             state.answers = new Array(state.activeQuestions.length).fill(null);
             switchScreen('screen-quiz');
@@ -2540,14 +2911,225 @@
             renderQuestion(0);
         });
 
+        function countWordsInText(text) {
+            return String(text || '').trim().split(/\s+/).filter(Boolean).length;
+        }
+
+        function stopActiveSpeakingRecording() {
+            if (state.recTimerInterval) {
+                clearInterval(state.recTimerInterval);
+                state.recTimerInterval = null;
+            }
+            if (state.activeRecRecognition) {
+                try { state.activeRecRecognition.stop(); } catch (_) {}
+                state.activeRecRecognition = null;
+            }
+            if (state.activeRecorder && state.activeRecorder.state !== 'inactive') {
+                try { state.activeRecorder.stop(); } catch (_) {}
+            }
+            state.isRecordingSpeaking = false;
+        }
+
+        function updateQuizNextButtonState(q, index) {
+            const btnNext = document.getElementById('btn-quiz-next');
+            const questions = state.activeQuestions || window.STEMOS_PLACEMENT_TEST.questions;
+            if (!btnNext || !q) return;
+
+            if (q.section === 'speaking') {
+                const rec = state.speakingResponses[q.id];
+                btnNext.disabled = !(state.speakingSkipped || (rec && rec.attempts >= 1 && rec.audioBlob));
+            } else if (q.section === 'writing') {
+                const txt = (state.writingResponses[q.id] || '').trim();
+                btnNext.disabled = countWordsInText(txt) < 1;
+            } else {
+                btnNext.disabled = (state.answers[index] === null);
+            }
+
+            if (index === questions.length - 1) {
+                btnNext.innerHTML = '<span>Finalizar y Calificar</span> <i class="fa-solid fa-check-double"></i>';
+            } else {
+                btnNext.innerHTML = '<span>Siguiente</span> <i class="fa-solid fa-arrow-right"></i>';
+            }
+        }
+
+        // Strict paste / drop blocker for Writing textarea
+        (function setupWritingAntiPaste() {
+            const ta = document.getElementById('writing-response-input');
+            const warn = document.getElementById('writing-paste-warning');
+            const wcEl = document.getElementById('writing-word-count');
+            if (!ta) return;
+
+            const showPasteWarning = () => {
+                if (!warn) return;
+                warn.style.display = 'block';
+                clearTimeout(warn._hideTimer);
+                warn._hideTimer = setTimeout(() => { warn.style.display = 'none'; }, 3500);
+            };
+
+            ta.addEventListener('paste', (e) => {
+                e.preventDefault();
+                showPasteWarning();
+            });
+            ta.addEventListener('drop', (e) => {
+                e.preventDefault();
+                showPasteWarning();
+            });
+            ta.addEventListener('beforeinput', (e) => {
+                if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop') {
+                    e.preventDefault();
+                    showPasteWarning();
+                }
+            });
+            ta.addEventListener('input', () => {
+                const questions = state.activeQuestions || [];
+                const q = questions[state.currentIndex];
+                if (q && q.section === 'writing') {
+                    state.writingResponses[q.id] = ta.value;
+                    if (wcEl) wcEl.textContent = String(countWordsInText(ta.value));
+                    updateQuizNextButtonState(q, state.currentIndex);
+                }
+            });
+        })();
+
+        // Speaking recording button & inline skip
+        const btnSkipInline = document.getElementById('btn-skip-speaking-inline');
+        if (btnSkipInline) {
+            btnSkipInline.addEventListener('click', () => {
+                stopActiveSpeakingRecording();
+                state.speakingSkipped = true;
+                state.student.audioCheck = 'no';
+                const questions = state.activeQuestions || [];
+                // Advance past all remaining speaking items straight to Writing (or finish)
+                let nextIdx = state.currentIndex + 1;
+                while (nextIdx < questions.length && questions[nextIdx].section === 'speaking') {
+                    nextIdx++;
+                }
+                if (nextIdx < questions.length) {
+                    renderQuestion(nextIdx);
+                } else {
+                    finishQuiz();
+                }
+            });
+        }
+
+        const btnRecSpeaking = document.getElementById('btn-speaking-record');
+        if (btnRecSpeaking) {
+            btnRecSpeaking.addEventListener('click', async () => {
+                const questions = state.activeQuestions || [];
+                const q = questions[state.currentIndex];
+                if (!q || q.section !== 'speaking') return;
+
+                const existing = state.speakingResponses[q.id] || { attempts: 0 };
+                if (state.isRecordingSpeaking) {
+                    stopActiveSpeakingRecording();
+                    return;
+                }
+                if (existing.attempts >= (q.maxAttempts || 2)) {
+                    return;
+                }
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+                    const previewEl = document.getElementById('speaking-transcript-preview');
+                    if (previewEl) previewEl.textContent = 'Tu navegador no soporta grabación directa; usa "Continuar sin micrófono".';
+                    return;
+                }
+
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    state.activeRecStream = stream;
+                    const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', ''];
+                    let selectedMime = '';
+                    for (const m of mimeCandidates) {
+                        if (!m || (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m))) {
+                            selectedMime = m;
+                            break;
+                        }
+                    }
+                    const recorder = selectedMime ? new MediaRecorder(stream, { mimeType: selectedMime }) : new MediaRecorder(stream);
+                    state.activeRecorder = recorder;
+                    const chunks = [];
+                    let browserTranscript = '';
+
+                    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    if (SR) {
+                        try {
+                            const recog = new SR();
+                            recog.lang = 'en-US';
+                            recog.continuous = true;
+                            recog.interimResults = false;
+                            recog.onresult = (ev) => {
+                                for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                                    if (ev.results[i].isFinal && ev.results[i][0]) {
+                                        browserTranscript += ' ' + ev.results[i][0].transcript;
+                                    }
+                                }
+                            };
+                            recog.onerror = () => {};
+                            recog.start();
+                            state.activeRecRecognition = recog;
+                        } catch (_) {}
+                    }
+
+                    recorder.ondataavailable = (ev) => {
+                        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+                    };
+
+                    recorder.onstop = () => {
+                        const durSec = Math.max(1, Math.round((Date.now() - state.recStartedAt) / 100) / 10);
+                        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+                        if (existing.audioUrl) {
+                            try { URL.revokeObjectURL(existing.audioUrl); } catch (_) {}
+                        }
+                        const audioUrl = URL.createObjectURL(blob);
+                        const newAttempts = (existing.attempts || 0) + 1;
+                        state.speakingResponses[q.id] = {
+                            item: q,
+                            attempts: newAttempts,
+                            audioBlob: blob,
+                            audioUrl: audioUrl,
+                            mimeType: recorder.mimeType || 'audio/webm',
+                            durationSec: durSec,
+                            browserTranscript: browserTranscript.trim()
+                        };
+                        if (state.activeRecStream) {
+                            state.activeRecStream.getTracks().forEach(t => t.stop());
+                            state.activeRecStream = null;
+                        }
+                        state.isRecordingSpeaking = false;
+                        renderQuestion(state.currentIndex);
+                    };
+
+                    state.isRecordingSpeaking = true;
+                    state.recStartedAt = Date.now();
+                    btnRecSpeaking.classList.add('recording');
+                    document.getElementById('speaking-rec-icon').className = 'fa-solid fa-stop';
+                    document.getElementById('speaking-rec-label').textContent = 'Detener Grabación';
+
+                    const timerEl = document.getElementById('speaking-rec-timer');
+                    state.recTimerInterval = setInterval(() => {
+                        const sec = Math.floor((Date.now() - state.recStartedAt) / 1000);
+                        if (timerEl) timerEl.textContent = `00:${String(sec).padStart(2, '0')}`;
+                        if (sec >= 45) stopActiveSpeakingRecording();
+                    }, 250);
+
+                    recorder.start();
+                } catch (_) {
+                    const previewEl = document.getElementById('speaking-transcript-preview');
+                    if (previewEl) previewEl.textContent = 'No se obtuvo permiso de micrófono. Puedes usar "Continuar sin micrófono".';
+                }
+            });
+        }
+
         // ── Render Question ──
         function renderQuestion(index) {
             state.currentIndex = index;
             const questions = state.activeQuestions || window.STEMOS_PLACEMENT_TEST.questions;
             const q = questions[index];
+            if (!q) return;
 
             // Progress Bar & Meta
             document.getElementById('quiz-current-num').textContent = index + 1;
+            const totalEl = document.getElementById('quiz-total-num');
+            if (totalEl) totalEl.textContent = questions.length;
             const progressPct = Math.round(((index + 1) / questions.length) * 100);
             document.getElementById('quiz-progress-fill').style.width = `${progressPct}%`;
 
@@ -2558,18 +3140,26 @@
 
             // ARIA Screen Reader Announcement (Phase 85)
             if (window.stemOS_PWA && window.stemOS_PWA.announce) {
-                window.stemOS_PWA.announce(`Pregunta ${index + 1} de ${questions.length}: Sección ${q.sectionLabel || q.section}`);
+                window.stemOS_PWA.announce(`Ítem ${index + 1} de ${questions.length}: Sección ${q.sectionLabel || q.section}`);
             }
 
             // Sections UI switches
             const listeningBox = document.getElementById('listening-audio-box');
             const readingBox = document.getElementById('reading-passage-box');
+            const speakingBox = document.getElementById('speaking-panel');
+            const writingBox = document.getElementById('writing-panel');
+            const optionsList = document.getElementById('quiz-options-list');
+            const qPromptEl = document.getElementById('quiz-question-text');
+
+            listeningBox.style.display = 'none';
+            readingBox.style.display = 'none';
+            if (speakingBox) speakingBox.style.display = 'none';
+            if (writingBox) writingBox.style.display = 'none';
+            optionsList.style.display = 'flex';
+            optionsList.innerHTML = '';
 
             if (q.section === 'listening') {
                 listeningBox.style.display = 'flex';
-                readingBox.style.display = 'none';
-
-                // Setup Audio button
                 const playBtn = document.getElementById('btn-play-prompt');
                 const playIcon = document.getElementById('audio-play-icon');
                 const playText = document.getElementById('audio-play-text');
@@ -2582,9 +3172,7 @@
                         } else if (window.STEMOS_TTS && typeof window.STEMOS_TTS.stop === 'function') {
                             window.STEMOS_TTS.stop();
                         }
-                        if ('speechSynthesis' in window) {
-                            window.speechSynthesis.cancel();
-                        }
+                        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                         state.isPlayingAudio = false;
                         playIcon.className = 'fa-solid fa-play';
                         playText.textContent = 'Escuchar Audio (US Neural Voice)';
@@ -2610,106 +3198,294 @@
                     );
                 };
             } else if (q.section === 'reading') {
-                listeningBox.style.display = 'none';
                 readingBox.style.display = 'block';
                 const pTitle = q.passageTitle || q.title || 'Workplace Notice / Technical Memo';
                 const pText = q.passage || q.passageText || '';
                 document.getElementById('reading-passage-title').innerHTML = `<i class="fa-solid fa-file-lines"></i> ${pTitle}`;
                 document.getElementById('reading-passage-text').innerHTML = `<p style="margin:0; font-size:1rem; line-height:1.7; color:#0f172a; font-style:normal;">${pText.replace(/\n/g, '<br>')}</p>`;
-            } else {
-                listeningBox.style.display = 'none';
-                readingBox.style.display = 'none';
+            } else if (q.section === 'speaking' && speakingBox) {
+                speakingBox.style.display = 'block';
+                optionsList.style.display = 'none';
+                const isReadAloud = q.speakingType === 'read_aloud';
+                document.getElementById('speaking-mode-badge').textContent = isReadAloud ? 'READ ALOUD (WER / WPM)' : 'SHORT ANSWER';
+                document.getElementById('speaking-prompt-title').textContent = q.promptTitle || 'Speaking Task';
+                document.getElementById('speaking-instruction-es').textContent = q.instructionEs || 'Graba tu respuesta en inglés.';
+
+                const expBox = document.getElementById('speaking-expected-box');
+                const guideList = document.getElementById('speaking-guiding-points');
+                if (isReadAloud) {
+                    expBox.style.display = 'block';
+                    document.getElementById('speaking-expected-text').textContent = q.expectedText || '';
+                    guideList.style.display = 'none';
+                    qPromptEl.textContent = 'Lee el texto superior en voz alta en inglés.';
+                } else {
+                    expBox.style.display = 'none';
+                    qPromptEl.textContent = q.question || '';
+                    if (Array.isArray(q.guidingPoints) && q.guidingPoints.length) {
+                        guideList.style.display = 'block';
+                        guideList.innerHTML = q.guidingPoints.map(pt => `<li>${pt}</li>`).join('');
+                    } else {
+                        guideList.style.display = 'none';
+                    }
+                }
+
+                const rec = state.speakingResponses[q.id];
+                const attempts = rec ? rec.attempts : 0;
+                const maxAtt = q.maxAttempts || 2;
+                document.getElementById('speaking-attempt-label').textContent = `Intento ${attempts} de ${maxAtt}`;
+                const btnRec = document.getElementById('btn-speaking-record');
+                btnRec.classList.remove('recording');
+                btnRec.disabled = (attempts >= maxAtt) || state.speakingSkipped;
+                document.getElementById('speaking-rec-icon').className = 'fa-solid fa-microphone';
+                document.getElementById('speaking-rec-label').textContent = attempts === 0
+                    ? 'Grabar Respuesta'
+                    : (attempts < maxAtt ? 'Volver a Grabar (Último Intento)' : 'Límite de 2 intentos alcanzado');
+                document.getElementById('speaking-rec-timer').textContent = rec ? `00:${String(Math.round(rec.durationSec || 0)).padStart(2, '0')}` : '00:00';
+
+                const playbackWrap = document.getElementById('speaking-playback-wrap');
+                const playbackAudio = document.getElementById('speaking-playback-audio');
+                const previewEl = document.getElementById('speaking-transcript-preview');
+                if (rec && rec.audioUrl) {
+                    playbackWrap.style.display = 'block';
+                    playbackAudio.src = rec.audioUrl;
+                    previewEl.textContent = rec.browserTranscript
+                        ? `Vista previa local: "${rec.browserTranscript}"`
+                        : `Grabación lista (${rec.durationSec}s). Se transcribirá localmente al finalizar.`;
+                } else {
+                    playbackWrap.style.display = 'none';
+                }
+            } else if (q.section === 'writing' && writingBox) {
+                writingBox.style.display = 'block';
+                optionsList.style.display = 'none';
+                document.getElementById('writing-tier-badge').textContent = q.writingTier === 'medium' ? 'WRITING · TAREA MEDIA (B1–B2)' : 'WRITING · TAREA CORTA (A1–A2)';
+                document.getElementById('writing-target-words').textContent = `Meta: ${q.minWords || 30}–${q.targetMaxWords || 50} palabras`;
+                document.getElementById('writing-prompt-title').textContent = q.promptTitle || 'Writing Task';
+                document.getElementById('writing-instruction-es').textContent = q.instructionEs || '';
+                const elList = document.getElementById('writing-expected-elements');
+                if (Array.isArray(q.expectedElements) && q.expectedElements.length) {
+                    elList.style.display = 'block';
+                    elList.innerHTML = q.expectedElements.map(item => `<li>${item}</li>`).join('');
+                } else {
+                    elList.style.display = 'none';
+                }
+                qPromptEl.textContent = q.question || '';
+                const ta = document.getElementById('writing-response-input');
+                const currentText = state.writingResponses[q.id] || '';
+                ta.value = currentText;
+                document.getElementById('writing-word-count').textContent = String(countWordsInText(currentText));
+                document.getElementById('writing-paste-warning').style.display = 'none';
             }
 
-            // Question prompt
-            document.getElementById('quiz-question-text').textContent = q.question;
-
-            // Options List
-            const optionsList = document.getElementById('quiz-options-list');
-            optionsList.innerHTML = '';
-
-            const optionLetters = ['A', 'B', 'C', 'D'];
-            q.options.forEach((optText, optIdx) => {
-                const card = document.createElement('div');
-                card.className = `option-card ${state.answers[index] === optIdx ? 'selected' : ''}`;
-                card.innerHTML = `
-                    <div class="option-indicator">${optionLetters[optIdx]}</div>
-                    <div class="option-label">${optText}</div>
-                `;
-
-                card.addEventListener('click', () => {
-                    state.answers[index] = optIdx;
-                    if (window.stemOS_PWA && window.stemOS_PWA.vibrate) {
-                        window.stemOS_PWA.vibrate(25);
-                    }
-                    renderQuestion(index);
+            // Objective Question prompt & Options
+            if (q.section === 'grammar' || q.section === 'listening' || q.section === 'reading') {
+                qPromptEl.textContent = q.question;
+                const optionLetters = ['A', 'B', 'C', 'D'];
+                (q.options || []).forEach((optText, optIdx) => {
+                    const card = document.createElement('div');
+                    card.className = `option-card ${state.answers[index] === optIdx ? 'selected' : ''}`;
+                    card.innerHTML = `
+                        <div class="option-indicator">${optionLetters[optIdx]}</div>
+                        <div class="option-label">${optText}</div>
+                    `;
+                    card.addEventListener('click', () => {
+                        state.answers[index] = optIdx;
+                        if (window.stemOS_PWA && window.stemOS_PWA.vibrate) {
+                            window.stemOS_PWA.vibrate(25);
+                        }
+                        renderQuestion(index);
+                    });
+                    optionsList.appendChild(card);
                 });
-
-                optionsList.appendChild(card);
-            });
+            }
 
             // Action Buttons
             const btnPrev = document.getElementById('btn-quiz-prev');
-            const btnNext = document.getElementById('btn-quiz-next');
-
             btnPrev.disabled = (index === 0);
-            btnNext.disabled = (state.answers[index] === null);
-
-            if (index === questions.length - 1) {
-                btnNext.innerHTML = '<span>Finalizar Evaluación</span> <i class="fa-solid fa-check-double"></i>';
-            } else {
-                btnNext.innerHTML = '<span>Siguiente</span> <i class="fa-solid fa-arrow-right"></i>';
-            }
+            updateQuizNextButtonState(q, index);
         }
 
         // ── Next & Previous Handlers ──
         document.getElementById('btn-quiz-prev').addEventListener('click', () => {
             if (state.currentIndex > 0) {
+                stopActiveSpeakingRecording();
                 if (window.speechSynthesis) window.speechSynthesis.cancel();
                 renderQuestion(state.currentIndex - 1);
             }
         });
 
         document.getElementById('btn-quiz-next').addEventListener('click', () => {
+            stopActiveSpeakingRecording();
             if (window.speechSynthesis) window.speechSynthesis.cancel();
             const questions = state.activeQuestions || window.STEMOS_PLACEMENT_TEST.questions;
             const total = questions.length;
             if (state.currentIndex < total - 1) {
-                renderQuestion(state.currentIndex + 1);
+                let nextIdx = state.currentIndex + 1;
+                if (state.speakingSkipped) {
+                    while (nextIdx < total && questions[nextIdx].section === 'speaking') {
+                        nextIdx++;
+                    }
+                }
+                if (nextIdx < total) {
+                    renderQuestion(nextIdx);
+                } else {
+                    finishQuiz();
+                }
             } else {
                 finishQuiz();
             }
         });
 
+        async function gradeProductiveSectionsLocal(objectiveEval) {
+            const sess = state.rapidSession || {};
+            const writingItems = Array.isArray(sess.writingItems) ? sess.writingItems : [];
+            const speakingItems = Array.isArray(sess.speakingItems) ? sess.speakingItems : [];
+            const totalSteps = writingItems.length + (state.speakingSkipped ? 0 : speakingItems.length) || 1;
+            let doneSteps = 0;
+
+            const setGradingProgress = (label) => {
+                const statusEl = document.getElementById('grading-status-text');
+                const fillEl = document.getElementById('grading-progress-fill');
+                if (statusEl) statusEl.textContent = label;
+                if (fillEl) fillEl.style.width = `${Math.min(100, Math.round(((doneSteps + 0.3) / totalSteps) * 100))}%`;
+            };
+
+            const writingResults = [];
+            for (const wItem of writingItems) {
+                setGradingProgress(`Evaluando Writing (${wItem.levelTarget}) con Qwen local...`);
+                const text = state.writingResponses[wItem.id] || '';
+                let evalRes = null;
+                if (window.STEMOS_AI && typeof window.STEMOS_AI.evaluatePlacementWriting === 'function') {
+                    evalRes = await window.STEMOS_AI.evaluatePlacementWriting({
+                        promptId: wItem.id,
+                        promptText: wItem.question,
+                        levelTarget: wItem.levelTarget,
+                        minWords: wItem.minWords,
+                        writingTier: wItem.writingTier,
+                        text
+                    });
+                } else {
+                    evalRes = window.STEMOS_PLACEMENT_TEST.evaluateWritingDeterministicFallback(text, wItem);
+                }
+                writingResults.push({
+                    promptId: wItem.id,
+                    promptTitle: wItem.promptTitle,
+                    levelTarget: wItem.levelTarget,
+                    text,
+                    ...evalRes
+                });
+                doneSteps++;
+            }
+
+            const speakingResults = [];
+            if (!state.speakingSkipped) {
+                for (const sItem of speakingItems) {
+                    const rec = state.speakingResponses[sItem.id];
+                    if (!rec || !rec.audioBlob) {
+                        speakingResults.push({
+                            promptId: sItem.id,
+                            promptTitle: sItem.promptTitle,
+                            mode: sItem.speakingType,
+                            skipped: true,
+                            totalScore: null
+                        });
+                        doneSteps++;
+                        continue;
+                    }
+                    setGradingProgress(`Transcribiendo y evaluando Speaking (${sItem.promptTitle}) en CPU local...`);
+                    let spRes = null;
+                    if (window.STEMOS_AI && typeof window.STEMOS_AI.evaluatePlacementSpeaking === 'function') {
+                        spRes = await window.STEMOS_AI.evaluatePlacementSpeaking({
+                            mode: sItem.speakingType,
+                            promptId: sItem.id,
+                            expectedText: sItem.expectedText || '',
+                            promptText: sItem.question || sItem.expectedText || '',
+                            levelTarget: sItem.levelTarget,
+                            durationSec: rec.durationSec || 0,
+                            browserTranscript: rec.browserTranscript || '',
+                            audioBlob: rec.audioBlob,
+                            filename: rec.mimeType && rec.mimeType.includes('mp4') ? 'speaking.mp4' : 'speaking.webm'
+                        });
+                    }
+                    if (!spRes) {
+                        spRes = { ok: true, degraded: true, provisional: true, totalScore: null, transcript: rec.browserTranscript || '' };
+                    }
+                    speakingResults.push({
+                        promptId: sItem.id,
+                        promptTitle: sItem.promptTitle,
+                        mode: sItem.speakingType,
+                        levelTarget: sItem.levelTarget,
+                        attempts: rec.attempts,
+                        durationSec: rec.durationSec,
+                        skipped: Boolean(spRes.degraded && spRes.totalScore === null),
+                        ...spRes
+                    });
+                    doneSteps++;
+                }
+            }
+
+            if (typeof window.STEMOS_PLACEMENT_TEST.evaluateCompositePlacement === 'function') {
+                return window.STEMOS_PLACEMENT_TEST.evaluateCompositePlacement({
+                    objectiveEval,
+                    writingResults,
+                    speakingResults,
+                    speakingSkipped: state.speakingSkipped
+                });
+            }
+            return objectiveEval;
+        }
+
         // ── Finish Quiz & Scorecard ──
-        function finishQuiz() {
+        async function finishQuiz() {
+            if (state.isSubmitting) return;
+            state.isSubmitting = true;
+            stopActiveSpeakingRecording();
             if (state.timerInterval) clearInterval(state.timerInterval);
             if (window.speechSynthesis) window.speechSynthesis.cancel();
 
-            const questions = state.activeQuestions || window.STEMOS_PLACEMENT_TEST.questions;
-            const result = window.STEMOS_PLACEMENT_TEST.evaluateAnswers(state.answers, questions);
+            switchScreen('screen-grading');
+
+            const objectiveQuestions = state.activeObjectiveQuestions || window.STEMOS_PLACEMENT_TEST.questions;
+            const objectiveEval = window.STEMOS_PLACEMENT_TEST.evaluateAnswers(state.answers, objectiveQuestions);
+
+            let result;
+            try {
+                result = await gradeProductiveSectionsLocal(objectiveEval);
+            } catch (_) {
+                result = objectiveEval;
+                result.provisional = true;
+            }
             state.evaluationResult = result;
 
-            // Persist full student test history
+            const assignedLevel = result.assignedLevel || result.level || 'A1';
+            const totalScore = result.totalScore ?? result.score ?? 0;
+
+            // Release local audio object URLs & never persist raw blobs
+            Object.values(state.speakingResponses || {}).forEach(rec => {
+                if (rec && rec.audioUrl) {
+                    try { URL.revokeObjectURL(rec.audioUrl); } catch (_) {}
+                }
+            });
+
+            // Persist full student test history (sanitized)
             if (window.STEMOS_PLACEMENT_TEST && typeof window.STEMOS_PLACEMENT_TEST.recordStudentPlacementAttempt === 'function') {
                 window.STEMOS_PLACEMENT_TEST.recordStudentPlacementAttempt(state.student, result, state.answers);
             }
 
-            // Persist to localStorage
-            const payload = {
+            const sanitizer = window.STEMOS_PLACEMENT_TEST.sanitizePlacementPayloadForStorage || (x => x);
+            const payload = sanitizer({
                 student: state.student,
                 result: result,
                 answers: state.answers,
+                writingResponses: state.writingResponses,
                 completedAt: new Date().toISOString()
-            };
+            });
 
             localStorage.setItem(`stemos_diag_${state.student.folio}`, JSON.stringify(payload));
             localStorage.setItem('stemos_placement_test', JSON.stringify(payload));
-            
-            // Also store student profile credentials for direct entry into stemOS
+
             localStorage.setItem('stemos_user_name', `${state.student.firstName} ${state.student.lastName}`);
             localStorage.setItem('stemos_user_email', state.student.email);
-            localStorage.setItem('stemos_user_level', result.level);
+            localStorage.setItem('stemos_user_level', assignedLevel);
 
             const activeCareerKey = (state.student.degreeType === 'tsu' && state.student.tsuSpecialtyId)
                 ? state.student.tsuSpecialtyId
@@ -2743,9 +3519,12 @@
                 modulesTotal: 16,
                 progressPercent: 0,
                 xp: 0,
-                cefrLevel: result.level,
-                cefrScore: result.score,
+                cefrLevel: assignedLevel,
+                cefrScore: totalScore,
                 cefrPercentage: result.percentage,
+                diagnosticScope: result.diagnosticScope || '5-skills-full',
+                provisional: Boolean(result.provisional),
+                sectionScores: result.sectionScores,
                 placementCompleted: true,
                 diagnosticFolio: state.student.folio
             };
@@ -2756,22 +3535,26 @@
                 role: 'student'
             }));
             localStorage.setItem('stemos_placement_completed', 'true');
-            localStorage.setItem('stemos_active_mcer_level', result.level);
+            localStorage.setItem('stemos_active_mcer_level', assignedLevel);
 
-            const passport = {
+            const passport = sanitizer({
                 student: state.student,
-                level: result.level,
-                score: result.score,
+                level: assignedLevel,
+                assignedLevel: assignedLevel,
+                score: totalScore,
+                totalScore: totalScore,
                 percentage: result.percentage,
+                diagnosticScope: result.diagnosticScope || '5-skills-full',
+                provisional: Boolean(result.provisional),
                 sectionScores: result.sectionScores,
                 folio: state.student.folio || ('STEMOS-MCER-' + Math.floor(1000 + Math.random() * 9000)),
                 issuedAt: new Date().toISOString(),
-                fastTrackEligible: ['B1', 'B2'].includes(result.level),
-                recommendedTrackId: result.level === 'A1' ? 'mcer-track-a1' : result.level === 'A2' ? 'mcer-track-a2' : result.level === 'B1' ? 'mcer-track-b1' : 'mcer-track-b2'
-            };
+                fastTrackEligible: ['B1', 'B2'].includes(assignedLevel),
+                recommendedTrackId: assignedLevel === 'A1' ? 'mcer-track-a1' : assignedLevel === 'A2' ? 'mcer-track-a2' : assignedLevel === 'B1' ? 'mcer-track-b1' : 'mcer-track-b2'
+            });
             localStorage.setItem('stemos_diagnostic_passport', JSON.stringify(passport));
 
-            // Sync to universal ecosystem adapter & Cloud Firestore
+            // Sync to universal ecosystem adapter & Cloud Firestore (zero audio blobs)
             if (window.STEMOS_FIREBASE && typeof window.STEMOS_FIREBASE.savePlacementDiagnostic === 'function') {
                 try {
                     window.STEMOS_FIREBASE.savePlacementDiagnostic(payload);
@@ -2780,7 +3563,6 @@
                 }
             }
 
-            // Direct Cloud Firestore write
             if (typeof firebase !== 'undefined' && firebase.firestore) {
                 try {
                     const db = firebase.firestore();
@@ -2795,25 +3577,47 @@
 
             renderResultsScreen();
             switchScreen('screen-results');
+            state.isSubmitting = false;
         }
 
-        // ── Render Results ──
+        // ── Render Results (5-Skill Scorecard + Contract Fix) ──
         function renderResultsScreen() {
             const res = state.evaluationResult;
             if (!res) return;
 
-            document.getElementById('res-score-number').textContent = res.score;
-            document.getElementById('res-score-pct').textContent = `${res.percentage}%`;
+            const lvl = res.assignedLevel || res.level || 'A1';
+            const totalScore = res.totalScore ?? res.score ?? res.percentage ?? 0;
+
+            document.getElementById('res-score-number').textContent = totalScore;
+            document.getElementById('res-score-pct').textContent = `${res.percentage ?? totalScore}%`;
 
             // Badge
             const badge = document.getElementById('res-cefr-badge');
-            badge.className = `cefr-level-badge level-${res.level}`;
-            badge.textContent = `CEFR ${res.level} · ${res.levelTitle}`;
+            badge.className = `cefr-level-badge level-${lvl}`;
+            badge.textContent = `CEFR ${lvl} · ${res.levelTitle || lvl}`;
+
+            const scopeEl = document.getElementById('res-scope-badge');
+            if (scopeEl) {
+                scopeEl.innerHTML = res.speakingSkipped
+                    ? '<i class="fa-solid fa-layer-group"></i> 4 Competencias · Sin Micrófono'
+                    : '<i class="fa-solid fa-layer-group"></i> 5 Competencias MCER (Ruta A Local)';
+            }
+            const provEl = document.getElementById('res-provisional-badge');
+            if (provEl) {
+                provEl.style.display = res.provisional ? 'inline-flex' : 'none';
+            }
+            const capEl = document.getElementById('res-productive-cap-notice');
+            if (capEl) {
+                capEl.style.display = res.productiveCapApplied ? 'block' : 'none';
+            }
 
             // Scores
-            const g = res.sectionScores.grammar;
-            const l = res.sectionScores.listening;
-            const r = res.sectionScores.reading;
+            const sec = res.sectionScores || {};
+            const g = sec.grammar || { score: 0, total: 10, pct: 0 };
+            const l = sec.listening || { score: 0, total: 8, pct: 0 };
+            const r = sec.reading || { score: 0, total: 8, pct: 0 };
+            const w = sec.writing || { score: 0, total: 100, pct: 0 };
+            const s = sec.speaking || { score: 0, total: 100, pct: null, skipped: true };
 
             document.getElementById('res-grammar-score').textContent = `${g.score} / ${g.total} (${g.pct}%)`;
             document.getElementById('res-grammar-bar').style.width = `${g.pct}%`;
@@ -2824,12 +3628,69 @@
             document.getElementById('res-reading-score').textContent = `${r.score} / ${r.total} (${r.pct}%)`;
             document.getElementById('res-reading-bar').style.width = `${r.pct}%`;
 
+            const wScoreEl = document.getElementById('res-writing-score');
+            const wBarEl = document.getElementById('res-writing-bar');
+            if (wScoreEl) wScoreEl.textContent = `${w.pct ?? w.score ?? 0} / 100 (${w.pct ?? 0}%)`;
+            if (wBarEl) wBarEl.style.width = `${w.pct ?? 0}%`;
+
+            const sScoreEl = document.getElementById('res-speaking-score');
+            const sBarEl = document.getElementById('res-speaking-bar');
+            if (s.skipped || s.pct === null || s.pct === undefined) {
+                if (sScoreEl) sScoreEl.textContent = 'Omitido (peso redistribuido 25%)';
+                if (sBarEl) sBarEl.style.width = '0%';
+            } else {
+                if (sScoreEl) sScoreEl.textContent = `${s.pct} / 100 (${s.pct}%)`;
+                if (sBarEl) sBarEl.style.width = `${s.pct}%`;
+            }
+
+            const spNoteEl = document.getElementById('res-speaking-note');
+            if (spNoteEl) spNoteEl.textContent = res.speakingNote || '';
+
+            const fbListEl = document.getElementById('res-productive-feedback-list');
+            if (fbListEl) {
+                const cards = [];
+                (res.writingDetails || []).forEach((wd, i) => {
+                    const safeStr = String(wd.strengthsES || '').replace(/</g, '&lt;');
+                    const safeImp = String(wd.improvementsES || '').replace(/</g, '&lt;');
+                    cards.push(`
+                        <div class="feedback-detail-card">
+                            <div style="display:flex; justify-content:space-between; font-weight:800; color:#0f172a; margin-bottom:4px;">
+                                <span><i class="fa-solid fa-pen-nib" style="color:#d97706;"></i> Writing ${i + 1}: ${String(wd.promptTitle || wd.levelTarget || '').replace(/</g, '&lt;')}</span>
+                                <span>${wd.totalScore ?? 0}/100 (${wd.cefrLevel || 'A1'})${wd.provisional ? ' · Provisional' : ''}</span>
+                            </div>
+                            ${safeStr ? `<div><strong>Fortalezas:</strong> ${safeStr}</div>` : ''}
+                            ${safeImp ? `<div><strong>Mejora:</strong> ${safeImp}</div>` : ''}
+                        </div>
+                    `);
+                });
+                (res.speakingDetails || []).forEach((sd, i) => {
+                    if (sd.skipped && !sd.transcript) return;
+                    const safeTr = String(sd.transcript || '').replace(/</g, '&lt;');
+                    const safeStr = String(sd.strengthsES || sd.note || '').replace(/</g, '&lt;');
+                    const metricsLine = sd.mode === 'read_aloud' && typeof sd.accuracyPct === 'number'
+                        ? `Coincidencia: ${sd.accuracyPct}% · WER: ${sd.wer ?? 0} · ${sd.wpm ?? 0} WPM`
+                        : (sd.wpm ? `${sd.wpm} WPM` : '');
+                    cards.push(`
+                        <div class="feedback-detail-card">
+                            <div style="display:flex; justify-content:space-between; font-weight:800; color:#0f172a; margin-bottom:4px;">
+                                <span><i class="fa-solid fa-microphone" style="color:#db2777;"></i> Speaking ${i + 1}: ${String(sd.promptTitle || sd.mode || '').replace(/</g, '&lt;')}</span>
+                                <span>${sd.totalScore !== null && sd.totalScore !== undefined ? `${sd.totalScore}/100` : 'Provisional'}</span>
+                            </div>
+                            ${metricsLine ? `<div style="font-family:var(--font-mono); font-size:0.76rem; color:#0284c7; margin-bottom:4px;">${metricsLine}</div>` : ''}
+                            ${safeTr ? `<div style="font-style:italic; color:#475569; margin-bottom:4px;">"${safeTr}"</div>` : ''}
+                            ${safeStr ? `<div>${safeStr}</div>` : ''}
+                        </div>
+                    `);
+                });
+                fbListEl.innerHTML = cards.join('');
+            }
+
             // Recommendation & Interleaving Policy
-            document.getElementById('res-rec-title').textContent = `Inscripción Recomendada: Nivel MCER ${res.level}`;
-            document.getElementById('res-rec-desc').textContent = `${res.summary} ${res.nextStep}`;
+            document.getElementById('res-rec-title').textContent = `Inscripción Recomendada: Nivel MCER ${lvl}`;
+            document.getElementById('res-rec-desc').textContent = `${res.summary || ''} ${res.nextStep || ''}`.trim();
             const ruleEl = document.getElementById('res-interleaving-rule-text');
             if (ruleEl) {
-                ruleEl.textContent = res.interleavingRule || `Nivel ${res.level}: Entrelazado Pedagógico Calibrado`;
+                ruleEl.textContent = res.interleavingRule || `Nivel ${lvl}: Entrelazado Pedagógico Calibrado`;
             }
 
             // Meta
@@ -2846,8 +3707,12 @@
         // ── Retake Handler ──
         document.getElementById('btn-retake-test').addEventListener('click', () => {
             if (confirm('¿Deseas reiniciar la evaluación diagnóstica? Tus respuestas anteriores se reiniciarán.')) {
-                state.timeRemainingSeconds = 30 * 60;
-                state.answers = new Array(32).fill(null);
+                state.timeRemainingSeconds = 40 * 60;
+                state.answers = new Array(26).fill(null);
+                state.speakingResponses = {};
+                state.writingResponses = {};
+                state.speakingSkipped = false;
+                state.isSubmitting = false;
                 state.currentIndex = 0;
                 switchScreen('screen-welcome');
             }
@@ -2859,36 +3724,44 @@
             btnEnterStemos.addEventListener('click', (e) => {
                 e.preventDefault();
                 const res = state.evaluationResult || {
+                    assignedLevel: 'A2',
                     level: 'A2',
-                    score: 18,
+                    totalScore: 56,
+                    score: 56,
                     percentage: 56,
                     sectionScores: {
                         grammar: { score: 6, total: 10, pct: 60 },
-                        listening: { score: 6, total: 10, pct: 60 },
-                        reading: { score: 6, total: 12, pct: 50 }
+                        listening: { score: 5, total: 8, pct: 63 },
+                        reading: { score: 4, total: 8, pct: 50 },
+                        writing: { score: 55, total: 100, pct: 55 },
+                        speaking: { score: 55, total: 100, pct: 55 }
                     }
                 };
+                const lvl = res.assignedLevel || res.level || 'A2';
+                const sc = res.totalScore ?? res.score ?? 56;
 
                 const passport = {
                     student: state.student,
-                    level: res.level,
-                    score: res.score,
+                    level: lvl,
+                    assignedLevel: lvl,
+                    score: sc,
+                    totalScore: sc,
                     percentage: res.percentage,
                     sectionScores: res.sectionScores,
                     folio: state.student.folio || ('STEMOS-MCER-' + Math.floor(1000 + Math.random() * 9000)),
                     issuedAt: new Date().toISOString(),
-                    fastTrackEligible: ['B1', 'B2'].includes(res.level),
-                    recommendedTrackId: res.level === 'A1' ? 'mcer-track-a1' : res.level === 'A2' ? 'mcer-track-a2' : res.level === 'B1' ? 'mcer-track-b1' : 'mcer-track-b2'
+                    fastTrackEligible: ['B1', 'B2'].includes(lvl),
+                    recommendedTrackId: lvl === 'A1' ? 'mcer-track-a1' : lvl === 'A2' ? 'mcer-track-a2' : lvl === 'B1' ? 'mcer-track-b1' : 'mcer-track-b2'
                 };
 
                 try {
                     localStorage.setItem('stemos_diagnostic_passport', JSON.stringify(passport));
-                    localStorage.setItem('stemos_active_mcer_level', res.level);
+                    localStorage.setItem('stemos_active_mcer_level', lvl);
                 } catch(err) {
                     console.warn('Failed to store diagnostic passport:', err);
                 }
 
-                window.location.href = `app.html?onboarding=mcer&level=${res.level}&folio=${encodeURIComponent(passport.folio)}`;
+                window.location.href = `app.html?onboarding=mcer&level=${lvl}&folio=${encodeURIComponent(passport.folio)}`;
             });
         }
 
@@ -3023,7 +3896,7 @@
                 window.speechSynthesis.getVoices();
             }
         });
-        window.STEMOS_VERSION = 'v1.1.7';
+        window.STEMOS_VERSION = 'v1.2.0';
     </script>
 </body>
 </html>

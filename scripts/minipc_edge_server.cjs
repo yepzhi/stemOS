@@ -29,7 +29,10 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 const OLLAMA_URL = process.env.OLLAMA_URL || 'http://127.0.0.1:11434';
 const PIPER_URL = process.env.PIPER_URL || 'http://127.0.0.1:5000';
+const ASR_URL = process.env.ASR_URL || 'http://127.0.0.1:8015';
 const DEFAULT_MODEL = 'gemini-2.5-flash';
+const PLACEMENT_LOCAL_MODEL = process.env.PLACEMENT_LOCAL_MODEL || 'qwen36-yzai:latest';
+const placementEngine = require(path.join(ROOT_DIR, 'content', 'placement_test.js'));
 
 // MIME Types Map
 const MIME_TYPES = {
@@ -398,6 +401,333 @@ function handlePiperTTS(req, res, parsedUrl) {
 }
 
 /**
+ * Fase 4: Local Placement ASR Proxy & Qwen Writing/Speaking Evaluators (Ruta A, 0 APIs pagas)
+ */
+async function callLocalOllamaPlacement(systemPrompt, userPrompt, numPredict = 450, timeoutMs = 15000) {
+    try {
+        const targetUrl = new URL('/api/chat', OLLAMA_URL);
+        const res = await fetch(targetUrl.toString(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: AbortSignal.timeout(timeoutMs),
+            body: JSON.stringify({
+                model: PLACEMENT_LOCAL_MODEL,
+                messages: [
+                    { role: 'system', content: systemPrompt },
+                    { role: 'user', content: userPrompt }
+                ],
+                options: { num_ctx: 4096, num_predict: numPredict, temperature: 0.15 },
+                stream: false
+            })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const raw = data?.message?.content || data?.text || '';
+        const cleaned = String(raw).replace(/```json/gi, '').replace(/```/g, '').trim();
+        try {
+            return JSON.parse(cleaned);
+        } catch (_) {
+            const m = cleaned.match(/\{[\s\S]*\}/);
+            if (m) {
+                try { return JSON.parse(m[0]); } catch (_) {}
+            }
+        }
+    } catch (_) {}
+    return null;
+}
+
+function readRawRequestBuffer(req, maxBytes = 3500000) {
+    return new Promise((resolve, reject) => {
+        const chunks = [];
+        let total = 0;
+        req.on('data', chunk => {
+            total += chunk.length;
+            if (total > maxBytes) {
+                reject(new Error('PAYLOAD_TOO_LARGE'));
+                req.destroy();
+                return;
+            }
+            chunks.push(chunk);
+        });
+        req.on('end', () => resolve(Buffer.concat(chunks)));
+        req.on('error', reject);
+    });
+}
+
+function parseMultipartSimple(buffer, contentType) {
+    const match = /boundary=([^\s;]+)/i.exec(contentType || '');
+    if (!match) return { fields: {}, files: {} };
+    const boundary = match[1].replace(/^"|"$/g, '');
+    const rawStr = buffer.toString('latin1');
+    const parts = rawStr.split('--' + boundary);
+    const fields = {};
+    const files = {};
+    for (const part of parts) {
+        if (!part || part === '--\r\n' || part === '--') continue;
+        const idx = part.indexOf('\r\n\r\n');
+        if (idx === -1) continue;
+        const headerBlock = part.slice(0, idx);
+        let bodyLatin = part.slice(idx + 4);
+        if (bodyLatin.endsWith('\r\n')) bodyLatin = bodyLatin.slice(0, -2);
+        const nameMatch = /name="([^"]+)"/i.exec(headerBlock);
+        if (!nameMatch) continue;
+        const fieldName = nameMatch[1];
+        const fileMatch = /filename="([^"]*)"/i.exec(headerBlock);
+        if (fileMatch) {
+            const ctMatch = /Content-Type:\s*([^\r\n]+)/i.exec(headerBlock);
+            files[fieldName] = {
+                filename: fileMatch[1] || 'speaking.webm',
+                contentType: (ctMatch && ctMatch[1].trim()) || 'audio/webm',
+                buffer: Buffer.from(bodyLatin, 'latin1')
+            };
+        } else {
+            fields[fieldName] = Buffer.from(bodyLatin, 'latin1').toString('utf8');
+        }
+    }
+    return { fields, files };
+}
+
+function sendEdgeJson(res, statusCode, obj) {
+    res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(obj));
+}
+
+async function handleMiniPcAsrTranscribe(req, res) {
+    if (req.method !== 'POST') return sendEdgeJson(res, 405, { error: 'Method Not Allowed' });
+    try {
+        const bodyBuf = await readRawRequestBuffer(req, 3200000);
+        const target = new URL('/api/asr/transcribe', ASR_URL);
+        const fwdRes = await fetch(target.toString(), {
+            method: 'POST',
+            headers: { 'Content-Type': req.headers['content-type'] || 'application/octet-stream' },
+            body: bodyBuf,
+            signal: AbortSignal.timeout(18000)
+        });
+        const text = await fwdRes.text();
+        res.writeHead(fwdRes.status, { 'Content-Type': fwdRes.headers.get('content-type') || 'application/json' });
+        res.end(text);
+    } catch (err) {
+        sendEdgeJson(res, 503, { ok: false, error: 'asr_offline', message: err.message || 'ASR unavailable' });
+    }
+}
+
+async function handleMiniPcEvaluateWriting(req, res) {
+    if (req.method !== 'POST') return sendEdgeJson(res, 405, { error: 'Method Not Allowed' });
+    let body = {};
+    try {
+        const buf = await readRawRequestBuffer(req, 64000);
+        body = JSON.parse(buf.toString('utf8'));
+    } catch (_) {
+        return sendEdgeJson(res, 400, { error: 'Invalid JSON body' });
+    }
+    const text = String(body.text || '').trim().slice(0, 4000);
+    const promptText = String(body.promptText || body.question || '').trim().slice(0, 1200);
+    const writingTier = body.writingTier === 'medium' ? 'medium' : 'short';
+    const minWords = Number(body.minWords) || (writingTier === 'medium' ? 70 : 30);
+    const guardMin = writingTier === 'medium' ? 15 : 10;
+    const guard = placementEngine.checkDeterministicGuardrails(text, promptText, { minWords: guardMin });
+
+    if (guard.wordCount === 0) {
+        return sendEdgeJson(res, 200, {
+            ok: true,
+            ...placementEngine.evaluateWritingDeterministicFallback(text, { question: promptText, minWords, writingTier })
+        });
+    }
+
+    const sysPrompt = [
+        'You are a strict CEFR (MCER A1-B2) English writing examiner for university STEM students.',
+        'Evaluate ONLY the student\'s English response against the prompt. Never inflate scores.',
+        'CEFR anchors: A1 (0-39), A2 (40-59), B1 (60-79), B2 (80-100).',
+        'If off-topic, mostly Spanish, gibberish, or copied from prompt, cap totalScore <= 20 and cefrLevel = "A1".',
+        'Return ONLY valid JSON: {"cefrLevel":"A1|A2|B1|B2","totalScore":0,"criteria":{"task":0,"grammar":0,"vocabulary":0,"mechanics":0},"strengthsES":"max 20 words in Spanish","improvementsES":"max 25 words in Spanish","flags":[]}'
+    ].join('\n');
+    const usrPrompt = `Prompt tier: ${writingTier} (min ${minWords} words, actual ${guard.wordCount})\nPrompt: ${promptText}\nResponse:\n${text}`;
+
+    const parsed = await callLocalOllamaPlacement(sysPrompt, usrPrompt, 450, 15000);
+    if (parsed && Number.isFinite(Number(parsed.totalScore))) {
+        let totalScore = Math.max(0, Math.min(100, Math.round(Number(parsed.totalScore))));
+        const flags = Array.from(new Set([...(Array.isArray(parsed.flags) ? parsed.flags : []), ...guard.flags]));
+        const mustCap = guard.capped || flags.some(f => ['off_topic', 'spanish_detected', 'prompt_copy', 'too_short', 'repetition_or_gibberish'].includes(f));
+        if (mustCap) totalScore = Math.min(totalScore, 20);
+        const cefr = mustCap ? 'A1' : (['A1', 'A2', 'B1', 'B2'].includes(String(parsed.cefrLevel).toUpperCase()) ? String(parsed.cefrLevel).toUpperCase() : (totalScore >= 80 ? 'B2' : totalScore >= 60 ? 'B1' : totalScore >= 40 ? 'A2' : 'A1'));
+        const c = parsed.criteria || {};
+        return sendEdgeJson(res, 200, {
+            ok: true,
+            cefrLevel: cefr,
+            totalScore,
+            criteria: {
+                task: Math.max(0, Math.min(25, Math.round(Number(c.task) || 0))),
+                grammar: Math.max(0, Math.min(25, Math.round(Number(c.grammar) || 0))),
+                vocabulary: Math.max(0, Math.min(25, Math.round(Number(c.vocabulary) || 0))),
+                mechanics: Math.max(0, Math.min(25, Math.round(Number(c.mechanics) || 0)))
+            },
+            strengthsES: String(parsed.strengthsES || 'Evaluado localmente con rúbrica MCER.').slice(0, 200),
+            improvementsES: String(parsed.improvementsES || 'Continúa mejorando precisión y vocabulario.').slice(0, 240),
+            flags,
+            wordCount: guard.wordCount,
+            provisional: false,
+            engine: `Mini PC Local (${PLACEMENT_LOCAL_MODEL} · Ruta A)`
+        });
+    }
+
+    return sendEdgeJson(res, 200, {
+        ok: true,
+        ...placementEngine.evaluateWritingDeterministicFallback(text, { question: promptText, minWords, writingTier })
+    });
+}
+
+async function handleMiniPcEvaluateSpeaking(req, res) {
+    if (req.method !== 'POST') return sendEdgeJson(res, 405, { error: 'Method Not Allowed' });
+    let rawBuf;
+    try {
+        rawBuf = await readRawRequestBuffer(req, 3200000);
+    } catch (_) {
+        return sendEdgeJson(res, 413, { error: 'Audio payload exceeds 3 MB limit' });
+    }
+
+    const ct = req.headers['content-type'] || '';
+    let fields = {};
+    let audioObj = null;
+    if (ct.toLowerCase().includes('multipart/form-data')) {
+        const parsed = parseMultipartSimple(rawBuf, ct);
+        fields = parsed.fields;
+        audioObj = parsed.files.audio || parsed.files.file || null;
+    } else {
+        try { fields = JSON.parse(rawBuf.toString('utf8')); } catch (_) { return sendEdgeJson(res, 400, { error: 'Invalid payload' }); }
+    }
+
+    const mode = String(fields.mode || 'short_answer');
+    const expectedText = String(fields.expectedText || '');
+    const promptText = String(fields.promptText || '');
+    const levelTarget = String(fields.levelTarget || 'A1-A2');
+    let durationSec = Number(fields.durationSec || 0);
+    const browserTranscript = String(fields.browserTranscript || fields.transcript || '').trim();
+
+    let transcript = '';
+    let avgLogprob = null;
+    let asrEngine = 'faster-whisper-cpu';
+    let provisional = false;
+
+    if (audioObj && audioObj.buffer && audioObj.buffer.length > 0) {
+        try {
+            const fd = new FormData();
+            fd.append('file', new Blob([audioObj.buffer], { type: audioObj.contentType }), audioObj.filename);
+            fd.append('language', 'en');
+            const asrRes = await fetch(new URL('/api/asr/transcribe', ASR_URL).toString(), {
+                method: 'POST',
+                body: fd,
+                signal: AbortSignal.timeout(18000)
+            });
+            if (asrRes.ok) {
+                const asrData = await asrRes.json();
+                transcript = String(asrData.transcript || '').trim();
+                if (Number(asrData.durationSec) > 0) durationSec = Number(asrData.durationSec);
+                avgLogprob = asrData.avgLogprob ?? null;
+            }
+        } catch (_) {}
+    }
+
+    if (!transcript && browserTranscript) {
+        transcript = browserTranscript;
+        asrEngine = 'browser-speech-fallback';
+        provisional = true;
+    }
+
+    if (!transcript && audioObj && audioObj.buffer && audioObj.buffer.length > 0) {
+        return sendEdgeJson(res, 200, {
+            ok: true,
+            mode,
+            transcript: '',
+            totalScore: null,
+            cefrLevel: null,
+            degraded: true,
+            provisional: true,
+            reason: 'ASR_LOCAL_UNAVAILABLE',
+            asrEngine: 'unavailable'
+        });
+    }
+
+    if (mode === 'read_aloud') {
+        const metrics = placementEngine.computeWerAndWpm(expectedText, transcript, durationSec);
+        return sendEdgeJson(res, 200, {
+            ok: true,
+            mode: 'read_aloud',
+            transcript,
+            expectedText,
+            wer: metrics.wer,
+            accuracyPct: metrics.accuracyPct,
+            wpm: metrics.wpm,
+            fluencyPct: metrics.fluencyPct,
+            totalScore: metrics.score,
+            cefrLevel: metrics.score >= 80 ? 'B2' : metrics.score >= 60 ? 'B1' : metrics.score >= 40 ? 'A2' : 'A1',
+            avgLogprob,
+            durationSec,
+            provisional,
+            asrEngine
+        });
+    }
+
+    const guard = placementEngine.checkDeterministicGuardrails(transcript, promptText, { minWords: 6 });
+    if (guard.wordCount === 0) {
+        return sendEdgeJson(res, 200, {
+            ok: true,
+            mode: 'short_answer',
+            transcript,
+            avgLogprob,
+            durationSec,
+            asrEngine,
+            ...placementEngine.evaluateSpeakingShortAnswerFallback(transcript, { question: promptText, levelTarget }, durationSec)
+        });
+    }
+
+    const dur = durationSec > 0.5 ? durationSec : Math.max(4, guard.wordCount / 1.7);
+    const wpm = Math.round((guard.wordCount / dur) * 60);
+    const sysPrompt = [
+        'You are a strict CEFR (MCER A1-B2) English speaking examiner evaluating an ASR transcript and speech pace.',
+        'Evaluate ONLY intelligibility, relevance, grammar, vocabulary, and basic fluency (WPM).',
+        'If off-topic, mostly Spanish, or <6 words, cap totalScore <= 20 and cefrLevel = "A1".',
+        'Return ONLY valid JSON: {"cefrLevel":"A1|A2|B1|B2","totalScore":0,"strengthsES":"max 20 words in Spanish","improvementsES":"max 25 words in Spanish","flags":[]}'
+    ].join('\n');
+    const usrPrompt = `Target: ${levelTarget} | Duration: ${dur.toFixed(1)}s | Words: ${guard.wordCount} | WPM: ${wpm}\nPrompt: ${promptText}\nTranscript: ${transcript}`;
+
+    const parsed = await callLocalOllamaPlacement(sysPrompt, usrPrompt, 350, 15000);
+    if (parsed && Number.isFinite(Number(parsed.totalScore))) {
+        let totalScore = Math.max(0, Math.min(100, Math.round(Number(parsed.totalScore))));
+        const flags = Array.from(new Set([...(Array.isArray(parsed.flags) ? parsed.flags : []), ...guard.flags]));
+        const mustCap = guard.capped || flags.some(f => ['off_topic', 'spanish_detected', 'too_short', 'repetition_or_gibberish'].includes(f));
+        if (mustCap) totalScore = Math.min(totalScore, 20);
+        const cefrLevel = mustCap ? 'A1' : (['A1', 'A2', 'B1', 'B2'].includes(String(parsed.cefrLevel).toUpperCase()) ? String(parsed.cefrLevel).toUpperCase() : (totalScore >= 80 ? 'B2' : totalScore >= 60 ? 'B1' : totalScore >= 40 ? 'A2' : 'A1'));
+        return sendEdgeJson(res, 200, {
+            ok: true,
+            mode: 'short_answer',
+            transcript,
+            wpm,
+            wordCount: guard.wordCount,
+            durationSec: dur,
+            avgLogprob,
+            totalScore,
+            cefrLevel,
+            flags,
+            strengthsES: String(parsed.strengthsES || 'Respuesta oral comprensible.').slice(0, 200),
+            improvementsES: String(parsed.improvementsES || 'Desarrolla ideas técnicas más detalladas.').slice(0, 240),
+            provisional,
+            asrEngine,
+            engine: `faster-whisper CPU + ${PLACEMENT_LOCAL_MODEL} (Ruta A)`
+        });
+    }
+
+    return sendEdgeJson(res, 200, {
+        ok: true,
+        mode: 'short_answer',
+        transcript,
+        avgLogprob,
+        durationSec: dur,
+        asrEngine,
+        ...placementEngine.evaluateSpeakingShortAnswerFallback(transcript, { question: promptText, levelTarget }, dur)
+    });
+}
+
+/**
  * Handle HTTP Requests
  */
 const server = http.createServer((req, res) => {
@@ -497,6 +827,20 @@ const server = http.createServer((req, res) => {
     // ── 3.5. API: Piper Neural TTS (Campus Mini PC Edge) ──
     if (pathname === '/api/tts' || pathname === '/api/speech') {
         handlePiperTTS(req, res, parsedUrl);
+        return;
+    }
+
+    // ── 3.6. API: Fase 4 Placement ASR & Local Evaluators (Ruta A) ──
+    if (pathname === '/api/asr/transcribe') {
+        handleMiniPcAsrTranscribe(req, res);
+        return;
+    }
+    if (pathname === '/api/placement/evaluate-writing') {
+        handleMiniPcEvaluateWriting(req, res);
+        return;
+    }
+    if (pathname === '/api/placement/evaluate-speaking') {
+        handleMiniPcEvaluateSpeaking(req, res);
         return;
     }
 

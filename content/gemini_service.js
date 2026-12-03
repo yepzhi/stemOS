@@ -544,6 +544,134 @@ If asked who created you or about water consumption: proudly state you were crea
                     rootCause: 8.5
                 }
             };
+        },
+
+        /**
+         * Fase 4: Placement Writing Evaluator (Ruta A, 100% Local — sin APIs comerciales)
+         */
+        evaluatePlacementWriting: async function (payload) {
+            const p = payload || {};
+            try {
+                const c = new AbortController();
+                const timer = setTimeout(() => c.abort(), 16000);
+                const res = await fetch('/api/placement/evaluate-writing', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    signal: c.signal,
+                    body: JSON.stringify({
+                        promptId: p.promptId || '',
+                        promptText: p.promptText || p.question || '',
+                        levelTarget: p.levelTarget || 'A1-A2',
+                        minWords: p.minWords || 30,
+                        writingTier: p.writingTier || 'short',
+                        text: p.text || ''
+                    })
+                });
+                clearTimeout(timer);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && typeof data.totalScore === 'number') return data;
+                }
+            } catch (_) {}
+
+            if (typeof window !== 'undefined' && window.STEMOS_PLACEMENT_TEST && typeof window.STEMOS_PLACEMENT_TEST.evaluateWritingDeterministicFallback === 'function') {
+                return window.STEMOS_PLACEMENT_TEST.evaluateWritingDeterministicFallback(p.text || '', p);
+            }
+            return {
+                ok: true,
+                cefrLevel: 'A1',
+                totalScore: 20,
+                criteria: { task: 5, grammar: 5, vocabulary: 5, mechanics: 5 },
+                strengthsES: 'Texto registrado localmente.',
+                improvementsES: 'Evaluación provisional por desconexión temporal del evaluador local.',
+                flags: ['provisional_offline'],
+                provisional: true,
+                engine: 'stemOS Local Rubric Fallback (Provisional)'
+            };
+        },
+
+        /**
+         * Fase 4: Placement Speaking Evaluator (Ruta A, 100% Local — faster-whisper CPU + Qwen local)
+         */
+        evaluatePlacementSpeaking: async function (payload) {
+            const p = payload || {};
+            try {
+                const c = new AbortController();
+                const timer = setTimeout(() => c.abort(), 20000);
+                let res;
+                if (p.audioBlob && typeof FormData !== 'undefined') {
+                    const fd = new FormData();
+                    fd.append('audio', p.audioBlob, p.filename || 'speaking.webm');
+                    fd.append('mode', p.mode || 'short_answer');
+                    fd.append('promptId', p.promptId || '');
+                    fd.append('expectedText', p.expectedText || '');
+                    fd.append('promptText', p.promptText || p.question || '');
+                    fd.append('levelTarget', p.levelTarget || 'A1-A2');
+                    fd.append('durationSec', String(p.durationSec || 0));
+                    if (p.browserTranscript) fd.append('browserTranscript', p.browserTranscript);
+                    res = await fetch('/api/placement/evaluate-speaking', {
+                        method: 'POST',
+                        signal: c.signal,
+                        body: fd
+                    });
+                } else {
+                    res = await fetch('/api/placement/evaluate-speaking', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        signal: c.signal,
+                        body: JSON.stringify({
+                            mode: p.mode || 'short_answer',
+                            promptId: p.promptId || '',
+                            expectedText: p.expectedText || '',
+                            promptText: p.promptText || p.question || '',
+                            levelTarget: p.levelTarget || 'A1-A2',
+                            durationSec: Number(p.durationSec || 0),
+                            browserTranscript: p.browserTranscript || ''
+                        })
+                    });
+                }
+                clearTimeout(timer);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.ok) return data;
+                }
+            } catch (_) {}
+
+            if (p.browserTranscript && typeof window !== 'undefined' && window.STEMOS_PLACEMENT_TEST) {
+                if (p.mode === 'read_aloud' && typeof window.STEMOS_PLACEMENT_TEST.computeWerAndWpm === 'function') {
+                    const m = window.STEMOS_PLACEMENT_TEST.computeWerAndWpm(p.expectedText || '', p.browserTranscript, p.durationSec || 0);
+                    return {
+                        ok: true,
+                        mode: 'read_aloud',
+                        transcript: p.browserTranscript,
+                        wer: m.wer,
+                        accuracyPct: m.accuracyPct,
+                        wpm: m.wpm,
+                        totalScore: m.score,
+                        provisional: true,
+                        asrEngine: 'browser-speech-fallback'
+                    };
+                }
+                if (typeof window.STEMOS_PLACEMENT_TEST.evaluateSpeakingShortAnswerFallback === 'function') {
+                    return {
+                        ok: true,
+                        mode: 'short_answer',
+                        transcript: p.browserTranscript,
+                        ...window.STEMOS_PLACEMENT_TEST.evaluateSpeakingShortAnswerFallback(p.browserTranscript, p, p.durationSec || 0)
+                    };
+                }
+            }
+
+            return {
+                ok: true,
+                mode: p.mode || 'short_answer',
+                transcript: '',
+                totalScore: null,
+                cefrLevel: null,
+                degraded: true,
+                provisional: true,
+                reason: 'ASR_LOCAL_UNAVAILABLE'
+            };
         }
     };
 

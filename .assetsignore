@@ -24,3 +24,5 @@ worker.js
 .github/
 .github/**
 Cloudflare_*
+.venv-asr/
+.venv-asr/**

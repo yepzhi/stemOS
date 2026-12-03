@@ -801,6 +801,331 @@
   };
 
   // ══════════════════════════════════════════════════════════════════════════
+  // 2B. SPEAKING & WRITING ROTATING PROMPT BANKS (FASE 4 — RUTA A LOCAL)
+  // ══════════════════════════════════════════════════════════════════════════
+  const SPEAKING_PROMPTS = {
+    readAloudA1A2: [
+      {
+        id: 'pt-sp-ra-a1a2-01',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Read Aloud',
+        speakingType: 'read_aloud',
+        levelTarget: 'A1-A2',
+        maxAttempts: 2,
+        suggestedSeconds: 15,
+        promptTitle: 'Safety Protocol Check (Read Aloud)',
+        instructionEs: 'Lee la siguiente oración en voz alta de forma clara y natural.',
+        expectedText: 'Good morning, team. Please wear your safety glasses and gloves before entering assembly line two.'
+      },
+      {
+        id: 'pt-sp-ra-a1a2-02',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Read Aloud',
+        speakingType: 'read_aloud',
+        levelTarget: 'A1-A2',
+        maxAttempts: 2,
+        suggestedSeconds: 15,
+        promptTitle: 'Shift Handover Notice (Read Aloud)',
+        instructionEs: 'Lee la siguiente oración en voz alta de forma clara y natural.',
+        expectedText: 'The morning shift starts at seven thirty, and the toolbox inspection takes ten minutes.'
+      },
+      {
+        id: 'pt-sp-ra-a1a2-03',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Read Aloud',
+        speakingType: 'read_aloud',
+        levelTarget: 'A1-A2',
+        maxAttempts: 2,
+        suggestedSeconds: 15,
+        promptTitle: 'Workstation Calibration (Read Aloud)',
+        instructionEs: 'Lee la siguiente oración en voz alta de forma clara y natural.',
+        expectedText: 'Please check the pressure gauge and place the calibrated wrench on the red workbench.'
+      },
+      {
+        id: 'pt-sp-ra-a1a2-04',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Read Aloud',
+        speakingType: 'read_aloud',
+        levelTarget: 'A1-A2',
+        maxAttempts: 2,
+        suggestedSeconds: 15,
+        promptTitle: 'Warehouse Delivery (Read Aloud)',
+        instructionEs: 'Lee la siguiente oración en voz alta de forma clara y natural.',
+        expectedText: 'Yesterday the supplier delivered twelve boxes of stainless steel sensors to bay four.'
+      }
+    ],
+    readAloudB1B2: [
+      {
+        id: 'pt-sp-ra-b1b2-01',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Read Aloud',
+        speakingType: 'read_aloud',
+        levelTarget: 'B1-B2',
+        maxAttempts: 2,
+        suggestedSeconds: 20,
+        promptTitle: 'Statistical Process Control (Read Aloud)',
+        instructionEs: 'Lee el enunciado técnico completo en voz alta manteniendo ritmo constante.',
+        expectedText: 'Because the capability index exceeded one point three three, quality engineering reduced automated inspection to five samples per shift.'
+      },
+      {
+        id: 'pt-sp-ra-b1b2-02',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Read Aloud',
+        speakingType: 'read_aloud',
+        levelTarget: 'B1-B2',
+        maxAttempts: 2,
+        suggestedSeconds: 20,
+        promptTitle: 'Corrective Action Report (Read Aloud)',
+        instructionEs: 'Lee el enunciado técnico completo en voz alta manteniendo ritmo constante.',
+        expectedText: 'After isolating the pneumatic cylinder leak, maintenance calibrated the flow valve and verified zero pressure drop across line three.'
+      },
+      {
+        id: 'pt-sp-ra-b1b2-03',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Read Aloud',
+        speakingType: 'read_aloud',
+        levelTarget: 'B1-B2',
+        maxAttempts: 2,
+        suggestedSeconds: 20,
+        promptTitle: 'Cleanroom Contamination Alert (Read Aloud)',
+        instructionEs: 'Lee el enunciado técnico completo en voz alta manteniendo ritmo constante.',
+        expectedText: 'All wafer handling personnel must verify particle counts every four hours to maintain ISO Class One compliance.'
+      },
+      {
+        id: 'pt-sp-ra-b1b2-04',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Read Aloud',
+        speakingType: 'read_aloud',
+        levelTarget: 'B1-B2',
+        maxAttempts: 2,
+        suggestedSeconds: 20,
+        promptTitle: 'Supplier Containment Notice (Read Aloud)',
+        instructionEs: 'Lee el enunciado técnico completo en voz alta manteniendo ritmo constante.',
+        expectedText: 'Although the replacement servo drive arrives tomorrow afternoon, our engineering team prepared a temporary containment plan to avoid downtime.'
+      }
+    ],
+    shortAnswerA1A2: [
+      {
+        id: 'pt-sp-sa-a1a2-01',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Short Answer',
+        speakingType: 'short_answer',
+        levelTarget: 'A1-A2',
+        maxAttempts: 2,
+        suggestedSeconds: 25,
+        promptTitle: 'Personal Introduction & Study Routine',
+        instructionEs: 'Responde en inglés (20–30 segundos). Habla con claridad.',
+        question: 'Introduce yourself: say your name, what you study or work on, and one tool or software you use every week.',
+        guidingPoints: ['Your name and role/career', 'What you do on a typical day', 'One tool, machine, or software you use']
+      },
+      {
+        id: 'pt-sp-sa-a1a2-02',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Short Answer',
+        speakingType: 'short_answer',
+        levelTarget: 'A1-A2',
+        maxAttempts: 2,
+        suggestedSeconds: 25,
+        promptTitle: 'Safety Rules at Work or Lab',
+        instructionEs: 'Responde en inglés (20–30 segundos). Habla con claridad.',
+        question: 'Describe two basic safety rules people must follow in a workshop, laboratory, or office.',
+        guidingPoints: ['Two clear safety rules', 'Why they are important', 'What equipment you wear or check']
+      },
+      {
+        id: 'pt-sp-sa-a1a2-03',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Short Answer',
+        speakingType: 'short_answer',
+        levelTarget: 'A1-A2',
+        maxAttempts: 2,
+        suggestedSeconds: 25,
+        promptTitle: 'Yesterday Activity Report',
+        instructionEs: 'Responde en inglés (20–30 segundos). Habla con claridad.',
+        question: 'Tell us what you did yesterday at school or work, and what time you finished.',
+        guidingPoints: ['At least two actions in past tense', 'Who you worked with', 'The time you started or finished']
+      },
+      {
+        id: 'pt-sp-sa-a1a2-04',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Short Answer',
+        speakingType: 'short_answer',
+        levelTarget: 'A1-A2',
+        maxAttempts: 2,
+        suggestedSeconds: 25,
+        promptTitle: 'Schedule & Priorities',
+        instructionEs: 'Responde en inglés (20–30 segundos). Habla con claridad.',
+        question: 'Describe your weekly schedule: when do you study English and how do you prepare for technical classes?',
+        guidingPoints: ['Days or times you study', 'One habit that helps you', 'Your goal for this semester']
+      }
+    ],
+    shortAnswerB1B2: [
+      {
+        id: 'pt-sp-sa-b1b2-01',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Short Answer',
+        speakingType: 'short_answer',
+        levelTarget: 'B1-B2',
+        maxAttempts: 2,
+        suggestedSeconds: 35,
+        promptTitle: 'Operational Failure & Action Plan',
+        instructionEs: 'Responde en inglés (25–35 segundos) explicando causa y acción.',
+        question: 'Imagine a key machine or server stopped unexpectedly during your shift. Explain what happened, the likely cause, and what action your team should take.',
+        guidingPoints: ['Describe the failure clearly', 'Explain a probable root cause', 'Propose an immediate containment or corrective step']
+      },
+      {
+        id: 'pt-sp-sa-b1b2-02',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Short Answer',
+        speakingType: 'short_answer',
+        levelTarget: 'B1-B2',
+        maxAttempts: 2,
+        suggestedSeconds: 35,
+        promptTitle: 'Supplier Delay Explanation',
+        instructionEs: 'Responde en inglés (25–35 segundos) como si hablaras con tu supervisor.',
+        question: 'A supplier delayed a critical component shipment by two days. Explain the impact on your schedule and how you will keep the project on track.',
+        guidingPoints: ['Explain the delay and affected milestone', 'Describe how you communicated with stakeholders', 'Give a concrete mitigation plan']
+      },
+      {
+        id: 'pt-sp-sa-b1b2-03',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Short Answer',
+        speakingType: 'short_answer',
+        levelTarget: 'B1-B2',
+        maxAttempts: 2,
+        suggestedSeconds: 35,
+        promptTitle: 'Process Improvement Proposal',
+        instructionEs: 'Responde en inglés (25–35 segundos) defendiendo tu propuesta.',
+        question: 'Explain one process improvement you would recommend in a lab, factory, or software team to reduce errors or save time.',
+        guidingPoints: ['Current bottleneck or error', 'Your proposed change', 'Measurable benefit expected']
+      },
+      {
+        id: 'pt-sp-sa-b1b2-04',
+        section: 'speaking',
+        sectionLabel: 'Speaking · Short Answer',
+        speakingType: 'short_answer',
+        levelTarget: 'B1-B2',
+        maxAttempts: 2,
+        suggestedSeconds: 35,
+        promptTitle: 'Quality Audit Defense',
+        instructionEs: 'Responde en inglés (25–35 segundos) con lenguaje profesional.',
+        question: 'If an international client questions a defect found in a recent batch, how would you explain the containment and verification steps?',
+        guidingPoints: ['Acknowledge the issue professionally', 'State immediate containment', 'Describe verification before resuming delivery']
+      }
+    ]
+  };
+
+  const WRITING_PROMPTS = {
+    shortA1A2: [
+      {
+        id: 'pt-wr-a1a2-01',
+        section: 'writing',
+        sectionLabel: 'Writing · Short Workplace Note',
+        writingTier: 'short',
+        levelTarget: 'A1-A2',
+        minWords: 30,
+        targetMaxWords: 50,
+        promptTitle: 'Short Shift Message (30–50 words)',
+        instructionEs: 'Escribe un mensaje corto en inglés (30 a 50 palabras). No se permite copiar y pegar.',
+        question: 'Write a short message to your supervisor: introduce yourself, say which workstation or project you are working on today, and mention one tool or material you need.',
+        expectedElements: ['Greeting and self-introduction', 'Current task/workstation', 'Tool or material needed']
+      },
+      {
+        id: 'pt-wr-a1a2-02',
+        section: 'writing',
+        sectionLabel: 'Writing · Short Workplace Note',
+        writingTier: 'short',
+        levelTarget: 'A1-A2',
+        minWords: 30,
+        targetMaxWords: 50,
+        promptTitle: 'Equipment Handover Note (30–50 words)',
+        instructionEs: 'Escribe una nota corta en inglés (30 a 50 palabras). No se permite copiar y pegar.',
+        question: 'Write a brief handover note for the next shift: explain what task you finished today, what is still pending, and one safety reminder.',
+        expectedElements: ['Completed task (past tense)', 'Pending item', 'Safety reminder']
+      },
+      {
+        id: 'pt-wr-a1a2-03',
+        section: 'writing',
+        sectionLabel: 'Writing · Short Workplace Note',
+        writingTier: 'short',
+        levelTarget: 'A1-A2',
+        minWords: 30,
+        targetMaxWords: 50,
+        promptTitle: 'Lab Absence / Schedule Update (30–50 words)',
+        instructionEs: 'Escribe un aviso corto en inglés (30 a 50 palabras). No se permite copiar y pegar.',
+        question: 'Write a short email to your team leader explaining what time you will arrive tomorrow, why you have a morning appointment, and how you will catch up.',
+        expectedElements: ['Arrival time', 'Clear reason', 'Plan to catch up']
+      },
+      {
+        id: 'pt-wr-a1a2-04',
+        section: 'writing',
+        sectionLabel: 'Writing · Short Workplace Note',
+        writingTier: 'short',
+        levelTarget: 'A1-A2',
+        minWords: 30,
+        targetMaxWords: 50,
+        promptTitle: 'Maintenance Request Note (30–50 words)',
+        instructionEs: 'Escribe una solicitud corta en inglés (30 a 50 palabras). No se permite copiar y pegar.',
+        question: 'Write a short maintenance request: state which machine or computer has a problem, describe the symptom simply, and ask a technician to check it.',
+        expectedElements: ['Equipment name/location', 'Simple symptom', 'Polite request']
+      }
+    ],
+    mediumB1B2: [
+      {
+        id: 'pt-wr-b1b2-01',
+        section: 'writing',
+        sectionLabel: 'Writing · Technical Incident Email',
+        writingTier: 'medium',
+        levelTarget: 'B1-B2',
+        minWords: 70,
+        targetMaxWords: 110,
+        promptTitle: 'Incident & Corrective Action Email (70–110 words)',
+        instructionEs: 'Redacta un correo profesional en inglés (70 a 110 palabras). No se permite copiar y pegar.',
+        question: 'Write a professional email to a plant manager or client explaining an unexpected production or system delay: describe what failed, the likely root cause, the temporary containment action taken, and when normal operation will resume.',
+        expectedElements: ['Incident summary', 'Likely root cause', 'Containment / corrective action', 'Recovery timeline']
+      },
+      {
+        id: 'pt-wr-b1b2-02',
+        section: 'writing',
+        sectionLabel: 'Writing · Technical Incident Email',
+        writingTier: 'medium',
+        levelTarget: 'B1-B2',
+        minWords: 70,
+        targetMaxWords: 110,
+        promptTitle: 'Engineering Change Recommendation (70–110 words)',
+        instructionEs: 'Redacta una propuesta técnica en inglés (70 a 110 palabras). No se permite copiar y pegar.',
+        question: 'Write a memo proposing a process or quality improvement for your engineering area. Explain the current problem, the technical change you recommend, and two measurable benefits (such as lower defect rate or faster cycle time).',
+        expectedElements: ['Current bottleneck', 'Proposed technical change', 'Two measurable benefits']
+      },
+      {
+        id: 'pt-wr-b1b2-03',
+        section: 'writing',
+        sectionLabel: 'Writing · Technical Incident Email',
+        writingTier: 'medium',
+        levelTarget: 'B1-B2',
+        minWords: 70,
+        targetMaxWords: 110,
+        promptTitle: 'Supplier Quality Escalation (70–110 words)',
+        instructionEs: 'Redacta un correo formal en inglés (70 a 110 palabras). No se permite copiar y pegar.',
+        question: 'Write an email to a component supplier reporting that 12% of the latest shipment failed incoming inspection. Specify the observed defect, request immediate sorting or replacement, and set a deadline for their root-cause report.',
+        expectedElements: ['Lot defect rate (12%)', 'Requested immediate action', 'Deadline for root-cause report']
+      },
+      {
+        id: 'pt-wr-b1b2-04',
+        section: 'writing',
+        sectionLabel: 'Writing · Technical Incident Email',
+        writingTier: 'medium',
+        levelTarget: 'B1-B2',
+        minWords: 70,
+        targetMaxWords: 110,
+        promptTitle: 'Capstone Progress & Risk Update (70–110 words)',
+        instructionEs: 'Redacta un reporte breve en inglés (70 a 110 palabras). No se permite copiar y pegar.',
+        question: 'Write a status update for an international engineering team summarizing Milestone 2 progress, one technical risk you identified during testing, and the mitigation steps your team agreed to implement before Friday.',
+        expectedElements: ['Milestone 2 progress', 'Identified technical risk', 'Mitigation plan and deadline']
+      }
+    ]
+  };
+
+  // ══════════════════════════════════════════════════════════════════════════
   // 3. RAPIDCHECK ROTATING QUESTION GENERATOR (ANTI-BREACH & ANTI-CHEAT)
   // ══════════════════════════════════════════════════════════════════════════
 
@@ -831,18 +1156,18 @@
   }
 
   /**
-   * Generates a unique, rotating 32-question session for RapidCheck.
-   * Ensures balance: 12 Grammar (3 A1, 3 A2, 3 B1, 3 B2),
-   *                  10 Listening (2 A1, 3 A2, 3 B1, 2 B2),
-   *                  10 Reading (2 A1, 3 A2, 3 B1, 2 B2).
+   * Generates a unique, rotating 32-item session (30-45 min, 40 min timer):
+   * - 10 Grammar (2 A1, 3 A2, 3 B1, 2 B2)
+   * - 8 Listening (2 A1, 2 A2, 2 B1, 2 B2)
+   * - 8 Reading (2 A1, 2 A2, 2 B1, 2 B2)
+   * - 4 Speaking (2 Read Aloud + 2 Short Answer)
+   * - 2 Writing (1 short A1-A2 + 1 medium B1-B2)
    */
   function createRapidCheckSession(studentInfo, options) {
     const opts = options || {};
     const student = studentInfo || {};
 
-    // Collect pools
     function pickFromPool(section, level, count) {
-      // Gather items from baseline PLACEMENT_QUESTIONS + ROTATING_REACTIVE_BANK
       const baseItems = PLACEMENT_QUESTIONS.filter(q => q.section === section && q.levelTarget === level);
       const bankItems = (ROTATING_REACTIVE_BANK[section] && ROTATING_REACTIVE_BANK[section][level]) || [];
       const combined = baseItems.concat(bankItems);
@@ -850,53 +1175,395 @@
       return shuffled.slice(0, count).map(shuffleQuestionOptions);
     }
 
+    function pickOne(arr) {
+      if (!Array.isArray(arr) || arr.length === 0) return null;
+      return Object.assign({}, shuffleArray(arr)[0]);
+    }
+
     const grammarQs = [].concat(
-      pickFromPool('grammar', 'A1', 3),
+      pickFromPool('grammar', 'A1', 2),
       pickFromPool('grammar', 'A2', 3),
       pickFromPool('grammar', 'B1', 3),
-      pickFromPool('grammar', 'B2', 3)
+      pickFromPool('grammar', 'B2', 2)
     );
 
     const listeningQs = [].concat(
       pickFromPool('listening', 'A1', 2),
-      pickFromPool('listening', 'A2', 3),
-      pickFromPool('listening', 'B1', 3),
+      pickFromPool('listening', 'A2', 2),
+      pickFromPool('listening', 'B1', 2),
       pickFromPool('listening', 'B2', 2)
     );
 
     const readingQs = [].concat(
       pickFromPool('reading', 'A1', 2),
-      pickFromPool('reading', 'A2', 3),
-      pickFromPool('reading', 'B1', 3),
+      pickFromPool('reading', 'A2', 2),
+      pickFromPool('reading', 'B1', 2),
       pickFromPool('reading', 'B2', 2)
     );
 
-    // Keep orderly flow: Grammar -> Listening -> Reading
+    const speakingItems = [
+      pickOne(SPEAKING_PROMPTS.readAloudA1A2),
+      pickOne(SPEAKING_PROMPTS.readAloudB1B2),
+      pickOne(SPEAKING_PROMPTS.shortAnswerA1A2),
+      pickOne(SPEAKING_PROMPTS.shortAnswerB1B2)
+    ].filter(Boolean);
+
+    const writingItems = [
+      pickOne(WRITING_PROMPTS.shortA1A2),
+      pickOne(WRITING_PROMPTS.mediumB1B2)
+    ].filter(Boolean);
+
     const sessionQuestions = [].concat(grammarQs, listeningQs, readingQs);
+    const allItems = opts.includeProductive === false
+      ? sessionQuestions
+      : [].concat(sessionQuestions, speakingItems, writingItems);
 
     const sessionId = 'RC-' + (student.folio || Math.random().toString(36).substring(2, 8).toUpperCase()) + '-' + Date.now().toString(36).toUpperCase();
     const sessionHash = 'SHA256-' + Math.random().toString(16).substring(2, 10) + '-' + Math.random().toString(16).substring(2, 10);
 
     return {
       testName: 'RapidCheck, Placement Test',
-      tagline: '30-Min Comprehensive Testing for Checking Leveling',
-      version: '2.5.0',
+      tagline: '30–45 Min Comprehensive 5-Skill Leveling (MCER A1–B2)',
+      version: '3.0.0',
+      durationMinutes: 40,
       sessionId: sessionId,
       sessionHash: sessionHash,
       watermark: 'Verified stemOS RapidCheck Diagnostic Nonce · Anti-Breach Active',
       student: student,
       questions: sessionQuestions,
-      totalQuestions: sessionQuestions.length,
+      speakingItems: speakingItems,
+      writingItems: writingItems,
+      allItems: allItems,
+      objectiveCount: sessionQuestions.length,
+      totalQuestions: allItems.length,
       createdAt: new Date().toISOString()
     };
   }
 
   // ══════════════════════════════════════════════════════════════════════════
-  // 4. DIAGNOSTIC EVALUATION & SCORING ALGORITHM
+  // 4. DIAGNOSTIC EVALUATION, GUARDRAILS & COMPOSITE 5-SKILL SCORING
   // ══════════════════════════════════════════════════════════════════════════
+  const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2'];
+
+  const LEVEL_METADATA = {
+    A1: {
+      levelName: 'Breakthrough / Novice',
+      levelTitle: 'CEFR A1: Foundations',
+      recommendedTrack: 'mcer-a1-foundations',
+      color: '#10b981',
+      summary: 'Nivel inicial MCER A1 confirmado. Prioridad en estructuras básicas, comprensión auditiva cotidiana y producción guiada.',
+      nextStep: 'Iniciar con Fundamentos del Idioma (A1), saludos laborales, horarios y ubicación en planta. Regla pedagógica: Cursas exclusivamente el Track Base MCER A1 para afianzar bases sólidas; los laboratorios técnicos de carrera (ESP) se desbloquean al alcanzar Nivel A2.',
+      interleavingRule: 'Nivel A1: Solo Track Base MCER A1 (Protección cognitiva • Labs ESP bloqueados hasta Nivel A2)'
+    },
+    A2: {
+      levelName: 'Waystage / Elementary',
+      levelTitle: 'CEFR A2: Practical Workplace',
+      recommendedTrack: 'mcer-a2-workplace',
+      color: '#38bdf8',
+      summary: 'Nivel elemental funcional MCER A2. Puedes comunicar rutinas e incidentes simples y desbloquear los primeros laboratorios ESP.',
+      nextStep: 'Iniciar en Nivel A2: Registro de incidentes pasados, comparación de materiales y reportes de falla. ¡Entrelazado activo! Cursas MCER A2 y se desbloquean tus primeros laboratorios técnicos de carrera (Seguridad, EHS y Herramientas Industriales).',
+      interleavingRule: 'Nivel A2: MCER A2 + Labs ESP Iniciales Desbloqueados'
+    },
+    B1: {
+      levelName: 'Threshold / Intermediate',
+      levelTitle: 'CEFR B1: Professional Independence',
+      recommendedTrack: 'mcer-b1-professional',
+      color: '#f59e0b',
+      summary: 'Nivel intermedio MCER B1. Cuentas con autonomía funcional para procedimientos SOP, seguimiento técnico y redacción operativa.',
+      nextStep: 'Iniciar en Nivel B1: Procedimientos SOPs, correos ejecutivos, llamadas de seguimiento y defensa técnica. Inmersión total en las 60.0h de Ruta Determinista de tu Carrera con simuladores de incidentes y reporte 8D.',
+      interleavingRule: 'Nivel B1: Inmersión Total en Ruta Determinista de 60h (16 Estaciones)'
+    },
+    B2: {
+      levelName: 'Vantage / Executive Fluency',
+      levelTitle: 'CEFR B2: Executive Fluency',
+      recommendedTrack: 'mcer-b2-fluency',
+      color: '#a855f7',
+      summary: 'Nivel intermedio-alto MCER B2. Dominio sólido de inglés técnico, argumentación escrita y comunicación operativa profesional.',
+      nextStep: '¡Nivel Avanzado B2! Acreditas tronco común. Estás listo para liderar órdenes de cambio de ingeniería (ECO), negociaciones con clientes en EE. UU., auditorías internacionales y defensa de Capstone Socrático con IA.',
+      interleavingRule: 'Nivel B2/C1: Nearshoring Senior, ECO & Capstone Socrático con IA'
+    }
+  };
+
+  function pctToCefrLevel(pct) {
+    const val = Number(pct) || 0;
+    if (val >= 80) return 'B2';
+    if (val >= 60) return 'B1';
+    if (val >= 40) return 'A2';
+    return 'A1';
+  }
+
+  function tokenizeWords(text) {
+    return String(text || '')
+      .toLowerCase()
+      .replace(/['’]/g, '')
+      .replace(/[^a-z0-9áéíóúñü\s]/gi, ' ')
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+
+  function levenshteinWords(refTokens, hypTokens) {
+    const m = refTokens.length;
+    const n = hypTokens.length;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = refTokens[i - 1] === hypTokens[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(
+          dp[i - 1][j] + 1,
+          dp[i][j - 1] + 1,
+          dp[i - 1][j - 1] + cost
+        );
+      }
+    }
+    return dp[m][n];
+  }
+
+  function computeWerAndWpm(expectedText, transcript, durationSec) {
+    const refTokens = tokenizeWords(expectedText);
+    const hypTokens = tokenizeWords(transcript);
+    const refLen = refTokens.length || 1;
+    const hypLen = hypTokens.length;
+
+    if (hypLen === 0) {
+      return {
+        wer: 1,
+        accuracyPct: 0,
+        wpm: 0,
+        fluencyPct: 0,
+        score: 0,
+        wordCount: 0,
+        expectedWords: refTokens.length
+      };
+    }
+
+    const edits = levenshteinWords(refTokens, hypTokens);
+    const wer = Math.round((edits / refLen) * 1000) / 1000;
+    const accuracyPct = Math.max(0, Math.min(100, Math.round((1 - Math.min(1, wer)) * 100)));
+
+    const dur = Number(durationSec) > 0.5 ? Number(durationSec) : Math.max(3, hypLen / 1.8);
+    const wpm = Math.round((hypLen / dur) * 60);
+
+    // Fluency rhythm heuristic (ideal Read Aloud pace ~75–160 WPM)
+    let fluencyPct = 100;
+    if (wpm < 45) fluencyPct = Math.max(20, Math.round((wpm / 45) * 60));
+    else if (wpm < 75) fluencyPct = Math.round(60 + ((wpm - 45) / 30) * 40);
+    else if (wpm > 195) fluencyPct = Math.max(55, Math.round(100 - ((wpm - 195) * 0.5)));
+    else if (wpm > 165) fluencyPct = Math.round(100 - ((wpm - 165) * 0.4));
+
+    const score = Math.max(0, Math.min(100, Math.round((accuracyPct * 0.75) + (fluencyPct * 0.25))));
+    return {
+      wer,
+      accuracyPct,
+      wpm,
+      fluencyPct,
+      score,
+      wordCount: hypLen,
+      expectedWords: refTokens.length
+    };
+  }
+
+  function checkDeterministicGuardrails(text, promptText, options) {
+    const opts = options || {};
+    const raw = String(text || '').trim();
+    const minWordsRequired = typeof opts.minWords === 'number' ? opts.minWords : 10;
+    const tokens = tokenizeWords(raw);
+    const wordCount = tokens.length;
+    const flags = [];
+
+    if (wordCount < minWordsRequired) {
+      flags.push('too_short');
+    }
+
+    const spanishStopwords = new Set([
+      'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'de', 'del', 'al', 'y', 'o', 'pero',
+      'porque', 'que', 'como', 'cuando', 'donde', 'para', 'por', 'con', 'sin', 'sobre', 'entre',
+      'yo', 'tu', 'tú', 'él', 'ella', 'nosotros', 'ustedes', 'ellos', 'mi', 'mis', 'su', 'sus',
+      'es', 'son', 'está', 'están', 'estoy', 'tengo', 'tiene', 'hacer', 'hice', 'hola', 'buenos',
+      'días', 'tardes', 'gracias', 'necesito', 'quiero', 'trabajo', 'máquina', 'problema', 'muy',
+      'más', 'también', 'este', 'esta', 'esto', 'ese', 'esa', 'aquí', 'ahora', 'hoy', 'mañana'
+    ]);
+    const englishStopwords = new Set([
+      'the', 'a', 'an', 'and', 'or', 'but', 'because', 'that', 'which', 'who', 'when', 'where',
+      'for', 'with', 'without', 'from', 'to', 'in', 'on', 'at', 'by', 'is', 'are', 'was', 'were',
+      'am', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'can', 'could', 'should',
+      'my', 'our', 'your', 'their', 'we', 'they', 'this', 'these', 'hello', 'good', 'morning',
+      'please', 'need', 'work', 'team', 'machine', 'problem', 'today', 'tomorrow', 'yesterday'
+    ]);
+
+    let esCount = 0;
+    let enCount = 0;
+    tokens.forEach(tok => {
+      if (spanishStopwords.has(tok) || /[áéíóúñü]/i.test(tok)) esCount++;
+      if (englishStopwords.has(tok)) enCount++;
+    });
+
+    if (wordCount >= 4 && ((esCount >= 3 && esCount > enCount) || (/[áéíóúñü]/i.test(raw) && esCount >= enCount))) {
+      flags.push('spanish_detected');
+    }
+
+    // Prompt copy check (Jaccard / containment against prompt)
+    const promptTokens = tokenizeWords(promptText).filter(t => t.length > 2);
+    if (promptTokens.length >= 6 && wordCount >= 6) {
+      const promptSet = new Set(promptTokens);
+      const meaningfulTokens = tokens.filter(t => t.length > 2);
+      const overlapCount = meaningfulTokens.filter(t => promptSet.has(t)).length;
+      const overlapRatio = meaningfulTokens.length > 0 ? (overlapCount / meaningfulTokens.length) : 0;
+      const normRaw = raw.toLowerCase().replace(/\s+/g, ' ');
+      const normPrompt = String(promptText || '').toLowerCase().replace(/\s+/g, ' ');
+      if (overlapRatio >= 0.72 || (normPrompt.length > 25 && normRaw.includes(normPrompt.slice(0, Math.min(45, normPrompt.length))))) {
+        flags.push('prompt_copy');
+      }
+    }
+
+    // Gibberish / excessive repetition check
+    if (wordCount >= 6) {
+      const uniqueRatio = new Set(tokens).size / wordCount;
+      if (uniqueRatio < 0.38) {
+        flags.push('repetition_or_gibberish');
+      }
+    }
+
+    const capped = flags.length > 0;
+    return {
+      capped,
+      maxScore: capped ? 20 : 100,
+      maxLevel: capped ? 'A1' : 'B2',
+      wordCount,
+      flags
+    };
+  }
+
+  function evaluateWritingDeterministicFallback(text, promptObj) {
+    const pObj = promptObj || {};
+    const promptText = pObj.question || pObj.prompt || '';
+    const minTarget = Number(pObj.minWords) || 30;
+    const guardrailMin = pObj.writingTier === 'medium' ? 15 : 10;
+    const guard = checkDeterministicGuardrails(text, promptText, { minWords: guardrailMin });
+    const raw = String(text || '').trim();
+    const tokens = tokenizeWords(raw);
+    const wordCount = tokens.length;
+
+    if (wordCount === 0) {
+      return {
+        cefrLevel: 'A1',
+        totalScore: 0,
+        criteria: { task: 0, grammar: 0, vocabulary: 0, mechanics: 0 },
+        strengthsES: 'Sin respuesta escrita capturada.',
+        improvementsES: 'Escribe una respuesta completa en inglés acorde con el enunciado.',
+        flags: ['too_short'],
+        wordCount: 0,
+        provisional: true,
+        engine: 'stemOS Local Rubric Fallback (Provisional)'
+      };
+    }
+
+    const connectors = ['because', 'although', 'however', 'therefore', 'since', 'after', 'before', 'when', 'while', 'and', 'but', 'so'];
+    const connectorHits = connectors.filter(c => tokens.includes(c)).length;
+    const uniqueWords = new Set(tokens).size;
+    const lexicalDiversity = wordCount > 0 ? uniqueWords / wordCount : 0;
+
+    const lengthRatio = Math.min(1, wordCount / minTarget);
+    let taskScore = Math.round(lengthRatio * 20) + (connectorHits >= 1 ? 3 : 0);
+    let grammarScore = Math.min(24, Math.round(lengthRatio * 14) + Math.min(6, connectorHits * 3) + (/(\bed\b|\bwill\b|\bhave\b|\bhas\b|\bmust\b|\bshould\b)/i.test(raw) ? 4 : 0));
+    let vocabScore = Math.min(24, Math.round(lengthRatio * 14) + Math.round(lexicalDiversity * 10));
+    let mechanicsScore = 10 + (/^[A-Z]/.test(raw) ? 5 : 0) + (/[.!?]$/.test(raw) ? 5 : 0) + (raw.includes(',') ? 4 : 0);
+
+    taskScore = Math.max(0, Math.min(25, taskScore));
+    grammarScore = Math.max(0, Math.min(25, grammarScore));
+    vocabScore = Math.max(0, Math.min(25, vocabScore));
+    mechanicsScore = Math.max(0, Math.min(25, mechanicsScore));
+
+    let totalScore = taskScore + grammarScore + vocabScore + mechanicsScore;
+    if (guard.capped) {
+      totalScore = Math.min(totalScore, guard.maxScore);
+      const scale = totalScore / Math.max(1, taskScore + grammarScore + vocabScore + mechanicsScore);
+      taskScore = Math.round(taskScore * scale);
+      grammarScore = Math.round(grammarScore * scale);
+      vocabScore = Math.round(vocabScore * scale);
+      mechanicsScore = Math.max(0, totalScore - (taskScore + grammarScore + vocabScore));
+    }
+
+    const cefrLevel = guard.capped ? 'A1' : pctToCefrLevel(totalScore);
+    return {
+      cefrLevel,
+      totalScore,
+      criteria: {
+        task: taskScore,
+        grammar: grammarScore,
+        vocabulary: vocabScore,
+        mechanics: mechanicsScore
+      },
+      strengthsES: guard.capped
+        ? 'Se registró texto, pero requiere mayor desarrollo en inglés.'
+        : 'Estructura legible en inglés con vocabulario acorde a la consigna.',
+      improvementsES: guard.flags.includes('spanish_detected')
+        ? 'Evita escribir en español; responde completamente en inglés.'
+        : (guard.flags.includes('prompt_copy')
+          ? 'Evita copiar frases del enunciado; redacta con tus propias palabras.'
+          : (wordCount < minTarget
+            ? `Amplía tu respuesta a al menos ${minTarget} palabras usando conectores técnicos.`
+            : 'Revisa conectores complejos y precisión gramatical para consolidar nivel B1–B2.')),
+      flags: guard.flags,
+      wordCount,
+      provisional: true,
+      engine: 'stemOS Local Rubric Fallback (Provisional)'
+    };
+  }
+
+  function evaluateSpeakingShortAnswerFallback(transcript, promptObj, durationSec) {
+    const pObj = promptObj || {};
+    const promptText = pObj.question || pObj.prompt || '';
+    const guard = checkDeterministicGuardrails(transcript, promptText, { minWords: 6 });
+    const tokens = tokenizeWords(transcript);
+    const wordCount = tokens.length;
+
+    if (wordCount === 0) {
+      return {
+        cefrLevel: 'A1',
+        totalScore: 0,
+        wpm: 0,
+        wordCount: 0,
+        flags: ['too_short'],
+        strengthsES: 'No se detectó habla en inglés comprensible.',
+        improvementsES: 'Acércate al micrófono y responde con oraciones completas en inglés.',
+        provisional: true,
+        engine: 'stemOS Local Speaking Fallback (Provisional)'
+      };
+    }
+
+    const dur = Number(durationSec) > 0.5 ? Number(durationSec) : Math.max(4, wordCount / 1.7);
+    const wpm = Math.round((wordCount / dur) * 60);
+    const targetWords = pObj.levelTarget === 'B1-B2' ? 35 : 18;
+    const lenRatio = Math.min(1, wordCount / targetWords);
+    const uniqueRatio = new Set(tokens).size / wordCount;
+    const paceBonus = (wpm >= 65 && wpm <= 170) ? 20 : (wpm >= 40 ? 12 : 6);
+
+    let totalScore = Math.round(lenRatio * 55 + uniqueRatio * 25 + paceBonus);
+    if (guard.capped) totalScore = Math.min(totalScore, guard.maxScore);
+    totalScore = Math.max(0, Math.min(100, totalScore));
+
+    return {
+      cefrLevel: guard.capped ? 'A1' : pctToCefrLevel(totalScore),
+      totalScore,
+      wpm,
+      wordCount,
+      flags: guard.flags,
+      strengthsES: guard.capped
+        ? 'Se captó audio transcrito, pero la producción oral fue insuficiente.'
+        : 'Producción oral inteligible con ritmo básico adecuado.',
+      improvementsES: guard.flags.includes('spanish_detected')
+        ? 'Responde completamente en inglés sin cambiar al español.'
+        : 'Desarrolla ideas más completas con causa y acción en inglés.',
+      provisional: true,
+      engine: 'stemOS Local Speaking Fallback (Provisional)'
+    };
+  }
+
   function evaluateAnswers(userAnswers, activeQuestions) {
-    const questionsToEval = Array.isArray(activeQuestions) && activeQuestions.length > 0 
-      ? activeQuestions 
+    const questionsToEval = Array.isArray(activeQuestions) && activeQuestions.length > 0
+      ? activeQuestions
       : PLACEMENT_QUESTIONS;
 
     let totalScore = 0;
@@ -911,9 +1578,9 @@
     const detailedResults = [];
 
     questionsToEval.forEach((q, idx) => {
-      // Support indexing by question id or question index
-      let selectedIndex = userAnswers[q.id];
-      if (selectedIndex === undefined) {
+      if (!q || (q.section !== 'grammar' && q.section !== 'listening' && q.section !== 'reading')) return;
+      let selectedIndex = userAnswers ? userAnswers[q.id] : undefined;
+      if (selectedIndex === undefined && userAnswers) {
         selectedIndex = userAnswers[idx];
       }
 
@@ -940,67 +1607,201 @@
       });
     });
 
-    const totalQuestions = questionsToEval.length || 32;
+    const totalQuestions = (grammarTotal + listeningTotal + readingTotal) || 1;
     const percentage = Math.round((totalScore / totalQuestions) * 100);
+    const assignedLevel = pctToCefrLevel(percentage);
+    const meta = LEVEL_METADATA[assignedLevel] || LEVEL_METADATA.A1;
 
-    // Mapeo Determinista de Nivel MCER & Regla de Entrelazado (Interleaving)
-    let assignedLevel = 'A1';
-    let levelName = 'Breakthrough / Novice';
-    let levelTitle = 'CEFR A1: Foundations';
-    let recommendedTrack = 'mcer-a1-foundations';
-    let color = '#10b981';
-    let nextStep = 'Iniciar con Fundamentos del Idioma (A1), saludos laborales, horarios y ubicación en planta. Regla pedagógica: Cursas exclusivamente el Track Base MCER A1 para afianzar bases sólidas; los laboratorios técnicos de carrera (ESP) se desbloquean al alcanzar Nivel A2.';
-    let interleavingRule = 'Nivel A1: Solo Track Base MCER A1 (Protección cognitiva • Labs ESP bloqueados hasta Nivel A2)';
-
-    if (totalScore >= 26) {
-      // 26 - 32 (>= 80%)
-      assignedLevel = 'B2';
-      levelName = 'Vantage / Executive Fluency';
-      levelTitle = 'CEFR B2: Executive Fluency';
-      recommendedTrack = 'mcer-b2-fluency';
-      color = '#a855f7';
-      nextStep = '¡Nivel Avanzado B2! Acreditas tronco común. Estás listo para liderar órdenes de cambio de ingeniería (ECO), negociaciones con clientes en EE. UU., auditorías internacionales y defensa de Capstone Socrático con IA.';
-      interleavingRule = 'Nivel B2/C1: Nearshoring Senior, ECO & Capstone Socrático con IA';
-    } else if (totalScore >= 20) {
-      // 20 - 25 (60% - 79%)
-      assignedLevel = 'B1';
-      levelName = 'Threshold / Intermediate';
-      levelTitle = 'CEFR B1: Professional Independence';
-      recommendedTrack = 'mcer-b1-professional';
-      color = '#f59e0b';
-      nextStep = 'Iniciar en Nivel B1: Procedimientos SOPs, correos ejecutivos, llamadas de seguimiento y defensa técnica. Inmersión total en las 60.0h de Ruta Determinista de tu Carrera con simuladores de incidentes y reporte 8D.';
-      interleavingRule = 'Nivel B1: Inmersión Total en Ruta Determinista de 60h (16 Estaciones)';
-    } else if (totalScore >= 13) {
-      // 13 - 19 (40% - 59%)
-      assignedLevel = 'A2';
-      levelName = 'Waystage / Elementary';
-      levelTitle = 'CEFR A2: Practical Workplace';
-      recommendedTrack = 'mcer-a2-workplace';
-      color = '#38bdf8';
-      nextStep = 'Iniciar en Nivel A2: Registro de incidentes pasados, comparación de materiales y reportes de falla. ¡Entrelazado activo! Cursas MCER A2 y se desbloquean tus primeros laboratorios técnicos de carrera (Seguridad, EHS y Herramientas Industriales).';
-      interleavingRule = 'Nivel A2: MCER A2 + Labs ESP Iniciales Desbloqueados';
-    }
+    const gPct = Math.round((grammarScore / (grammarTotal || 1)) * 100);
+    const lPct = Math.round((listeningScore / (listeningTotal || 1)) * 100);
+    const rPct = Math.round((readingScore / (readingTotal || 1)) * 100);
 
     return {
       testName: 'RapidCheck, Placement Test',
       totalScore: totalScore,
+      score: totalScore,
       totalQuestions: totalQuestions,
       percentage: percentage,
       assignedLevel: assignedLevel,
-      levelName: levelName,
-      levelTitle: levelTitle,
-      recommendedTrack: recommendedTrack,
-      color: color,
-      nextStep: nextStep,
-      interleavingRule: interleavingRule,
+      level: assignedLevel,
+      levelName: meta.levelName,
+      levelTitle: meta.levelTitle,
+      recommendedTrack: meta.recommendedTrack,
+      color: meta.color,
+      summary: meta.summary,
+      nextStep: meta.nextStep,
+      interleavingRule: meta.interleavingRule,
       sectionScores: {
-        grammar: { score: grammarScore, total: grammarTotal || 12, pct: Math.round((grammarScore / (grammarTotal || 12)) * 100) },
-        listening: { score: listeningScore, total: listeningTotal || 10, pct: Math.round((listeningScore / (listeningTotal || 10)) * 100) },
-        reading: { score: readingScore, total: readingTotal || 10, pct: Math.round((readingScore / (readingTotal || 10)) * 100) }
+        grammar: { score: grammarScore, total: grammarTotal || 0, pct: gPct },
+        listening: { score: listeningScore, total: listeningTotal || 0, pct: lPct },
+        reading: { score: readingScore, total: readingTotal || 0, pct: rPct }
       },
       detailedResults: detailedResults,
       timestamp: new Date().toISOString()
     };
+  }
+
+  /**
+   * Composite 5-skill placement scoring (Ruta A, 100% local):
+   * - Reduced Speaking weight (10%): Whisper measures intelligibility, basic fluency & oral production,
+   *   NOT fine phonetic/pronunciation accuracy.
+   * - Remaining weights: Grammar 22.5%, Listening 22.5%, Reading 22.5%, Writing 22.5%.
+   * - If Speaking is skipped/no mic: Grammar 25%, Listening 25%, Reading 25%, Writing 25%.
+   * - Productive ceiling rule: Final CEFR level cannot exceed productiveLevel + 1.
+   */
+  function evaluateCompositePlacement(params) {
+    const p = params || {};
+    const objectiveEval = p.objectiveEval || evaluateAnswers(p.answers || {}, p.questions || []);
+
+    const gPct = objectiveEval.sectionScores?.grammar?.pct ?? 0;
+    const lPct = objectiveEval.sectionScores?.listening?.pct ?? 0;
+    const rPct = objectiveEval.sectionScores?.reading?.pct ?? 0;
+
+    const writingItems = Array.isArray(p.writingResults) ? p.writingResults : [];
+    const writingScores = writingItems.map(item => Number(item?.totalScore ?? item?.score ?? 0));
+    const writingPct = writingScores.length > 0
+      ? Math.round(writingScores.reduce((a, b) => a + b, 0) / writingScores.length)
+      : 0;
+
+    const speakingItems = Array.isArray(p.speakingResults) ? p.speakingResults : [];
+    const speakingSkipped = Boolean(p.speakingSkipped) || speakingItems.length === 0 || speakingItems.every(s => s && s.skipped);
+    const validSpeakingScores = speakingItems
+      .filter(s => s && !s.skipped && typeof s.totalScore === 'number' && !Number.isNaN(s.totalScore))
+      .map(s => s.totalScore);
+
+    const hasValidSpeaking = !speakingSkipped && validSpeakingScores.length > 0;
+    const speakingPct = hasValidSpeaking
+      ? Math.round(validSpeakingScores.reduce((a, b) => a + b, 0) / validSpeakingScores.length)
+      : null;
+
+    const weights = hasValidSpeaking
+      ? { grammar: 0.225, listening: 0.225, reading: 0.225, writing: 0.225, speaking: 0.10 }
+      : { grammar: 0.25, listening: 0.25, reading: 0.25, writing: 0.25, speaking: 0 };
+
+    const compositePct = Math.max(0, Math.min(100, Math.round(
+      (gPct * weights.grammar) +
+      (lPct * weights.listening) +
+      (rPct * weights.reading) +
+      (writingPct * weights.writing) +
+      ((speakingPct || 0) * weights.speaking)
+    )));
+
+    const rawCompositeLevel = pctToCefrLevel(compositePct);
+    const rawIdx = CEFR_ORDER.indexOf(rawCompositeLevel);
+
+    const productiveAverage = hasValidSpeaking
+      ? Math.round(((writingPct * weights.writing) + (speakingPct * weights.speaking)) / (weights.writing + weights.speaking))
+      : writingPct;
+    const productiveLevel = pctToCefrLevel(productiveAverage);
+    const productiveIdx = CEFR_ORDER.indexOf(productiveLevel);
+
+    const finalIdx = Math.min(rawIdx, productiveIdx + 1);
+    const assignedLevel = CEFR_ORDER[Math.max(0, finalIdx)];
+    const productiveCapApplied = finalIdx < rawIdx;
+
+    const provisional = Boolean(
+      p.provisional ||
+      writingItems.some(w => w && w.provisional) ||
+      speakingItems.some(s => s && s.provisional)
+    );
+
+    const meta = LEVEL_METADATA[assignedLevel] || LEVEL_METADATA.A1;
+    const diagnosticScope = hasValidSpeaking ? '5-skills-full' : '4-skills-no-speaking';
+    const speakingNote = hasValidSpeaking
+      ? 'Speaking evaluado localmente (inteligibilidad, fluidez básica y producción oral con Whisper CPU + Qwen local).'
+      : 'Speaking omitido (modo sin micrófono o ASR local no disponible); peso redistribuido equitativamente entre las otras 4 competencias.';
+
+    return {
+      testName: 'RapidCheck, Placement Test',
+      version: '3.0.0',
+      totalScore: compositePct,
+      score: compositePct,
+      totalQuestions: 100,
+      objectiveScore: objectiveEval.totalScore,
+      objectiveTotal: objectiveEval.totalQuestions,
+      objectivePercentage: objectiveEval.percentage,
+      percentage: compositePct,
+      assignedLevel: assignedLevel,
+      level: assignedLevel,
+      rawCompositeLevel: rawCompositeLevel,
+      productiveAverage: productiveAverage,
+      productiveLevel: productiveLevel,
+      productiveCapApplied: productiveCapApplied,
+      levelName: meta.levelName,
+      levelTitle: meta.levelTitle,
+      recommendedTrack: meta.recommendedTrack,
+      color: meta.color,
+      summary: productiveCapApplied
+        ? `${meta.summary} Se aplicó la regla de techo productivo (tu producción escrita/oral actual ubica tu nivel operativo en ${assignedLevel}).`
+        : meta.summary,
+      nextStep: meta.nextStep,
+      interleavingRule: meta.interleavingRule,
+      diagnosticScope: diagnosticScope,
+      speakingSkipped: !hasValidSpeaking,
+      provisional: provisional,
+      weights: weights,
+      speakingNote: speakingNote,
+      sectionScores: {
+        grammar: objectiveEval.sectionScores.grammar,
+        listening: objectiveEval.sectionScores.listening,
+        reading: objectiveEval.sectionScores.reading,
+        writing: {
+          score: writingPct,
+          total: 100,
+          pct: writingPct,
+          itemsCount: writingItems.length
+        },
+        speaking: {
+          score: speakingPct !== null ? speakingPct : 0,
+          total: 100,
+          pct: speakingPct,
+          skipped: !hasValidSpeaking,
+          itemsCount: speakingItems.length,
+          note: speakingNote
+        }
+      },
+      writingDetails: writingItems,
+      speakingDetails: speakingItems,
+      detailedResults: objectiveEval.detailedResults || [],
+      timestamp: new Date().toISOString()
+    };
+  }
+
+  /**
+   * Recursively strip any audio Blob / File / ArrayBuffer / data:audio URI
+   * so Firestore & localStorage only persist scores, transcripts, texts & feedback.
+   */
+  function sanitizePlacementPayloadForStorage(input) {
+    const blockedKeys = new Set([
+      'audioBlob', 'blob', 'audioFile', 'audioUrl', 'recordedAudioUrl',
+      'audioBase64', 'audioData', 'rawAudio', 'stream', 'mediaRecorder'
+    ]);
+
+    function clean(val) {
+      if (val === null || val === undefined) return val;
+      if (typeof val === 'string') {
+        if (/^(data:audio\/|blob:)/i.test(val.trim())) return undefined;
+        return val;
+      }
+      if (typeof val === 'number' || typeof val === 'boolean') return val;
+      if (typeof Blob !== 'undefined' && val instanceof Blob) return undefined;
+      if (typeof ArrayBuffer !== 'undefined' && (val instanceof ArrayBuffer || ArrayBuffer.isView(val))) return undefined;
+      if (Array.isArray(val)) {
+        return val.map(clean).filter(item => item !== undefined);
+      }
+      if (typeof val === 'object') {
+        const out = {};
+        Object.keys(val).forEach(k => {
+          if (blockedKeys.has(k)) return;
+          const cleaned = clean(val[k]);
+          if (cleaned !== undefined) out[k] = cleaned;
+        });
+        return out;
+      }
+      return undefined;
+    }
+
+    return clean(input);
   }
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -1017,38 +1818,45 @@
       history = [];
     }
 
+    const safeResult = sanitizePlacementPayloadForStorage(evaluationResult) || evaluationResult;
+    const assigned = safeResult.assignedLevel || safeResult.level || 'A1';
     const attemptRecord = {
       testName: 'RapidCheck, Placement Test',
-      tagline: '30-Min Comprehensive Testing for Checking Leveling',
-      sessionId: evaluationResult.sessionId || ('RC-' + Date.now().toString(36).toUpperCase()),
+      tagline: '30–45 Min Comprehensive 5-Skill Leveling (MCER A1–B2)',
+      sessionId: safeResult.sessionId || ('RC-' + Date.now().toString(36).toUpperCase()),
       folio: studentInfo.folio || (studentInfo.student && studentInfo.student.folio) || 'FOLIO-N/A',
-      studentName: studentInfo.name || (studentInfo.student && studentInfo.student.name) || 'Diana C. (Estudiante)',
+      studentName: studentInfo.name || (studentInfo.student && studentInfo.student.name) || ((studentInfo.firstName || '') + ' ' + (studentInfo.lastName || '')).trim() || 'Estudiante stemOS',
       matricula: studentInfo.matricula || (studentInfo.student && studentInfo.student.matricula) || 'STEM-2026-ALUMNO',
-      campus: studentInfo.campus || 'TecNM Tijuana (ITT)',
+      campus: studentInfo.campus || studentInfo.institution || 'TecNM / UTyP',
       career: studentInfo.career || 'it-mecatronica',
-      totalScore: evaluationResult.totalScore,
-      totalQuestions: evaluationResult.totalQuestions,
-      percentage: evaluationResult.percentage,
-      assignedLevel: evaluationResult.assignedLevel,
-      levelTitle: evaluationResult.levelTitle,
-      sectionScores: evaluationResult.sectionScores,
-      timestamp: evaluationResult.timestamp || new Date().toISOString()
+      totalScore: safeResult.totalScore ?? safeResult.score ?? 0,
+      score: safeResult.score ?? safeResult.totalScore ?? 0,
+      totalQuestions: safeResult.totalQuestions,
+      percentage: safeResult.percentage,
+      assignedLevel: assigned,
+      level: assigned,
+      levelTitle: safeResult.levelTitle,
+      diagnosticScope: safeResult.diagnosticScope || '5-skills-full',
+      provisional: Boolean(safeResult.provisional),
+      productiveCapApplied: Boolean(safeResult.productiveCapApplied),
+      sectionScores: safeResult.sectionScores,
+      timestamp: safeResult.timestamp || new Date().toISOString()
     };
 
     history.push(attemptRecord);
 
     try {
       localStorage.setItem(historyKey, JSON.stringify(history));
-      localStorage.setItem('stemos_user_placement_result', JSON.stringify(evaluationResult));
-      localStorage.setItem('stemos_cefr_level', evaluationResult.assignedLevel);
+      localStorage.setItem('stemos_user_placement_result', JSON.stringify(safeResult));
+      localStorage.setItem('stemos_cefr_level', assigned);
 
-      // Legacy payload preservation
-      const legacyPayload = {
+      // Legacy payload preservation (sanitized: zero audio blobs)
+      const legacyPayload = sanitizePlacementPayloadForStorage({
         student: studentInfo,
-        result: evaluationResult,
+        result: safeResult,
         answers: userAnswers,
         completedAt: new Date().toISOString()
-      };
+      });
       localStorage.setItem('stemos_placement_test', JSON.stringify(legacyPayload));
       if (studentInfo.folio) {
         localStorage.setItem('stemos_diag_' + studentInfo.folio, JSON.stringify(legacyPayload));
@@ -1238,14 +2046,22 @@
   }
 
   return {
-    version: '2.5.0',
-    title: 'RapidCheck, Placement Test — 30-Min Comprehensive Testing for Leveling',
+    version: '3.0.0',
+    title: 'RapidCheck, Placement Test — 30–45 Min 5-Skill MCER Leveling',
     brand: 'RapidCheck, Placement Test',
-    tagline: '30-Min Comprehensive Testing for Checking Leveling',
+    tagline: '30–45 Min Comprehensive 5-Skill Leveling (MCER A1–B2)',
     questions: PLACEMENT_QUESTIONS,
     reactiveBank: ROTATING_REACTIVE_BANK,
+    speakingPrompts: SPEAKING_PROMPTS,
+    writingPrompts: WRITING_PROMPTS,
     createRapidCheckSession: createRapidCheckSession,
     evaluateAnswers: evaluateAnswers,
+    evaluateCompositePlacement: evaluateCompositePlacement,
+    computeWerAndWpm: computeWerAndWpm,
+    checkDeterministicGuardrails: checkDeterministicGuardrails,
+    evaluateWritingDeterministicFallback: evaluateWritingDeterministicFallback,
+    evaluateSpeakingShortAnswerFallback: evaluateSpeakingShortAnswerFallback,
+    sanitizePlacementPayloadForStorage: sanitizePlacementPayloadForStorage,
     recordStudentPlacementAttempt: recordStudentPlacementAttempt,
     playAudioPrompt: playAudioPrompt,
     stopAudioPrompt: stopAudioPrompt

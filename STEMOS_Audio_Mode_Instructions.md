@@ -212,3 +212,18 @@ El dueño revisó la v7.0.3 en producción y le gustó. Pidió estas mejoras:
 5. UI: botón cerrar rojo bien ubicado, lista de pendientes en Modo Audio, niveles simplificados (solo el actual visible).
 6. Verificación con pruebas, **commit y push a `main` para desplegar a producción** (Cloudflare, como en la Fase 1 y 2), y verificación en vivo en `https://stemos.org`.
 
+---
+
+# Fase 4: Placement Test — evaluador de Speaking y Writing (Ruta A, todo local)
+
+Aprobada por el dueño el 2 dic 2026. Implementar el diseño propuesto por Antigravity (sesión c54238d3-941f-402b-87b6-8fb3714d9e80) con estos ajustes del dueño:
+
+- **Ruta A, todo local, sin fallback a ninguna API paga.** Nada de Azure, Speechace ni ELSA. Si algo falla, degradación local o bandera provisional, nunca una API comercial.
+- **Peso de Speaking reducido** porque Whisper no mide pronunciación fonética fina (solo inteligibilidad, fluidez básica y producción oral). El resto del peso se redistribuye entre las demás competencias; el nivel final sigue con la regla de techo productivo.
+- **Whisper en RAM, no en VRAM**, para no estorbar a Qwen (faster-whisper o whisper.cpp en CPU, modelo small.en o base.en int8).
+- **Writing evaluado por Qwen local** (qwen36-yzai:latest) con rúbrica MCER y prompt de examinador estricto, salida JSON.
+- **Speaking:** 4 ítems (2 Read Aloud + 2 Short Answer), transcripción con faster-whisper + evaluación de la transcripción con Qwen; WER/WPM en Read Aloud; máximo 2 intentos de grabación; opción "Continuar sin micrófono".
+- **Writing:** 2 prompts (1 corto A1–A2 + 1 medio B1–B2), contador de palabras visible y **bloqueo de paste**.
+- **Duración total: 30–45 minutos**, examen corto. Corregir primero el bug de contrato (assignedLevel/totalScore vs level/score/summary).
+- Verificación con pruebas, **commit y push a `main` para desplegar a producción** (Cloudflare), y verificación en vivo en `https://stemos.org`.
+

@@ -18,3 +18,6 @@ scratch/
 *.pem
 *.key
 serviceAccountKey*.json
+.venv-asr/
+scripts/__pycache__/
+*.pyc

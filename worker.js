@@ -1206,6 +1206,560 @@ async function handleTeacherLabGenerate(request, env, origin, clientIp) {
   }, 200, origin);
 }
 
+/**
+ * Fase 4: Placement Test — Evaluador Local de Writing & Speaking (Ruta A, 0 APIs pagas)
+ */
+const PLACEMENT_CEFR_ORDER = ['A1', 'A2', 'B1', 'B2'];
+
+function placementPctToCefr(pct) {
+  const n = Number(pct) || 0;
+  if (n >= 80) return 'B2';
+  if (n >= 60) return 'B1';
+  if (n >= 40) return 'A2';
+  return 'A1';
+}
+
+function tokenizePlacementWords(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9áéíóúñü\s]/gi, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function checkPlacementGuardrails(text, promptText, options = {}) {
+  const raw = String(text || '').trim();
+  const minWords = typeof options.minWords === 'number' ? options.minWords : 10;
+  const tokens = tokenizePlacementWords(raw);
+  const wordCount = tokens.length;
+  const flags = [];
+
+  if (wordCount < minWords) flags.push('too_short');
+
+  const esStop = new Set([
+    'el', 'la', 'los', 'las', 'un', 'una', 'de', 'del', 'al', 'y', 'o', 'pero', 'porque', 'que',
+    'como', 'cuando', 'donde', 'para', 'por', 'con', 'sin', 'yo', 'tu', 'tú', 'él', 'ella',
+    'nosotros', 'mi', 'mis', 'su', 'es', 'son', 'está', 'estoy', 'tengo', 'hola', 'buenos',
+    'días', 'gracias', 'necesito', 'quiero', 'trabajo', 'máquina', 'problema', 'muy', 'más', 'hoy'
+  ]);
+  const enStop = new Set([
+    'the', 'a', 'an', 'and', 'or', 'but', 'because', 'that', 'which', 'for', 'with', 'from',
+    'to', 'in', 'on', 'at', 'by', 'is', 'are', 'was', 'were', 'am', 'have', 'has', 'had',
+    'will', 'would', 'can', 'could', 'should', 'my', 'our', 'your', 'we', 'they', 'this',
+    'hello', 'good', 'morning', 'please', 'need', 'work', 'team', 'machine', 'problem', 'today'
+  ]);
+
+  let esCount = 0;
+  let enCount = 0;
+  for (const tok of tokens) {
+    if (esStop.has(tok) || /[áéíóúñü]/i.test(tok)) esCount++;
+    if (enStop.has(tok)) enCount++;
+  }
+  if (wordCount >= 4 && ((esCount >= 3 && esCount > enCount) || (/[áéíóúñü]/i.test(raw) && esCount >= enCount))) {
+    flags.push('spanish_detected');
+  }
+
+  const promptTokens = tokenizePlacementWords(promptText).filter(t => t.length > 2);
+  if (promptTokens.length >= 6 && wordCount >= 6) {
+    const pSet = new Set(promptTokens);
+    const meaningful = tokens.filter(t => t.length > 2);
+    const overlap = meaningful.length > 0 ? meaningful.filter(t => pSet.has(t)).length / meaningful.length : 0;
+    const normRaw = raw.toLowerCase().replace(/\s+/g, ' ');
+    const normPrompt = String(promptText || '').toLowerCase().replace(/\s+/g, ' ');
+    if (overlap >= 0.72 || (normPrompt.length > 25 && normRaw.includes(normPrompt.slice(0, Math.min(45, normPrompt.length))))) {
+      flags.push('prompt_copy');
+    }
+  }
+
+  if (wordCount >= 6 && (new Set(tokens).size / wordCount) < 0.38) {
+    flags.push('repetition_or_gibberish');
+  }
+
+  const capped = flags.length > 0;
+  return { capped, maxScore: capped ? 20 : 100, maxLevel: capped ? 'A1' : 'B2', wordCount, flags };
+}
+
+function levenshteinPlacementWords(refTokens, hypTokens) {
+  const m = refTokens.length;
+  const n = hypTokens.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = refTokens[i - 1] === hypTokens[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[m][n];
+}
+
+function computeReadAloudMetrics(expectedText, transcript, durationSec) {
+  const refTokens = tokenizePlacementWords(expectedText);
+  const hypTokens = tokenizePlacementWords(transcript);
+  const refLen = refTokens.length || 1;
+  const hypLen = hypTokens.length;
+  if (hypLen === 0) {
+    return { wer: 1, accuracyPct: 0, wpm: 0, fluencyPct: 0, totalScore: 0, cefrLevel: 'A1', wordCount: 0 };
+  }
+  const edits = levenshteinPlacementWords(refTokens, hypTokens);
+  const wer = Math.round((edits / refLen) * 1000) / 1000;
+  const accuracyPct = Math.max(0, Math.min(100, Math.round((1 - Math.min(1, wer)) * 100)));
+  const dur = Number(durationSec) > 0.5 ? Number(durationSec) : Math.max(3, hypLen / 1.8);
+  const wpm = Math.round((hypLen / dur) * 60);
+
+  let fluencyPct = 100;
+  if (wpm < 45) fluencyPct = Math.max(20, Math.round((wpm / 45) * 60));
+  else if (wpm < 75) fluencyPct = Math.round(60 + ((wpm - 45) / 30) * 40);
+  else if (wpm > 195) fluencyPct = Math.max(55, Math.round(100 - ((wpm - 195) * 0.5)));
+  else if (wpm > 165) fluencyPct = Math.round(100 - ((wpm - 165) * 0.4));
+
+  const totalScore = Math.max(0, Math.min(100, Math.round(accuracyPct * 0.75 + fluencyPct * 0.25)));
+  return {
+    wer,
+    accuracyPct,
+    wpm,
+    fluencyPct,
+    totalScore,
+    cefrLevel: placementPctToCefr(totalScore),
+    wordCount: hypLen
+  };
+}
+
+function extractStrictJson(rawText) {
+  if (!rawText) return null;
+  const cleaned = String(rawText).replace(/```json/gi, '').replace(/```/g, '').trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch (_) {
+    const match = cleaned.match(/\{[\s\S]*\}/);
+    if (match) {
+      try { return JSON.parse(match[0]); } catch (_) {}
+    }
+  }
+  return null;
+}
+
+function buildDeterministicWritingFallback(text, promptText, minWords = 30, writingTier = 'short') {
+  const guardMin = writingTier === 'medium' ? 15 : 10;
+  const guard = checkPlacementGuardrails(text, promptText, { minWords: guardMin });
+  const raw = String(text || '').trim();
+  const tokens = tokenizePlacementWords(raw);
+  const wordCount = tokens.length;
+  if (wordCount === 0) {
+    return {
+      ok: true,
+      cefrLevel: 'A1',
+      totalScore: 0,
+      criteria: { task: 0, grammar: 0, vocabulary: 0, mechanics: 0 },
+      strengthsES: 'Sin respuesta escrita capturada.',
+      improvementsES: 'Escribe una respuesta completa en inglés acorde con el enunciado.',
+      flags: ['too_short'],
+      wordCount: 0,
+      provisional: true,
+      engine: 'stemOS Local Rubric Fallback (Provisional)'
+    };
+  }
+  const connectors = ['because', 'although', 'however', 'therefore', 'since', 'after', 'before', 'when', 'while', 'and', 'but', 'so'];
+  const cHits = connectors.filter(c => tokens.includes(c)).length;
+  const diversity = new Set(tokens).size / wordCount;
+  const lenRatio = Math.min(1, wordCount / (Number(minWords) || 30));
+
+  let task = Math.min(25, Math.round(lenRatio * 20) + (cHits >= 1 ? 3 : 0));
+  let grammar = Math.min(25, Math.round(lenRatio * 14) + Math.min(6, cHits * 3) + (/(\bed\b|\bwill\b|\bhave\b|\bmust\b|\bshould\b)/i.test(raw) ? 4 : 0));
+  let vocabulary = Math.min(25, Math.round(lenRatio * 14) + Math.round(diversity * 10));
+  let mechanics = Math.min(25, 10 + (/^[A-Z]/.test(raw) ? 5 : 0) + (/[.!?]$/.test(raw) ? 5 : 0) + (raw.includes(',') ? 4 : 0));
+
+  let totalScore = task + grammar + vocabulary + mechanics;
+  if (guard.capped) {
+    totalScore = Math.min(totalScore, guard.maxScore);
+    const scale = totalScore / Math.max(1, task + grammar + vocabulary + mechanics);
+    task = Math.round(task * scale);
+    grammar = Math.round(grammar * scale);
+    vocabulary = Math.round(vocabulary * scale);
+    mechanics = Math.max(0, totalScore - (task + grammar + vocabulary));
+  }
+  return {
+    ok: true,
+    cefrLevel: guard.capped ? 'A1' : placementPctToCefr(totalScore),
+    totalScore,
+    criteria: { task, grammar, vocabulary, mechanics },
+    strengthsES: guard.capped ? 'Se registró texto, pero requiere mayor desarrollo en inglés.' : 'Estructura legible en inglés acorde a la consigna.',
+    improvementsES: guard.flags.includes('spanish_detected')
+      ? 'Evita escribir en español; responde completamente en inglés.'
+      : (guard.flags.includes('prompt_copy')
+        ? 'Redacta con tus propias palabras en lugar de copiar el enunciado.'
+        : 'Amplía detalles técnicos y conectores para consolidar tu nivel MCER.'),
+    flags: guard.flags,
+    wordCount,
+    provisional: true,
+    engine: 'stemOS Local Rubric Fallback (Provisional)'
+  };
+}
+
+function buildDeterministicSpeakingFallback(transcript, promptText, levelTarget, durationSec) {
+  const guard = checkPlacementGuardrails(transcript, promptText, { minWords: 6 });
+  const tokens = tokenizePlacementWords(transcript);
+  const wordCount = tokens.length;
+  if (wordCount === 0) {
+    return {
+      ok: true,
+      cefrLevel: 'A1',
+      totalScore: 0,
+      wpm: 0,
+      wordCount: 0,
+      flags: ['too_short'],
+      strengthsES: 'No se detectó habla en inglés comprensible.',
+      improvementsES: 'Habla más claro y cerca del micrófono en inglés.',
+      provisional: true,
+      engine: 'stemOS Local Speaking Fallback (Provisional)'
+    };
+  }
+  const dur = Number(durationSec) > 0.5 ? Number(durationSec) : Math.max(4, wordCount / 1.7);
+  const wpm = Math.round((wordCount / dur) * 60);
+  const target = levelTarget === 'B1-B2' ? 35 : 18;
+  const paceBonus = (wpm >= 65 && wpm <= 170) ? 20 : (wpm >= 40 ? 12 : 6);
+  let totalScore = Math.round(Math.min(1, wordCount / target) * 55 + (new Set(tokens).size / wordCount) * 25 + paceBonus);
+  if (guard.capped) totalScore = Math.min(totalScore, guard.maxScore);
+  totalScore = Math.max(0, Math.min(100, totalScore));
+  return {
+    ok: true,
+    cefrLevel: guard.capped ? 'A1' : placementPctToCefr(totalScore),
+    totalScore,
+    wpm,
+    wordCount,
+    flags: guard.flags,
+    strengthsES: guard.capped ? 'Se captó voz transcrita pero requiere mayor respuesta en inglés.' : 'Producción oral inteligible con ritmo básico adecuado.',
+    improvementsES: guard.flags.includes('spanish_detected') ? 'Responde únicamente en inglés.' : 'Desarrolla ideas completas explicando causa y acción.',
+    provisional: true,
+    engine: 'stemOS Local Speaking Fallback (Provisional)'
+  };
+}
+
+async function callLocalQwenJson(env, systemPrompt, userPrompt, numPredict = 450, timeoutMs = 15000) {
+  const yzaiBase = ((env && env.YZAI_URL) || 'https://yzai.yepzhi.com').replace(/\/+$/, '');
+  const yzaiClave = (env && env.YZAI_CLAVE) || '';
+  const chatUrl = yzaiClave ? `${yzaiBase}/api/chat?clave=${encodeURIComponent(yzaiClave)}` : `${yzaiBase}/api/chat`;
+  const c = new AbortController();
+  const timer = setTimeout(() => c.abort(), timeoutMs);
+  try {
+    const res = await fetch(chatUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: c.signal,
+      body: JSON.stringify({
+        model: (env && env.YZAI_MODEL) || 'qwen36-yzai:latest',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        options: { num_ctx: 4096, num_predict: numPredict, temperature: 0.15 },
+        stream: false
+      })
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = await res.json();
+    return extractStrictJson(data?.message?.content || data?.text);
+  } catch (_) {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+async function handlePlacementEvaluateWriting(request, env, origin, clientIp) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed' }, 405, origin);
+  }
+  const rl = checkRateLimit(clientIp, 'placement_writing', 20);
+  if (!rl.allowed) {
+    return jsonResponse({ error: 'Límite temporal alcanzado para evaluación de escritura.', retryAfterSeconds: rl.retryAfterSec }, 429, origin);
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch (_) {
+    return jsonResponse({ error: 'Invalid JSON body' }, 400, origin);
+  }
+
+  const text = String(body.text || '').trim().slice(0, 4000);
+  const promptText = String(body.promptText || body.question || '').trim().slice(0, 1200);
+  const writingTier = body.writingTier === 'medium' ? 'medium' : 'short';
+  const minWords = Number(body.minWords) || (writingTier === 'medium' ? 70 : 30);
+  const guardrailMin = writingTier === 'medium' ? 15 : 10;
+  const guard = checkPlacementGuardrails(text, promptText, { minWords: guardrailMin });
+
+  if (guard.wordCount === 0) {
+    return jsonResponse(buildDeterministicWritingFallback(text, promptText, minWords, writingTier), 200, origin);
+  }
+
+  const systemPrompt = [
+    'You are a strict CEFR (MCER A1-B2) English writing examiner for university STEM students.',
+    'Evaluate ONLY the student\'s English response against the prompt. Never inflate scores.',
+    'CEFR anchors:',
+    '- A1 (0-39): isolated simple clauses, basic present tense, frequent errors, very limited vocabulary.',
+    '- A2 (40-59): short linked sentences, basic past/future, simple workplace words, noticeable errors that do not block basic meaning.',
+    '- B1 (60-79): clear connected paragraph, reasons/explanations, passive/conditionals attempted, adequate technical vocabulary, minor errors.',
+    '- B2 (80-100): well-structured professional response, precise technical register, varied complex syntax, rare minor slips.',
+    'If the response is off-topic, mostly Spanish, gibberish, or copied from the prompt, cap totalScore <= 20 and cefrLevel = "A1".',
+    'Return ONLY valid JSON with exact schema:',
+    '{"cefrLevel":"A1|A2|B1|B2","totalScore":0,"criteria":{"task":0,"grammar":0,"vocabulary":0,"mechanics":0},"strengthsES":"max 20 words in Spanish","improvementsES":"max 25 words in Spanish","flags":[]}'
+  ].join('\n');
+
+  const userPrompt = [
+    `Prompt tier: ${writingTier} (target min ${minWords} words, student wrote ${guard.wordCount} words)`,
+    `Prompt: ${promptText || 'Workplace English writing task'}`,
+    `Deterministic pre-flags: ${guard.flags.length ? guard.flags.join(', ') : 'none'}`,
+    `Student response:\n${text}`
+  ].join('\n\n');
+
+  const parsed = await callLocalQwenJson(env, systemPrompt, userPrompt, 450, 15000);
+  if (parsed && typeof parsed === 'object' && Number.isFinite(Number(parsed.totalScore))) {
+    const c = parsed.criteria || {};
+    let task = Math.max(0, Math.min(25, Math.round(Number(c.task) || 0)));
+    let grammar = Math.max(0, Math.min(25, Math.round(Number(c.grammar) || 0)));
+    let vocabulary = Math.max(0, Math.min(25, Math.round(Number(c.vocabulary) || 0)));
+    let mechanics = Math.max(0, Math.min(25, Math.round(Number(c.mechanics) || 0)));
+    let totalScore = Math.max(0, Math.min(100, Math.round(Number(parsed.totalScore))));
+    if (task + grammar + vocabulary + mechanics === 0 && totalScore > 0) {
+      const q = Math.round(totalScore / 4);
+      task = q; grammar = q; vocabulary = q; mechanics = Math.max(0, totalScore - q * 3);
+    }
+    const mergedFlags = Array.from(new Set([...(Array.isArray(parsed.flags) ? parsed.flags : []), ...guard.flags]));
+    const mustCap = guard.capped || mergedFlags.some(f => ['off_topic', 'spanish_detected', 'prompt_copy', 'too_short', 'repetition_or_gibberish'].includes(f));
+    if (mustCap) {
+      totalScore = Math.min(totalScore, 20);
+    }
+    let cefrLevel = PLACEMENT_CEFR_ORDER.includes(String(parsed.cefrLevel).toUpperCase())
+      ? String(parsed.cefrLevel).toUpperCase()
+      : placementPctToCefr(totalScore);
+    if (mustCap) cefrLevel = 'A1';
+
+    return jsonResponse({
+      ok: true,
+      cefrLevel,
+      totalScore,
+      criteria: { task, grammar, vocabulary, mechanics },
+      strengthsES: String(parsed.strengthsES || 'Respuesta evaluada bajo rúbrica MCER.').slice(0, 200),
+      improvementsES: String(parsed.improvementsES || 'Continúa practicando precisión y vocabulario técnico.').slice(0, 240),
+      flags: mergedFlags,
+      wordCount: guard.wordCount,
+      provisional: false,
+      engine: 'Qwen Local (qwen36-yzai:latest · Ruta A)'
+    }, 200, origin);
+  }
+
+  // Ruta A: zero commercial API fallback — deterministic local fallback with provisional flag
+  return jsonResponse(buildDeterministicWritingFallback(text, promptText, minWords, writingTier), 200, origin);
+}
+
+async function handlePlacementEvaluateSpeaking(request, env, origin, clientIp) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed' }, 405, origin);
+  }
+  const rl = checkRateLimit(clientIp, 'placement_speaking', 30);
+  if (!rl.allowed) {
+    return jsonResponse({ error: 'Límite temporal alcanzado para evaluación oral.', retryAfterSeconds: rl.retryAfterSec }, 429, origin);
+  }
+
+  let mode = 'short_answer';
+  let expectedText = '';
+  let promptText = '';
+  let levelTarget = 'A1-A2';
+  let durationSec = 0;
+  let browserTranscript = '';
+  let audioFile = null;
+
+  const ct = (request.headers.get('Content-Type') || '').toLowerCase();
+  if (ct.includes('multipart/form-data')) {
+    try {
+      const form = await request.formData();
+      mode = String(form.get('mode') || 'short_answer');
+      expectedText = String(form.get('expectedText') || '');
+      promptText = String(form.get('promptText') || '');
+      levelTarget = String(form.get('levelTarget') || 'A1-A2');
+      durationSec = Number(form.get('durationSec') || 0);
+      browserTranscript = String(form.get('browserTranscript') || '');
+      const f = form.get('audio') || form.get('file');
+      if (f && typeof f === 'object' && typeof f.arrayBuffer === 'function') {
+        if (f.size > 3 * 1024 * 1024) {
+          return jsonResponse({ error: 'Audio clip exceeds 3 MB limit' }, 413, origin);
+        }
+        audioFile = f;
+      }
+    } catch (_) {
+      return jsonResponse({ error: 'Invalid multipart payload' }, 400, origin);
+    }
+  } else {
+    try {
+      const body = await request.json();
+      mode = String(body.mode || 'short_answer');
+      expectedText = String(body.expectedText || '');
+      promptText = String(body.promptText || '');
+      levelTarget = String(body.levelTarget || 'A1-A2');
+      durationSec = Number(body.durationSec || 0);
+      browserTranscript = String(body.browserTranscript || body.transcript || '');
+    } catch (_) {
+      return jsonResponse({ error: 'Invalid JSON body' }, 400, origin);
+    }
+  }
+
+  let transcript = '';
+  let asrDuration = durationSec;
+  let avgLogprob = null;
+  let asrEngine = 'faster-whisper-cpu';
+  let provisional = false;
+
+  if (audioFile && audioFile.size > 0) {
+    const yzaiBase = ((env && env.YZAI_URL) || 'https://yzai.yepzhi.com').replace(/\/+$/, '');
+    const yzaiClave = (env && env.YZAI_CLAVE) || '';
+    const rawAsrUrl = (env && env.ASR_GATEWAY_URL) ? String(env.ASR_GATEWAY_URL).trim() : `${yzaiBase}/api/asr/transcribe`;
+    const asrUrl = (yzaiClave && !rawAsrUrl.includes('clave=') && rawAsrUrl.startsWith(yzaiBase))
+      ? `${rawAsrUrl}?clave=${encodeURIComponent(yzaiClave)}`
+      : rawAsrUrl;
+
+    try {
+      const fwdForm = new FormData();
+      fwdForm.append('file', audioFile, audioFile.name || 'speaking.webm');
+      fwdForm.append('language', 'en');
+      const c = new AbortController();
+      const timer = setTimeout(() => c.abort(), 18000);
+      const asrRes = await fetch(asrUrl, { method: 'POST', body: fwdForm, signal: c.signal });
+      clearTimeout(timer);
+      if (asrRes.ok) {
+        const asrData = await asrRes.json();
+        if (asrData && typeof asrData.transcript === 'string') {
+          transcript = asrData.transcript.trim();
+          if (Number(asrData.durationSec) > 0) asrDuration = Number(asrData.durationSec);
+          avgLogprob = asrData.avgLogprob ?? null;
+        }
+      }
+    } catch (_) {
+      // Local ASR unavailable — fall through to browserTranscript or clean local degradation
+    }
+  }
+
+  if (!transcript && browserTranscript.trim()) {
+    transcript = browserTranscript.trim();
+    asrEngine = 'browser-speech-fallback';
+    provisional = true;
+  }
+
+  if (!transcript && audioFile && audioFile.size > 0) {
+    return jsonResponse({
+      ok: true,
+      mode,
+      transcript: '',
+      totalScore: null,
+      cefrLevel: null,
+      degraded: true,
+      provisional: true,
+      reason: 'ASR_LOCAL_UNAVAILABLE',
+      asrEngine: 'unavailable',
+      note: 'El servicio ASR local (faster-whisper) no respondió; el reactivo queda marcado como provisional sin penalizar tu puntaje.'
+    }, 200, origin);
+  }
+
+  if (mode === 'read_aloud') {
+    const metrics = computeReadAloudMetrics(expectedText, transcript, asrDuration);
+    return jsonResponse({
+      ok: true,
+      mode: 'read_aloud',
+      transcript,
+      expectedText,
+      wer: metrics.wer,
+      accuracyPct: metrics.accuracyPct,
+      wpm: metrics.wpm,
+      fluencyPct: metrics.fluencyPct,
+      totalScore: metrics.totalScore,
+      cefrLevel: metrics.cefrLevel,
+      avgLogprob,
+      durationSec: asrDuration,
+      provisional,
+      asrEngine,
+      strengthsES: metrics.accuracyPct >= 75
+        ? `Lectura inteligible (${metrics.accuracyPct}% coincidencia léxica, ${metrics.wpm} WPM).`
+        : `Se transcribió tu lectura (${metrics.wpm} WPM).`,
+      improvementsES: metrics.accuracyPct >= 80
+        ? 'Buen ritmo y articulación de palabras clave.'
+        : 'Cuida la pronunciación clara de cifras y términos técnicos manteniendo un ritmo constante.'
+    }, 200, origin);
+  }
+
+  // Short Answer speaking: Qwen local evaluates transcript + WPM (no commercial fallback)
+  const guard = checkPlacementGuardrails(transcript, promptText, { minWords: 6 });
+  if (guard.wordCount === 0) {
+    return jsonResponse({
+      ...buildDeterministicSpeakingFallback(transcript, promptText, levelTarget, asrDuration),
+      mode: 'short_answer',
+      transcript,
+      avgLogprob,
+      durationSec: asrDuration,
+      asrEngine
+    }, 200, origin);
+  }
+
+  const dur = Number(asrDuration) > 0.5 ? Number(asrDuration) : Math.max(4, guard.wordCount / 1.7);
+  const wpm = Math.round((guard.wordCount / dur) * 60);
+
+  const sysPrompt = [
+    'You are a strict CEFR (MCER A1-B2) English speaking examiner evaluating an ASR transcript and speech pace.',
+    'Note: ASR transcripts may hide minor accent issues; evaluate ONLY intelligibility, relevance to prompt, grammar, vocabulary, and basic fluency (WPM).',
+    'If transcript is off-topic, mostly Spanish, or <6 words, cap totalScore <= 20 and cefrLevel = "A1".',
+    'Return ONLY valid JSON:',
+    '{"cefrLevel":"A1|A2|B1|B2","totalScore":0,"strengthsES":"max 20 words in Spanish","improvementsES":"max 25 words in Spanish","flags":[]}'
+  ].join('\n');
+
+  const usrPrompt = [
+    `Target level: ${levelTarget} | Duration: ${dur.toFixed(1)}s | Words: ${guard.wordCount} | WPM: ${wpm}`,
+    `Prompt: ${promptText || 'Short technical speaking prompt'}`,
+    `Transcript: ${transcript}`
+  ].join('\n');
+
+  const parsed = await callLocalQwenJson(env, sysPrompt, usrPrompt, 350, 15000);
+  if (parsed && typeof parsed === 'object' && Number.isFinite(Number(parsed.totalScore))) {
+    let totalScore = Math.max(0, Math.min(100, Math.round(Number(parsed.totalScore))));
+    const flags = Array.from(new Set([...(Array.isArray(parsed.flags) ? parsed.flags : []), ...guard.flags]));
+    const mustCap = guard.capped || flags.some(f => ['off_topic', 'spanish_detected', 'too_short', 'repetition_or_gibberish'].includes(f));
+    if (mustCap) totalScore = Math.min(totalScore, 20);
+    let cefrLevel = PLACEMENT_CEFR_ORDER.includes(String(parsed.cefrLevel).toUpperCase())
+      ? String(parsed.cefrLevel).toUpperCase()
+      : placementPctToCefr(totalScore);
+    if (mustCap) cefrLevel = 'A1';
+
+    return jsonResponse({
+      ok: true,
+      mode: 'short_answer',
+      transcript,
+      wpm,
+      wordCount: guard.wordCount,
+      durationSec: dur,
+      avgLogprob,
+      totalScore,
+      cefrLevel,
+      flags,
+      strengthsES: String(parsed.strengthsES || 'Respuesta oral comprensible y relevante.').slice(0, 200),
+      improvementsES: String(parsed.improvementsES || 'Amplía detalles técnicos con conectores claros.').slice(0, 240),
+      provisional,
+      asrEngine,
+      engine: 'faster-whisper CPU + Qwen Local (Ruta A)'
+    }, 200, origin);
+  }
+
+  const fb = buildDeterministicSpeakingFallback(transcript, promptText, levelTarget, dur);
+  return jsonResponse({
+    ...fb,
+    mode: 'short_answer',
+    transcript,
+    avgLogprob,
+    durationSec: dur,
+    asrEngine,
+    provisional: true
+  }, 200, origin);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1221,7 +1775,8 @@ export default {
         status: 'ok',
         service: 'stemos-edge-worker',
         version: '7.0.0-production',
-        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5'],
+        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'Fase4-Placement'],
+        placementLocalOnly: true,
         billingGuard: 'active',
         pricingMxn: { quarterly: STEMOS_PLANS.quarterly.minMxn, annual: STEMOS_PLANS.annual.minMxn }
       }, 200, origin);
@@ -1229,6 +1784,14 @@ export default {
 
     if (url.pathname === '/api/gemini' || url.pathname === '/api/tutor') {
       return handleAiProxy(request, env, origin, clientIp);
+    }
+
+    if (url.pathname === '/api/placement/evaluate-writing') {
+      return handlePlacementEvaluateWriting(request, env, origin, clientIp);
+    }
+
+    if (url.pathname === '/api/placement/evaluate-speaking') {
+      return handlePlacementEvaluateSpeaking(request, env, origin, clientIp);
     }
 
     if (url.pathname === '/api/teacher-lab/generate') {

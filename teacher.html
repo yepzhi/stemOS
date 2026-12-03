@@ -2356,38 +2356,59 @@
 
                 <!-- 2-Column Metrics: Placement Diagnostic & MCER Course Progress -->
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
-                    <!-- Left: Diagnostic Placement Test -->
+                    <!-- Left: Diagnostic Placement Test (5 Competencias MCER) -->
                     <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-glass); border-radius:12px; padding:14px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                            <strong style="font-size:0.85rem; color:#ffffff;"><i class="fa-solid fa-vial" style="color:var(--teal-400);"></i> Diagnóstico de Entrada</strong>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+                            <strong style="font-size:0.85rem; color:#ffffff;"><i class="fa-solid fa-vial" style="color:var(--teal-400);"></i> Diagnóstico de Entrada (5 Competencias)</strong>
                             <span id="sb-placement-score-pct" style="font-family:var(--font-mono); font-weight:800; font-size:0.9rem; color:var(--emerald-400);">72%</span>
+                        </div>
+                        <div style="margin-bottom:8px;">
+                            <span id="sb-placement-scope-badge" style="font-size:0.68rem; font-weight:700; padding:2px 8px; border-radius:999px; background:rgba(2,132,199,0.14); color:#38bdf8; border:1px solid rgba(56,189,248,0.28);">5 Habilidades · Ruta A Local</span>
                         </div>
                         <div style="display:flex; flex-direction:column; gap:8px;">
                             <div>
                                 <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--fg-dim);">
-                                    <span>Gramática & Uso</span>
-                                    <span id="sb-grammar-metric">9/12 (75%)</span>
+                                    <span>Gramática &amp; Uso (22.5%)</span>
+                                    <span id="sb-grammar-metric">8/10 (80%)</span>
                                 </div>
                                 <div style="height:4px; background:rgba(255,255,255,0.08); border-radius:2px; margin-top:3px; overflow:hidden;">
-                                    <div id="sb-grammar-bar" style="height:100%; width:75%; background:#0284c7;"></div>
+                                    <div id="sb-grammar-bar" style="height:100%; width:80%; background:#0284c7;"></div>
                                 </div>
                             </div>
                             <div>
                                 <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--fg-dim);">
-                                    <span>Comprensión Auditiva (Audio)</span>
-                                    <span id="sb-listening-metric">7/10 (70%)</span>
+                                    <span>Comprensión Auditiva (22.5%)</span>
+                                    <span id="sb-listening-metric">6/8 (75%)</span>
                                 </div>
                                 <div style="height:4px; background:rgba(255,255,255,0.08); border-radius:2px; margin-top:3px; overflow:hidden;">
-                                    <div id="sb-listening-bar" style="height:100%; width:70%; background:#10b981;"></div>
+                                    <div id="sb-listening-bar" style="height:100%; width:75%; background:#10b981;"></div>
                                 </div>
                             </div>
                             <div>
                                 <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--fg-dim);">
-                                    <span>Lectura Técnica Estándar</span>
-                                    <span id="sb-reading-metric">7/10 (70%)</span>
+                                    <span>Lectura Técnica Estándar (22.5%)</span>
+                                    <span id="sb-reading-metric">6/8 (75%)</span>
                                 </div>
                                 <div style="height:4px; background:rgba(255,255,255,0.08); border-radius:2px; margin-top:3px; overflow:hidden;">
-                                    <div id="sb-reading-bar" style="height:100%; width:70%; background:#8b5cf6;"></div>
+                                    <div id="sb-reading-bar" style="height:100%; width:75%; background:#8b5cf6;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--fg-dim);">
+                                    <span>Writing · Producción Escrita (22.5%)</span>
+                                    <span id="sb-writing-metric">70%</span>
+                                </div>
+                                <div style="height:4px; background:rgba(255,255,255,0.08); border-radius:2px; margin-top:3px; overflow:hidden;">
+                                    <div id="sb-writing-bar" style="height:100%; width:70%; background:#f59e0b;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--fg-dim);">
+                                    <span>Speaking · Inteligibilidad/Fluidez (10%)</span>
+                                    <span id="sb-speaking-metric">68%</span>
+                                </div>
+                                <div style="height:4px; background:rgba(255,255,255,0.08); border-radius:2px; margin-top:3px; overflow:hidden;">
+                                    <div id="sb-speaking-bar" style="height:100%; width:68%; background:#ec4899;"></div>
                                 </div>
                             </div>
                         </div>
@@ -3502,18 +3523,60 @@
             document.getElementById('sb-progress-fill').style.width = `${s.progress}%`;
             document.getElementById('sb-modules-count').textContent = `${s.modulesDone} / 16 Módulos`;
 
-            // Placement diagnostic values
-            const scorePct = s.placementScorePct || Math.round(50 + (s.progress * 0.45));
+            // Placement diagnostic values (5 competencias + verificación de registro real en localStorage)
+            let realDiag = null;
+            try {
+                const hist = JSON.parse(localStorage.getItem('stemos_placement_history') || '[]');
+                if (Array.isArray(hist)) {
+                    realDiag = hist.slice().reverse().find(h =>
+                        (s.matricula && h.matricula === s.matricula) ||
+                        (s.folio && h.folio === s.folio) ||
+                        (s.name && h.studentName === s.name)
+                    ) || null;
+                }
+            } catch (_) {}
+
+            const sec = (realDiag && realDiag.sectionScores) || s.sectionScores || null;
+            const scorePct = (realDiag && (realDiag.percentage ?? realDiag.totalScore)) ?? s.placementScorePct ?? Math.round(50 + (s.progress * 0.45));
             document.getElementById('sb-placement-score-pct').textContent = `${scorePct}%`;
-            const gPct = Math.min(100, Math.round(scorePct * 1.05));
-            const lPct = Math.max(40, Math.round(scorePct * 0.95));
-            const rPct = scorePct;
-            document.getElementById('sb-grammar-metric').textContent = `${Math.round(gPct * 0.12)}/12 (${gPct}%)`;
+
+            const gObj = sec && sec.grammar;
+            const lObj = sec && sec.listening;
+            const rObj = sec && sec.reading;
+            const wObj = sec && sec.writing;
+            const spObj = sec && sec.speaking;
+
+            const gPct = gObj ? gObj.pct : Math.min(100, Math.round(scorePct * 1.05));
+            const lPct = lObj ? lObj.pct : Math.max(40, Math.round(scorePct * 0.95));
+            const rPct = rObj ? rObj.pct : scorePct;
+            const wPct = wObj && typeof wObj.pct === 'number' ? wObj.pct : Math.max(35, Math.min(100, Math.round(scorePct * 0.92)));
+            const spSkipped = Boolean((spObj && spObj.skipped) || (realDiag && realDiag.diagnosticScope === '4-skills-no-speaking'));
+            const spPct = spSkipped ? null : (spObj && typeof spObj.pct === 'number' ? spObj.pct : Math.max(35, Math.min(100, Math.round(scorePct * 0.9))));
+
+            document.getElementById('sb-grammar-metric').textContent = gObj ? `${gObj.score}/${gObj.total} (${gPct}%)` : `${Math.round(gPct * 0.1)}/10 (${gPct}%)`;
             document.getElementById('sb-grammar-bar').style.width = `${gPct}%`;
-            document.getElementById('sb-listening-metric').textContent = `${Math.round(lPct * 0.1)}/10 (${lPct}%)`;
+            document.getElementById('sb-listening-metric').textContent = lObj ? `${lObj.score}/${lObj.total} (${lPct}%)` : `${Math.round(lPct * 0.08)}/8 (${lPct}%)`;
             document.getElementById('sb-listening-bar').style.width = `${lPct}%`;
-            document.getElementById('sb-reading-metric').textContent = `${Math.round(rPct * 0.1)}/10 (${rPct}%)`;
+            document.getElementById('sb-reading-metric').textContent = rObj ? `${rObj.score}/${rObj.total} (${rPct}%)` : `${Math.round(rPct * 0.08)}/8 (${rPct}%)`;
             document.getElementById('sb-reading-bar').style.width = `${rPct}%`;
+
+            const wMetricEl = document.getElementById('sb-writing-metric');
+            const wBarEl = document.getElementById('sb-writing-bar');
+            if (wMetricEl) wMetricEl.textContent = `${wPct}%`;
+            if (wBarEl) wBarEl.style.width = `${wPct}%`;
+
+            const spMetricEl = document.getElementById('sb-speaking-metric');
+            const spBarEl = document.getElementById('sb-speaking-bar');
+            if (spMetricEl) spMetricEl.textContent = spSkipped ? 'Omitido (sin micrófono)' : `${spPct}%`;
+            if (spBarEl) spBarEl.style.width = spSkipped ? '0%' : `${spPct}%`;
+
+            const scopeBadgeEl = document.getElementById('sb-placement-scope-badge');
+            if (scopeBadgeEl) {
+                const isProv = Boolean((realDiag && realDiag.provisional) || s.provisional);
+                scopeBadgeEl.textContent = spSkipped
+                    ? (isProv ? '4 Habilidades · Sin Micrófono (Provisional)' : '4 Habilidades · Sin Micrófono')
+                    : (isProv ? '5 Habilidades · Provisional (Ruta A)' : '5 Habilidades · Ruta A Local');
+            }
 
             // Crucible status
             const crucibleBadge = document.getElementById('sb-crucible-badge');
@@ -4509,19 +4572,22 @@
             const roster = INITIAL_STUDENT_ROSTERS[state.activeClassId] || INITIAL_STUDENT_ROSTERS.c1;
 
             let csv = '\uFEFF'; // UTF-8 BOM
-            csv += 'Matricula,Nombre del Estudiante,Nivel Diagnostico,Unidades MCER (0-16),Horas Practica (max 240.0h),Comprension Auditiva (%),Gramatica (%),Lectura SOPs (%),Crisol Industrial (%),Hito MCER,Estatus Curricular\r\n';
+            csv += 'Matricula,Nombre del Estudiante,Nivel Diagnostico,Unidades MCER (0-16),Horas Practica (max 240.0h),Comprension Auditiva (%),Gramatica (%),Lectura SOPs (%),Writing (%),Speaking (%),Crisol Industrial (%),Hito MCER,Estatus Curricular\r\n';
 
             roster.forEach(s => {
                 const unitsDone = s.mcerUnitsDone || Math.min(16, Math.max(2, Math.round(s.progress / 6.25)));
                 const hours = (unitsDone * 15.0).toFixed(1);
-                const listening = s.listeningPct || Math.min(100, Math.round(72 + (s.progress * 0.26)));
-                const grammar = s.grammarPct || Math.min(100, Math.round(70 + (s.progress * 0.28)));
-                const reading = s.readingPct || Math.min(100, Math.round(74 + (s.progress * 0.24)));
+                const sec = s.sectionScores || {};
+                const listening = s.listeningPct || (sec.listening && sec.listening.pct) || Math.min(100, Math.round(72 + (s.progress * 0.26)));
+                const grammar = s.grammarPct || (sec.grammar && sec.grammar.pct) || Math.min(100, Math.round(70 + (s.progress * 0.28)));
+                const reading = s.readingPct || (sec.reading && sec.reading.pct) || Math.min(100, Math.round(74 + (s.progress * 0.24)));
+                const writing = s.writingPct ?? (sec.writing && sec.writing.pct) ?? Math.min(100, Math.round(66 + (s.progress * 0.26)));
+                const speaking = (sec.speaking && sec.speaking.skipped) ? 'Omitido' : `${s.speakingPct ?? (sec.speaking && sec.speaking.pct) ?? Math.min(100, Math.round(65 + (s.progress * 0.25)))}%`;
                 const crucible = s.crucibleGrade || Math.min(100, Math.round(68 + (s.progress * 0.31)));
                 const certLevel = unitsDone >= 16 ? 'B2 Vantage' : unitsDone >= 12 ? 'B1 Threshold' : unitsDone >= 8 ? 'A2 Waystage' : 'A1 Foundations';
                 const verdict = unitsDone >= 8 || s.progress >= 50 ? 'Meta MCER Cumplida' : 'En Regularizacion';
 
-                csv += `"${s.matricula}","${s.name}","CEFR ${s.placementLevel || 'A2'}",${unitsDone}/16,${hours},${listening}%,${grammar}%,${reading}%,${crucible}%,"${certLevel}","${verdict}"\r\n`;
+                csv += `"${s.matricula}","${s.name}","CEFR ${s.placementLevel || 'A2'}",${unitsDone}/16,${hours},${listening}%,${grammar}%,${reading}%,${writing}%,${speaking},${crucible}%,"${certLevel}","${verdict}"\r\n`;
             });
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });

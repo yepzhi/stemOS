@@ -808,19 +808,32 @@
 
         /**
          * Save diagnostic test results (MCER Placement) and sync to Cloud Firestore
+         * Note: Never persists raw audio blobs, only scores, transcripts, texts & feedback.
          */
         savePlacementDiagnostic: function (diagnosticPayload) {
             if (!diagnosticPayload) return null;
-            const folio = (diagnosticPayload.student && diagnosticPayload.student.folio) || ('STEMOS-DIAG-' + Date.now().toString(36).toUpperCase());
+            const sanitizer = (typeof window !== 'undefined' && window.STEMOS_PLACEMENT_TEST && typeof window.STEMOS_PLACEMENT_TEST.sanitizePlacementPayloadForStorage === 'function')
+                ? window.STEMOS_PLACEMENT_TEST.sanitizePlacementPayloadForStorage
+                : function (obj) {
+                    try {
+                        return JSON.parse(JSON.stringify(obj, function (k, v) {
+                            if (['audioBlob', 'blob', 'audioFile', 'audioUrl', 'recordedAudioUrl', 'audioBase64', 'rawAudio'].includes(k)) return undefined;
+                            if (typeof v === 'string' && /^(data:audio\/|blob:)/i.test(v)) return undefined;
+                            return v;
+                        }));
+                    } catch (_) { return obj; }
+                };
+            const cleanPayload = sanitizer(diagnosticPayload) || diagnosticPayload;
+            const folio = (cleanPayload.student && cleanPayload.student.folio) || ('STEMOS-DIAG-' + Date.now().toString(36).toUpperCase());
             try {
-                localStorage.setItem('stemos_diag_' + folio, JSON.stringify(diagnosticPayload));
-                localStorage.setItem('stemos_placement_test', JSON.stringify(diagnosticPayload));
+                localStorage.setItem('stemos_diag_' + folio, JSON.stringify(cleanPayload));
+                localStorage.setItem('stemos_placement_test', JSON.stringify(cleanPayload));
             } catch (_) {}
 
             // Sync to student profile in local storage & cloud
-            if (diagnosticPayload.student) {
-                const std = diagnosticPayload.student;
-                const res = diagnosticPayload.result || {};
+            if (cleanPayload.student) {
+                const std = cleanPayload.student;
+                const res = cleanPayload.result || {};
                 const studentId = std.folio || ('std-' + (std.matricula || Date.now().toString(36)));
                 const studentRecord = {
                     id: studentId,
@@ -837,21 +850,26 @@
                     folio: std.folio || '',
                     diagnosticFolio: std.folio || '',
                     cefrLevel: res.assignedLevel || res.level || 'A1',
-                    cefrScore: res.totalScore || res.score || 0,
+                    cefrScore: res.totalScore ?? res.score ?? 0,
                     cefrPercentage: res.percentage || 0,
+                    diagnosticScope: res.diagnosticScope || '5-skills-full',
+                    provisional: Boolean(res.provisional),
+                    productiveCapApplied: Boolean(res.productiveCapApplied),
+                    sectionScores: res.sectionScores || null,
+                    weights: res.weights || null,
                     placementCompleted: true,
-                    placementCompletedAt: diagnosticPayload.completedAt || new Date().toISOString()
+                    placementCompletedAt: cleanPayload.completedAt || new Date().toISOString()
                 };
                 this.registerStudent(studentRecord);
             }
 
-            this.syncDiagnosticToCloud(diagnosticPayload);
-            this._broadcastStateChange('diagnostic_saved', diagnosticPayload);
-            return diagnosticPayload;
+            this.syncDiagnosticToCloud(cleanPayload);
+            this._broadcastStateChange('diagnostic_saved', cleanPayload);
+            return cleanPayload;
         },
 
         /**
-         * Sync diagnostic result to Cloud Firestore
+         * Sync diagnostic result to Cloud Firestore (scores, transcripts, texts & feedback only)
          */
         syncDiagnosticToCloud: async function (diagnosticPayload) {
             if (!this.isCloudActive() || !diagnosticPayload) return false;
@@ -860,14 +878,19 @@
                            (typeof window.firebase !== 'undefined' && window.firebase.firestore ? window.firebase.firestore() : null);
                 if (!db) return false;
 
-                const student = diagnosticPayload.student || {};
+                const cleanPayload = (typeof window !== 'undefined' && window.STEMOS_PLACEMENT_TEST && typeof window.STEMOS_PLACEMENT_TEST.sanitizePlacementPayloadForStorage === 'function')
+                    ? window.STEMOS_PLACEMENT_TEST.sanitizePlacementPayloadForStorage(diagnosticPayload)
+                    : diagnosticPayload;
+
+                const student = cleanPayload.student || {};
+                const res = cleanPayload.result || {};
                 const instId = (student.institution === 'UTyP' || student.institution === 'UPMXL') ? 'upbc-mexicali' : (student.institution || 'tecnm-saltillo');
                 const docId = student.folio || ('diag-' + Date.now().toString(36));
-                let currentUid = diagnosticPayload.uid || student.uid || null;
+                let currentUid = cleanPayload.uid || student.uid || null;
                 if (!currentUid && typeof window.firebase !== 'undefined' && window.firebase.auth && window.firebase.auth().currentUser) {
                     currentUid = window.firebase.auth().currentUser.uid;
                 }
-                const diagDoc = currentUid ? Object.assign({}, diagnosticPayload, { uid: currentUid }) : diagnosticPayload;
+                const diagDoc = currentUid ? Object.assign({}, cleanPayload, { uid: currentUid }) : cleanPayload;
                 await db.collection('institutions').doc(instId).collection('placement_tests').doc(docId).set(diagDoc, { merge: true });
 
                 if (student.matricula || student.folio) {
@@ -881,12 +904,17 @@
                         degreeModality: student.degreeType || student.degreeModality || 'lic',
                         tsuSpecialtyId: student.tsuSpecialtyId || '',
                         tsuSpecialtyName: student.tsuSpecialtyName || '',
-                        cefrLevel: (diagnosticPayload.result && (diagnosticPayload.result.assignedLevel || diagnosticPayload.result.level)) || 'A1',
-                        cefrScore: (diagnosticPayload.result && (diagnosticPayload.result.totalScore || diagnosticPayload.result.score)) || 0,
-                        cefrPercentage: (diagnosticPayload.result && diagnosticPayload.result.percentage) || 0,
+                        cefrLevel: res.assignedLevel || res.level || 'A1',
+                        cefrScore: res.totalScore ?? res.score ?? 0,
+                        cefrPercentage: res.percentage || 0,
+                        diagnosticScope: res.diagnosticScope || '5-skills-full',
+                        provisional: Boolean(res.provisional),
+                        productiveCapApplied: Boolean(res.productiveCapApplied),
+                        sectionScores: res.sectionScores || null,
+                        weights: res.weights || null,
                         placementCompleted: true,
                         diagnosticFolio: student.folio || '',
-                        lastDiagnosticAt: diagnosticPayload.completedAt || new Date().toISOString()
+                        lastDiagnosticAt: cleanPayload.completedAt || new Date().toISOString()
                     };
                     if (currentUid) stdDoc.uid = currentUid;
                     await db.collection('institutions').doc(instId).collection('students').doc(stdDocId).set(stdDoc, { merge: true });
