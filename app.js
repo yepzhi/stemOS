@@ -500,6 +500,12 @@ document.addEventListener('DOMContentLoaded', () => {
             ensureTrackLoaded: (tid) => (window.StemOSLazy && typeof window.StemOSLazy.ensureTrackLoaded === 'function')
                 ? window.StemOSLazy.ensureTrackLoaded(tid)
                 : Promise.resolve(coursesData[tid]),
+            isQuizDoneFn: (lid, lesson) => {
+                if (lesson && lesson.sourceType === 'mcer') {
+                    return typeof isMcerUnitCompleted === 'function' ? Boolean(isMcerUnitCompleted(lid)) : false;
+                }
+                return Boolean(userProgress.completedReadings && userProgress.completedReadings[lid]);
+            },
             onProgressChange: () => {
                 if (currentDetailTrackId) {
                     renderDetailModules(currentDetailTrackId);
@@ -515,10 +521,32 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
                 if (typeof renderMcerUnitsGrid === 'function') {
-                    renderMcerUnitsGrid(typeof activeMcerLevelFilter !== 'undefined' ? activeMcerLevelFilter : 'all');
+                    renderMcerUnitsGrid(typeof activeMcerLevelFilter !== 'undefined' ? activeMcerLevelFilter : 'A1');
                 }
             }
         });
+        if (typeof window.STEMOS_AUDIO_MODE.bindDockEvents === 'function') {
+            window.STEMOS_AUDIO_MODE.bindDockEvents();
+        }
+        if (window.STEMOS_AUDIO_MODE.player && typeof window.STEMOS_AUDIO_MODE.player.restoreSessionIfAvailable === 'function') {
+            window.STEMOS_AUDIO_MODE.player.restoreSessionIfAvailable(async (snap) => {
+                if (!snap) return null;
+                if (snap.sourceType === 'mcer' && window.STEMOS_MCER_TRACKS) {
+                    const lvl = String(snap.trackId || '').replace(/^mcer-/, '') || 'A1';
+                    const allUnits = window.STEMOS_MCER_TRACKS.getAllUnits();
+                    const filtered = (lvl === 'all') ? allUnits : allUnits.filter(u => u.cefr === lvl);
+                    return window.STEMOS_AUDIO_MODE.buildMcerLevelPlaylist(lvl, filtered.length ? filtered : allUnits);
+                }
+                if (snap.sourceType === 'esp' && snap.trackId) {
+                    if (window.StemOSLazy && typeof window.StemOSLazy.ensureTrackLoaded === 'function') {
+                        await window.StemOSLazy.ensureTrackLoaded(snap.trackId);
+                    }
+                    const fullTrack = coursesData[snap.trackId];
+                    if (fullTrack) return window.STEMOS_AUDIO_MODE.buildEspTrackPlaylist(snap.trackId, fullTrack);
+                }
+                return null;
+            });
+        }
     }
     setTimeout(() => {
         updateGraphUI();
@@ -551,16 +579,41 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     updateConnectionHUD();
 
-    // Progressive fallback for browsers lacking native Popover API (Modern Web Guidance)
+    // Posicionamiento dinámico del menú de utilidades + fallback para navegadores sin Popover API
     (function initUtilitiesPopoverFallback() {
         const trigger = document.getElementById('btn-header-utilities-menu');
         const pop = document.getElementById('header-utilities-popover');
+        const closeBtn = document.getElementById('btn-close-utilities-popover');
         if (!trigger || !pop) return;
-        if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+
+        const positionPopover = () => {
+            try {
+                const rect = trigger.getBoundingClientRect();
+                const topPx = Math.max(56, Math.round(rect.bottom + 10));
+                pop.style.top = `${topPx}px`;
+                pop.style.right = `${Math.max(12, Math.round(window.innerWidth - rect.right))}px`;
+                pop.style.maxHeight = `calc(100dvh - ${topPx + 20}px)`;
+            } catch (_) {}
+        };
+
+        if (Object.hasOwn(HTMLElement.prototype, 'popover')) {
+            pop.addEventListener('toggle', (ev) => {
+                if (ev && ev.newState === 'open') positionPopover();
+            });
+            window.addEventListener('resize', () => {
+                if (pop.matches(':popover-open')) positionPopover();
+            });
+        } else {
             trigger.addEventListener('click', (e) => {
                 e.stopPropagation();
+                positionPopover();
                 pop.classList.toggle(':popover-open');
             });
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => {
+                    pop.classList.remove(':popover-open');
+                });
+            }
             document.addEventListener('click', (e) => {
                 if (!pop.contains(e.target) && !trigger.contains(e.target)) {
                     pop.classList.remove(':popover-open');
@@ -4613,7 +4666,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (typeof updateDuoHudUI === 'function') updateDuoHudUI();
                     if (typeof updateActivePathCardUI === 'function') updateActivePathCardUI();
                     if (typeof syncUserPlacementBadge === 'function') syncUserPlacementBadge();
-                    if (typeof renderDuoLearningPath === 'function') renderDuoLearningPath();
+                    if (typeof getDefaultMcerFilterForStudent === 'function') {
+                        activeMcerLevelFilter = getDefaultMcerFilterForStudent();
+                        window.activeMcerLevelFilter = activeMcerLevelFilter;
+                        if (typeof syncMcerLevelSelectorUI === 'function') syncMcerLevelSelectorUI(activeMcerLevelFilter);
+                    }
+                    if (typeof renderDuoLearningPath === 'function') renderDuoLearningPath(activeMcerLevelFilter);
                     if (typeof renderMcerUnitsGrid === 'function') renderMcerUnitsGrid(activeMcerLevelFilter);
                     if (typeof renderAllUnitsGrid === 'function') renderAllUnitsGrid(activeFilterCategory);
                     if (typeof showSyncToast === 'function') {
@@ -4799,7 +4857,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (typeof updateDuoHudUI === 'function') updateDuoHudUI();
                     if (typeof updateActivePathCardUI === 'function') updateActivePathCardUI();
                     if (typeof syncUserPlacementBadge === 'function') syncUserPlacementBadge();
-                    if (typeof renderDuoLearningPath === 'function') renderDuoLearningPath();
+                    if (typeof getDefaultMcerFilterForStudent === 'function') {
+                        activeMcerLevelFilter = getDefaultMcerFilterForStudent();
+                        window.activeMcerLevelFilter = activeMcerLevelFilter;
+                        if (typeof syncMcerLevelSelectorUI === 'function') syncMcerLevelSelectorUI(activeMcerLevelFilter);
+                    }
+                    if (typeof renderDuoLearningPath === 'function') renderDuoLearningPath(activeMcerLevelFilter);
                     if (typeof renderMcerUnitsGrid === 'function') renderMcerUnitsGrid(activeMcerLevelFilter);
                     if (typeof renderAllUnitsGrid === 'function') renderAllUnitsGrid(activeFilterCategory);
                 }
@@ -6217,8 +6280,61 @@ Nearshoring Center of Excellence • stemOS Certified`;
     }
     window.isMcerUnitUnlocked = isMcerUnitUnlocked;
 
-    var activeMcerLevelFilter = 'all';
-    window.activeMcerLevelFilter = 'all';
+    function getDefaultMcerFilterForStudent() {
+        const raw = (typeof getEffectivePlacementLevel === 'function')
+            ? getEffectivePlacementLevel()
+            : (localStorage.getItem('stemos_user_level') || 'A1');
+        const up = String(raw || 'A1').toUpperCase().trim();
+        if (up === 'C1' || up === 'C2' || up === 'C1-C2') return 'C1-C2';
+        if (['A1', 'A2', 'B1', 'B2'].includes(up)) return up;
+        return 'A1';
+    }
+
+    var activeMcerLevelFilter = getDefaultMcerFilterForStudent();
+    window.activeMcerLevelFilter = activeMcerLevelFilter;
+
+    function syncMcerLevelSelectorUI(selectedLevel) {
+        const lvl = selectedLevel || activeMcerLevelFilter || 'A1';
+        const studentLvl = getDefaultMcerFilterForStudent();
+        const badgeEl = document.getElementById('mcer-current-level-badge');
+        const hintEl = document.getElementById('mcer-current-level-hint');
+        const panelEl = document.getElementById('mcer-other-levels-panel');
+        const toggleBtn = document.getElementById('btn-toggle-other-levels');
+
+        const metaMap = {
+            'all': { label: 'Tronco A1–B2 (72 clases)', bg: '#e0f2fe', color: '#0369a1', border: '#7dd3fc' },
+            'A1': { label: 'A1 · Foundations (20 clases)', bg: '#ecfdf5', color: '#047857', border: '#6ee7b7' },
+            'A2': { label: 'A2 · Waystage (20 clases)', bg: '#e0f2fe', color: '#0369a1', border: '#7dd3fc' },
+            'B1': { label: 'B1 · Threshold (16 clases)', bg: '#fffbeb', color: '#b45309', border: '#fcd34d' },
+            'B2': { label: 'B2 · Vantage (16 clases)', bg: '#f5f3ff', color: '#6d28d9', border: '#c4b5fd' },
+            'C1-C2': { label: 'C1–C2 · Mastery (12 clases)', bg: '#fdf2f8', color: '#be185d', border: '#f9a8d4' }
+        };
+        const m = metaMap[lvl] || metaMap['A1'];
+        const isOwnLevel = lvl === studentLvl;
+
+        if (badgeEl) {
+            badgeEl.innerHTML = `<i class="fa-solid fa-layer-group" aria-hidden="true"></i> ${isOwnLevel ? 'Nivel actual' : 'Viendo'}: ${m.label}`;
+            badgeEl.style.background = m.bg;
+            badgeEl.style.color = m.color;
+            badgeEl.style.borderColor = m.border;
+        }
+        if (hintEl) {
+            hintEl.textContent = isOwnLevel
+                ? 'Enfocado en tu nivel actual'
+                : `Tu nivel asignado es ${studentLvl}`;
+        }
+
+        document.querySelectorAll('#mcer-level-filter-bar .ed-filter-chip').forEach(chip => {
+            chip.classList.toggle('active', (chip.dataset.mcerLevel || 'all') === lvl);
+        });
+
+        if (panelEl) panelEl.hidden = true;
+        if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            toggleBtn.innerHTML = '<span>Otros niveles</span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
+        }
+    }
+    window.syncMcerLevelSelectorUI = syncMcerLevelSelectorUI;
 
     // 1. Studio-Grade Modern Web Audio Synthesizer (Soft-Clipped Master Compressor + Tactile Acoustic Layering)
     // Declared above INITIAL RENDER so no earlier handler or synchronous call can hit TDZ
@@ -6817,7 +6933,8 @@ Nearshoring Center of Excellence • stemOS Certified`;
         renderConstellationGraph();
         renderBadgesWall('all');
         renderGlossaryView('all');
-        renderMcerUnitsGrid('all');
+        syncMcerLevelSelectorUI(activeMcerLevelFilter);
+        renderMcerUnitsGrid(activeMcerLevelFilter);
         syncUserPlacementBadge();
     }
 
@@ -6879,14 +6996,26 @@ Nearshoring Center of Excellence • stemOS Certified`;
         });
     }
 
-    // 2. MCER Level Filter Chips
+    // 2. MCER Level Filter Chips & Collapsible Other Levels Toggle
+    const btnToggleOtherLevels = document.getElementById('btn-toggle-other-levels');
+    const mcerOtherLevelsPanel = document.getElementById('mcer-other-levels-panel');
+    if (btnToggleOtherLevels && mcerOtherLevelsPanel) {
+        btnToggleOtherLevels.addEventListener('click', () => {
+            const isHidden = Boolean(mcerOtherLevelsPanel.hidden);
+            mcerOtherLevelsPanel.hidden = !isHidden;
+            btnToggleOtherLevels.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+            btnToggleOtherLevels.innerHTML = isHidden
+                ? '<span>Ocultar niveles</span> <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>'
+                : '<span>Otros niveles</span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
+        });
+    }
+
     const mcerLevelChips = document.querySelectorAll('#mcer-level-filter-bar .ed-filter-chip');
     mcerLevelChips.forEach(chip => {
         chip.addEventListener('click', () => {
-            mcerLevelChips.forEach(c => c.classList.remove('active'));
-            chip.classList.add('active');
             activeMcerLevelFilter = chip.dataset.mcerLevel || 'all';
             window.activeMcerLevelFilter = activeMcerLevelFilter;
+            syncMcerLevelSelectorUI(activeMcerLevelFilter);
             renderMcerUnitsGrid(activeMcerLevelFilter);
             if (typeof renderDuoLearningPath === 'function') {
                 renderDuoLearningPath(activeMcerLevelFilter, 'mcer');
@@ -6911,6 +7040,23 @@ Nearshoring Center of Excellence • stemOS Certified`;
     // stemOS MCER Audio Controls Engine
     // ══════════════════════════════════════════════════════════════════════════
     function stopAllStemOSAudio() {
+        const options = arguments[0] || {};
+        const audioModeRunning = Boolean(
+            window.STEMOS_AUDIO_MODE &&
+            window.STEMOS_AUDIO_MODE.player &&
+            typeof window.STEMOS_AUDIO_MODE.player.isActive === 'function' &&
+            window.STEMOS_AUDIO_MODE.player.isActive()
+        );
+        // Al salir de modales o cambiar de vista, mantener reproducción continua si Modo Audio está activo
+        if (audioModeRunning && !options.forceStopAudioMode) {
+            if (window.STEMOS_TTS && typeof window.STEMOS_TTS.stopInline === 'function') {
+                try { window.STEMOS_TTS.stopInline(); } catch (_) {}
+            }
+            document.querySelectorAll('.btn-play-turn-audio, .btn-play-vocab-audio, .duo-audio-speaker-btn').forEach(btn => {
+                btn.classList.remove('playing');
+            });
+            return;
+        }
         if (typeof window.stopEnglishSpeech === 'function') {
             try { window.stopEnglishSpeech(); } catch (_) {}
         }
@@ -7043,7 +7189,7 @@ Nearshoring Center of Excellence • stemOS Certified`;
                 : isCompleted
                     ? `<span style="position:absolute; top:8px; right:8px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#fff; font-size:0.68rem; font-weight:800; padding:3px 9px; border-radius:6px; box-shadow:0 2px 6px rgba(16,185,129,0.3);"><i class="fa-solid fa-circle-check"></i> Completed${avgUnitScore !== null ? ' · ' + avgUnitScore + '%' : ''}</span>`
                     : isAudioCompletedUnit
-                        ? `<span class="stemos-audio-badge" style="position:absolute; top:8px; right:8px;"><i class="fa-solid fa-headphones"></i> Completada por audio</span>`
+                        ? `<span class="stemos-audio-badge" style="position:absolute; top:8px; right:8px;"><i class="fa-solid fa-headphones"></i> Audio completo · Quiz pendiente</span>`
                         : (unitSummary.totalClasses > 0 && unitSummary.completedClasses > 0)
                         ? `<span style="position:absolute; top:8px; right:8px; background:#0284c7; color:#fff; font-size:0.68rem; font-weight:800; padding:3px 9px; border-radius:6px; box-shadow:0 2px 6px rgba(2,132,199,0.28);"><i class="fa-solid fa-layer-group"></i> ${unitSummary.completedClasses}/${unitSummary.totalClasses} Clases${avgUnitScore !== null ? ' · ' + avgUnitScore + '%' : ''}</span>`
                         : (doneStepsCount > 0
@@ -13072,9 +13218,15 @@ Nearshoring Center of Excellence • stemOS Certified`;
             stepEl.className = `path-level-step ${alignClass} ${isCompleted ? 'completed' : isActive ? 'active-node' : isUnlocked ? 'unlocked' : 'locked'}${isJustFinished ? ' just-finished' : ''}`;
             stepEl.dataset.modId = mod.id;
 
+            const apLessons = (userProgress && userProgress.audioProgress && userProgress.audioProgress.lessons) || {};
+            const audioRec = apLessons[mod.id] || (mod.unitId ? apLessons[mod.unitId] : null);
+            const isAudioOnlyDone = !isCompleted && Boolean(audioRec && audioRec.status === 'audio_completed');
+
             let statusPill = `<span class="plc-status-pill" style="background:${mod.color}22; color:${mod.color};"><i class="fa-solid fa-play"></i> Ready to Start</span>`;
             if (isCompleted) {
                 statusPill = `<span class="plc-status-pill completed-pill"><i class="fa-solid fa-circle-check"></i> Section Completed${avgModScore !== null ? ' · ' + avgModScore + '%' : ''}</span>`;
+            } else if (isAudioOnlyDone) {
+                statusPill = `<span class="plc-status-pill" style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc;"><i class="fa-solid fa-headphones"></i> Audio completo · Quiz pendiente</span>`;
             } else if (doneStepsCount > 0 || avgModScore !== null) {
                 statusPill = `<span class="plc-status-pill partial-complete-pill"><i class="fa-solid fa-circle-check"></i> ${doneStepsCount}/${DUO_STEPS_META.length} Done${avgModScore !== null ? ' · Score: ' + avgModScore + '%' : ''}</span>`;
             } else if (!isUnlocked) {

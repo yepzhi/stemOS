@@ -466,20 +466,36 @@
         .ed-utilities-popover {
             position: fixed;
             inset: auto;
-            inset-block-start: 4.5rem;
-            inset-block-start: anchor(--header-utilities-btn bottom);
+            inset-block-start: calc(4.9rem + env(safe-area-inset-top));
             inset-inline-end: 1rem;
-            margin: 0.5rem 0 0;
+            margin: 0;
             padding: 10px;
             inline-size: min(92dvw, 310px);
-            max-block-size: calc(100dvh - 6rem);
+            max-block-size: calc(100dvh - 6.5rem - env(safe-area-inset-top));
             overflow-y: auto;
             background: #ffffff;
             color: #0f172a;
             border: 1px solid #e2e8f0;
             border-radius: 18px;
             box-shadow: 0 20px 48px -12px rgba(15, 23, 42, 0.22);
-            z-index: 10000;
+            z-index: 10020;
+        }
+        .ed-popover-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 2px 4px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 4px;
+        }
+        .ed-popover-header-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            padding-left: 6px;
         }
         @supports not selector(:popover-open) {
             .ed-utilities-popover:not(.\:popover-open) {
@@ -1263,7 +1279,7 @@
                         <h2 class="cs-modal-title" id="exam-track-title" style="margin-bottom:0.2rem;">Examen de Certificación</h2>
                         <p class="cs-modal-text" style="margin-bottom:0; font-size:0.85rem;">MCER B1 · 10 preguntas · Mínimo 80% para aprobar.</p>
                     </div>
-                    <button type="button" id="btn-close-exam" aria-label="Cerrar examen" style="min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:12px; background:#f8fafc; border:1px solid #e2e8f0; color:#475569; font-size:1.2rem; cursor:pointer;"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                    <button type="button" id="btn-close-exam" aria-label="Cerrar examen" style="min-width:44px; min-height:44px;" class="stemos-close-btn-red"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
 
                 <div class="duo-exam-launcher-card" style="padding:14px 18px; border-radius:12px; background:linear-gradient(135deg, rgba(16,185,129,0.08) 0%, rgba(2,132,199,0.06) 100%); border:1.5px solid rgba(16,185,129,0.3); display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:1.2rem; flex-wrap:wrap;">
@@ -1328,6 +1344,12 @@
                         </button>
 
                         <div id="header-utilities-popover" class="ed-utilities-popover" popover="auto" aria-label="Cuenta y herramientas">
+                            <div class="ed-popover-header">
+                                <span class="ed-popover-header-title">Menú</span>
+                                <button type="button" id="btn-close-utilities-popover" class="stemos-close-btn-red" popovertarget="header-utilities-popover" popovertargetaction="hide" aria-label="Cerrar menú" title="Cerrar menú">
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                </button>
+                            </div>
                             <div class="ed-popover-section-label">Tu cuenta</div>
                             <button type="button" class="ed-popover-item" onclick="document.getElementById('header-utilities-popover')?.hidePopover?.(); if(window.openStudentProfileModal){window.openStudentProfileModal();}">
                                 <span class="ed-popover-item-left">
@@ -1355,10 +1377,10 @@
                             <div class="ed-popover-divider"></div>
                             <div class="ed-popover-section-label">Herramientas</div>
 
-                            <button type="button" class="ed-popover-item" id="btn-header-voice" title="Piper Neural TTS (es_MX / en_US Activo)">
+                            <button type="button" class="ed-popover-item" id="btn-header-voice" title="Voz Neural Piper TTS (es_MX / en_US con prosodia natural)">
                                 <span class="ed-popover-item-left">
                                     <i class="fa-solid fa-volume-high" style="color:#0284c7;" aria-hidden="true"></i>
-                                    <span>Voz Neural Piper TTS<span class="ed-popover-item-sub">Pronunciación nativa activa</span></span>
+                                    <span>Voz Neural Piper TTS<span class="ed-popover-item-sub">es_MX / en_US con pausas naturales</span></span>
                                 </span>
                                 <span class="voice-status-dot" style="position:static; width:9px; height:9px; border-radius:50%; background:#10b981; display:inline-block;"></span>
                             </button>
@@ -1565,27 +1587,41 @@
                             </div>
                         </div>
 
-                        <!-- MCER Level Filter Bar (84 Clases Modulares · A1–B2 + C1–C2) -->
+                        <!-- MCER Level Compact Selector (solo nivel actual visible; otros niveles colapsados) -->
                         <div class="ed-units-toolbar-row" style="margin-bottom:20px;">
-                            <div class="ed-category-filter-bar" id="mcer-level-filter-bar">
-                                <button class="ed-filter-chip active" data-mcer-level="all">
-                                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Tronco A1–B2 (72 clases)
+                            <div id="mcer-level-compact-bar" class="mcer-level-compact-bar">
+                                <div class="mcer-current-level-summary">
+                                    <span id="mcer-current-level-badge" class="mcer-current-level-pill">
+                                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Nivel actual: A1 · Foundations
+                                    </span>
+                                    <span id="mcer-current-level-hint" class="mcer-current-level-hint">Enfocado en tu nivel actual</span>
+                                </div>
+                                <button type="button" id="btn-toggle-other-levels" class="mcer-toggle-levels-btn" aria-expanded="false" aria-controls="mcer-other-levels-panel">
+                                    <span>Otros niveles</span>
+                                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                                 </button>
-                                <button class="ed-filter-chip" data-mcer-level="A1">
-                                    <span class="cat-dot" style="background:#10b981;"></span> A1 · Foundations (20)
-                                </button>
-                                <button class="ed-filter-chip" data-mcer-level="A2">
-                                    <span class="cat-dot" style="background:#0284c7;"></span> A2 · Waystage (20)
-                                </button>
-                                <button class="ed-filter-chip" data-mcer-level="B1">
-                                    <span class="cat-dot" style="background:#f59e0b;"></span> B1 · Threshold (16)
-                                </button>
-                                <button class="ed-filter-chip" data-mcer-level="B2">
-                                    <span class="cat-dot" style="background:#8b5cf6;"></span> B2 · Vantage (16)
-                                </button>
-                                <button class="ed-filter-chip" data-mcer-level="C1-C2">
-                                    <span class="cat-dot" style="background:#ec4899;"></span> C1–C2 · Mastery (12)
-                                </button>
+                            </div>
+                            <div id="mcer-other-levels-panel" class="mcer-other-levels-panel" hidden>
+                                <div class="ed-category-filter-bar" id="mcer-level-filter-bar">
+                                    <button class="ed-filter-chip" data-mcer-level="all">
+                                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Tronco A1–B2 (72 clases)
+                                    </button>
+                                    <button class="ed-filter-chip active" data-mcer-level="A1">
+                                        <span class="cat-dot" style="background:#10b981;"></span> A1 · Foundations (20)
+                                    </button>
+                                    <button class="ed-filter-chip" data-mcer-level="A2">
+                                        <span class="cat-dot" style="background:#0284c7;"></span> A2 · Waystage (20)
+                                    </button>
+                                    <button class="ed-filter-chip" data-mcer-level="B1">
+                                        <span class="cat-dot" style="background:#f59e0b;"></span> B1 · Threshold (16)
+                                    </button>
+                                    <button class="ed-filter-chip" data-mcer-level="B2">
+                                        <span class="cat-dot" style="background:#8b5cf6;"></span> B2 · Vantage (16)
+                                    </button>
+                                    <button class="ed-filter-chip" data-mcer-level="C1-C2">
+                                        <span class="cat-dot" style="background:#ec4899;"></span> C1–C2 · Mastery (12)
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
@@ -2486,7 +2522,7 @@
                     <button type="button" id="btn-academic-listen-lesson" class="stemos-listen-lesson-btn" aria-label="Escuchar lección en Modo Audio">
                         <i class="fa-solid fa-headphones" aria-hidden="true"></i> <span>Escuchar lección</span>
                     </button>
-                    <button class="modal-close" id="academic-modal-close" aria-label="Cerrar"><i class="fa-solid fa-xmark"
+                    <button class="modal-close stemos-close-btn-red" id="academic-modal-close" aria-label="Cerrar"><i class="fa-solid fa-xmark"
                             aria-hidden="true"></i></button>
                 </div>
             </div>
@@ -2630,7 +2666,7 @@
                                 </button>
                             </div>
                         </details>
-                        <button class="modal-close" id="mcer-unit-close" aria-label="Cerrar" style="min-width:44px; min-height:44px;"><i class="fa-solid fa-xmark"></i></button>
+                        <button class="modal-close stemos-close-btn-red" id="mcer-unit-close" aria-label="Cerrar" style="min-width:44px; min-height:44px;"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                 </div>
                 <div class="academic-header-info" style="margin-top:6px; width:100%;">
@@ -4270,8 +4306,8 @@
                         </div>
                     </div>
                 </div>
-                <button type="button" onclick="closeStudentProfileModal()" style="background: #f1f5f9; border: 1px solid #e2e8f0; color: #64748b; font-size: 1.1rem; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;">
-                    <i class="fa-solid fa-xmark"></i>
+                <button type="button" class="stemos-close-btn-red" id="btn-close-student-profile" onclick="closeStudentProfileModal()" aria-label="Cerrar perfil">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -4496,7 +4532,7 @@
     <div id="duo-runner-overlay" class="duo-runner-overlay" role="dialog" aria-modal="true" aria-label="Lección Interactiva stemOS" style="display: none;">
         <!-- Top Bar with Close, Animated Progress, Live XP & Visual Hearts -->
         <header class="duo-runner-topbar">
-            <button type="button" class="duo-runner-close-btn" id="btn-duo-runner-close" onclick="window.closeDuoLessonRunner()" aria-label="Exit Lesson">
+            <button type="button" class="duo-runner-close-btn stemos-close-btn-red" id="btn-duo-runner-close" onclick="window.closeDuoLessonRunner()" aria-label="Exit Lesson">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <div class="duo-runner-progress-wrap">
@@ -4558,7 +4594,7 @@
                 <h3 class="wmd-title" id="wmd-title">OT/ICS Zero-Trust Architecture</h3>
                 <div class="wmd-subtitle" id="wmd-subtitle">Arquitectura Zero-Trust en OT/ICS y Redes Aisladas</div>
             </div>
-            <button type="button" class="wmd-close-btn" id="wmd-btn-close" onclick="window.closeCareerDrawer && window.closeCareerDrawer()" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" class="wmd-close-btn stemos-close-btn-red" id="wmd-btn-close" onclick="window.closeCareerDrawer && window.closeCareerDrawer()" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
         <div class="wmd-stats-grid">
@@ -4624,7 +4660,7 @@
                 <button type="button" id="btn-audio-toggle-expand" class="stemos-audio-expand-btn" aria-expanded="false" aria-controls="stemos-audio-expanded-sheet">
                     <i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i> <span>Controles</span>
                 </button>
-                <button type="button" id="btn-audio-close-dock" class="stemos-audio-close-btn" aria-label="Cerrar reproductor de audio">
+                <button type="button" id="btn-audio-close-dock" class="stemos-audio-close-btn stemos-close-btn-red" aria-label="Cerrar reproductor de audio" title="Cerrar reproductor de audio">
                     <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </div>
@@ -4637,7 +4673,10 @@
             </div>
 
             <div class="stemos-audio-now-playing">
-                <div id="stemos-audio-track-label" class="stemos-audio-track-label">Modo Audio</div>
+                <div class="stemos-audio-track-row">
+                    <div id="stemos-audio-track-label" class="stemos-audio-track-label">Modo Audio</div>
+                    <span id="stemos-audio-quiz-badge" class="stemos-audio-quiz-pending-badge">Quiz pendiente</span>
+                </div>
                 <h4 id="stemos-audio-lesson-title" class="stemos-audio-lesson-heading">Selecciona una lección</h4>
                 <div id="stemos-audio-segment-label" class="stemos-audio-seg-pill">Lectura</div>
                 <p id="stemos-audio-segment-preview" class="stemos-audio-seg-preview"></p>
@@ -4651,6 +4690,13 @@
                     <span id="stemos-audio-time-current">0:00</span>
                     <span id="stemos-audio-time-total">0:00</span>
                 </div>
+                <div class="stemos-audio-coverage-row">
+                    <span id="stemos-audio-coverage-label">Escucha verificada: 0%</span>
+                    <button type="button" id="btn-audio-jump-missing" class="stemos-audio-missing-btn" style="display:none;">
+                        <i class="fa-solid fa-forward" aria-hidden="true"></i> Escuchar parte faltante
+                    </button>
+                </div>
+                <div id="stemos-audio-segments-map" class="stemos-audio-segments-map" aria-label="Mapa de segmentos escuchados"></div>
             </div>
 
             <div class="stemos-audio-controls-main">
@@ -4685,6 +4731,7 @@
             </div>
 
             <p id="stemos-audio-status-note" class="stemos-audio-status-note"></p>
+            <div id="stemos-audio-dock-todo" class="stemos-audio-dock-todo"></div>
         </div>
     </section>
 

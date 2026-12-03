@@ -78,6 +78,10 @@
       };
 
       window.speechSynthesis.cancel = function () {
+        if (result.getActiveSource && result.getActiveSource() === 'audio_mode') {
+          originalCancel();
+          return;
+        }
         result.stop();
         originalCancel();
       };
@@ -86,12 +90,43 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  // Perfiles de voz Piper TTS de mayor naturalidad disponibles y prosodia calibrada.
+  // Nota: La voz "Helio" de Muse no cuenta con acceso público ni licencia en stemOS,
+  // por lo que se utilizan las voces Piper de mayor fidelidad disponibles (es_MX-claude-high / en_US-lessac-high)
+  // con parámetros de prosodia natural y pausas calibradas.
+  const VOICE_PROFILES = {
+    es: {
+      lang: 'es-MX',
+      piperVoice: 'es_MX-claude-high',
+      fallbackPiperVoices: ['es_MX-ald-medium', 'es_ES-davefx-medium'],
+      lengthScale: 1.05,
+      noiseScale: 0.667,
+      noiseW: 0.8,
+      sentenceSilence: 0.38,
+      webSpeechRateFactor: 0.96
+    },
+    en: {
+      lang: 'en-US',
+      piperVoice: 'en_US-lessac-high',
+      fallbackPiperVoices: ['en_US-lessac-medium', 'en_US-libritts-high'],
+      lengthScale: 1.04,
+      noiseScale: 0.667,
+      noiseW: 0.8,
+      sentenceSilence: 0.35,
+      webSpeechRateFactor: 0.96
+    }
+  };
+
   // Config & State
   const audioBlobCache = new Map();
   let currentAudio = null;
+  let persistentAudioEl = null;
+  let activeBlobUrl = null;
   let currentSessionId = 0;
   let isPlaying = false;
   let isPiperActive = true;
+  let activeSource = 'inline';
+  let prosodyPauseTimer = null;
 
   // Static pre-rendered cleanroom audio for instantaneous zero-latency playback (Piper Neural Lessac High)
   const STATIC_AUDIO_MAP = {
@@ -689,16 +724,110 @@
     return null;
   }
 
+  function getVoiceProfile(lang = 'en-US') {
+    return String(lang || '').toLowerCase().startsWith('es') ? VOICE_PROFILES.es : VOICE_PROFILES.en;
+  }
+
+  function prepareNaturalSpeech(text, lang = 'en-US') {
+    const base = cleanText(text);
+    if (!base) return '';
+    const isEs = String(lang || '').toLowerCase().startsWith('es');
+    let out = base
+      .replace(/[·•●]/g, ', ')
+      .replace(/\s*[—–]\s*/g, ', ')
+      .replace(/\s+\/\s+/g, isEs ? ' o ' : ' or ')
+      .replace(/\be\.g\.\s*/gi, isEs ? 'por ejemplo, ' : 'for example, ')
+      .replace(/\bi\.e\.\s*/gi, isEs ? 'es decir, ' : 'that is, ')
+      .replace(/\betc\.(?!\w)/gi, isEs ? 'etcétera.' : 'etcetera.')
+      .replace(/\bvs\.\s*/gi, isEs ? 'contra ' : 'versus ')
+      .replace(/:\s+/g, ': ')
+      .replace(/\(\s*/g, ', ')
+      .replace(/\s*\)/g, ', ')
+      .replace(/,\s*,+/g, ',')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (out && !/[.!?]$/.test(out)) {
+      out += '.';
+    }
+    return out;
+  }
+
+  function splitIntoProsodyPhrases(text, lang = 'en-US') {
+    const natural = prepareNaturalSpeech(text, lang);
+    if (!natural) return [];
+    const rawParts = natural.match(/[^.!?;:—]+[.!?;:—]?/g) || [natural];
+    const phrases = [];
+    for (let i = 0; i < rawParts.length; i++) {
+      const part = rawParts[i].trim();
+      if (!part || /^[,.\s]+$/.test(part)) continue;
+      const lastChar = part.slice(-1);
+      let pauseMs = 180;
+      let pitchHint = 1.0;
+      if (lastChar === '?') {
+        pauseMs = 420;
+        pitchHint = 1.03;
+      } else if (lastChar === '!') {
+        pauseMs = 420;
+        pitchHint = 1.02;
+      } else if (lastChar === '.') {
+        pauseMs = 340;
+        pitchHint = 0.99;
+      } else if (lastChar === ';' || lastChar === ':' || lastChar === '—') {
+        pauseMs = 240;
+        pitchHint = 1.0;
+      }
+      phrases.push({ text: part, pauseMs, pitchHint });
+    }
+    return phrases;
+  }
+
+  function getAudioElement() {
+    if (typeof Audio === 'undefined') return null;
+    if (!persistentAudioEl) {
+      persistentAudioEl = new Audio();
+      persistentAudioEl.preload = 'auto';
+      try { persistentAudioEl.preservesPitch = true; } catch (_) {}
+    }
+    return persistentAudioEl;
+  }
+
+  function unlockAudio() {
+    const el = getAudioElement();
+    if (!el) return false;
+    try {
+      el.preload = 'auto';
+      el.preservesPitch = true;
+    } catch (_) {}
+    return true;
+  }
+
+  function clearProsodyTimer() {
+    if (prosodyPauseTimer) {
+      clearTimeout(prosodyPauseTimer);
+      prosodyPauseTimer = null;
+    }
+  }
+
   function stop() {
     currentSessionId++;
     isPlaying = false;
+    activeSource = 'inline';
+    clearProsodyTimer();
     if (currentAudio) {
       try {
+        currentAudio.onplay = null;
+        currentAudio.onended = null;
+        currentAudio.onerror = null;
         currentAudio.pause();
         currentAudio.currentTime = 0;
-        currentAudio.src = '';
+        currentAudio.removeAttribute('src');
+        currentAudio.load();
       } catch (_) {}
       currentAudio = null;
+    }
+    if (activeBlobUrl && typeof URL !== 'undefined' && URL.revokeObjectURL) {
+      try { URL.revokeObjectURL(activeBlobUrl); } catch (_) {}
+      activeBlobUrl = null;
     }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
@@ -709,6 +838,12 @@
         }
       } catch (_) {}
     }
+  }
+
+  function stopInline() {
+    if (activeSource === 'audio_mode') return false;
+    stop();
+    return true;
   }
 
   // Pre-load and rank Neural Voices for Web Speech API fallback
@@ -728,78 +863,128 @@
     }
   }
 
+  function isRoboticVoiceName(name) {
+    return /\b(espeak|festival|mbrola|compact)\b/i.test(String(name || ''));
+  }
+
   function getBestNeuralVoice(lang = 'en-US', voicesList = null) {
     if (!voicesList) refreshVoices();
     const voices = Array.isArray(voicesList) ? voicesList : cachedVoices;
     if (!voices || voices.length === 0) return null;
 
     const normalizedLang = String(lang || 'en-US').toLowerCase();
-    if (normalizedLang.startsWith('es')) {
+    const isTargetEs = normalizedLang.startsWith('es');
+    const langMatches = voices.filter(v => {
+      if (!v || !v.lang) return false;
+      const vl = v.lang.toLowerCase();
+      return isTargetEs ? vl.startsWith('es') : (vl === 'en-us' || vl.startsWith('en'));
+    });
+    if (langMatches.length === 0) return null;
+
+    const nonRobotic = langMatches.filter(v => !isRoboticVoiceName(v.name));
+    const pool = nonRobotic.length > 0 ? nonRobotic : langMatches;
+
+    if (isTargetEs) {
       const esPriorities = [
-        'Natural', 'Neural', 'Google español', 'Paulina', 'Sabina', 'Monica', 'Helena', 'Raul', 'Jorge', 'Dalia', 'es-MX', 'es-US', 'es-419', 'es-ES'
+        'Dalia', 'Jorge', 'Sabina', 'Natural', 'Neural', 'Google español',
+        'Paulina', 'Mónica', 'Monica', 'Helena', 'Raul', 'es-MX', 'es-US', 'es-419', 'es-ES'
       ];
       for (const kw of esPriorities) {
-        const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es') && (v.name.includes(kw) || v.lang.toLowerCase().includes(kw.toLowerCase())));
+        const match = pool.find(v => (v.name && v.name.includes(kw)) || (v.lang && v.lang.toLowerCase().includes(kw.toLowerCase())));
         if (match) return match;
       }
-      return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es')) || null;
+      return pool[0] || null;
     }
 
-    // Explicit priority for high-definition natural neural voices, rejecting robotic defaults
     const priorityKeywords = [
-      'Natural', 'Neural', 'Google US English', 'Samantha', 'Ava', 'Jenny', 'Guy', 'Aria', 'Siri', 'en-US'
+      'Aria', 'Jenny', 'Guy', 'Natural', 'Neural', 'Google US English',
+      'Samantha', 'Ava', 'Siri', 'en-US'
     ];
     for (const kw of priorityKeywords) {
-      const match = voices.find(v => (v.lang && (v.lang === 'en-US' || v.lang.startsWith('en'))) && v.name.includes(kw));
+      const match = pool.find(v => (v.name && v.name.includes(kw)) || (v.lang && v.lang.toLowerCase() === kw.toLowerCase()));
       if (match) return match;
     }
-    return voices.find(v => v.lang === 'en-US' || (v.lang && v.lang.startsWith('en')));
+    return pool[0] || null;
   }
 
   /**
-   * Speak using Native Web Speech API (High-Fidelity Natural Voice Fallback)
+   * Speak using Native Web Speech API with prosodic phrasing & natural pauses
    */
   function speakSystemDefault(text, options = {}) {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       if (options.onEnd) options.onEnd();
       return;
     }
+    const lang = options.lang || 'en-US';
+    const profile = getVoiceProfile(lang);
+    const phrases = splitIntoProsodyPhrases(text, lang);
+    if (!phrases.length) {
+      if (options.onEnd) options.onEnd();
+      return;
+    }
+
+    const sessionId = options.sessionId || currentSessionId;
     try {
+      clearProsodyTimer();
       if (window.STEMOS_NATIVE_CANCEL) {
         window.STEMOS_NATIVE_CANCEL();
       } else {
         window.speechSynthesis.cancel();
       }
 
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance._isNativeFallback = true;
-      utterance.lang = options.lang || 'en-US';
-      const activeSpeed = options.speed || getSpeed() || 0.85;
-      utterance.rate = activeSpeed; // Slow, clear pedagogical speech
-      utterance.pitch = 1.0;
+      const baseSpeed = options.speed || getSpeed() || 0.85;
+      const calibratedRate = Math.max(0.65, Math.min(1.65, baseSpeed * profile.webSpeechRateFactor));
+      const bestVoice = getBestNeuralVoice(lang);
+      let phraseIdx = 0;
 
-      const bestVoice = getBestNeuralVoice(utterance.lang);
-      if (bestVoice) utterance.voice = bestVoice;
+      const speakNextPhrase = () => {
+        if (sessionId !== currentSessionId) return;
+        if (phraseIdx >= phrases.length) {
+          isPlaying = false;
+          if (options.onEnd) options.onEnd();
+          return;
+        }
+        const ph = phrases[phraseIdx];
+        const utterance = new SpeechSynthesisUtterance(ph.text);
+        utterance._isNativeFallback = true;
+        utterance.lang = lang;
+        utterance.rate = calibratedRate;
+        utterance.pitch = ph.pitchHint || 1.0;
+        if (bestVoice) utterance.voice = bestVoice;
 
-      utterance.onstart = () => {
-        isPlaying = true;
-        if (options.onStart) options.onStart();
-      };
-      utterance.onend = () => {
-        isPlaying = false;
-        if (options.onEnd) options.onEnd();
-      };
-      utterance.onerror = (e) => {
-        isPlaying = false;
-        if (options.onError) options.onError(e);
-        else if (options.onEnd) options.onEnd();
+        utterance.onstart = () => {
+          if (sessionId !== currentSessionId) return;
+          isPlaying = true;
+          if (phraseIdx === 0 && options.onStart) options.onStart();
+        };
+
+        utterance.onend = () => {
+          if (sessionId !== currentSessionId) return;
+          phraseIdx++;
+          if (phraseIdx >= phrases.length) {
+            isPlaying = false;
+            if (options.onEnd) options.onEnd();
+            return;
+          }
+          const pauseMs = Math.max(80, Math.round(ph.pauseMs / Math.max(0.75, baseSpeed)));
+          prosodyPauseTimer = setTimeout(speakNextPhrase, pauseMs);
+        };
+
+        utterance.onerror = (e) => {
+          if (sessionId !== currentSessionId) return;
+          isPlaying = false;
+          if (options.onError) options.onError(e);
+          else if (options.onEnd) options.onEnd();
+        };
+
+        if (window.STEMOS_NATIVE_SPEAK) {
+          window.STEMOS_NATIVE_SPEAK(utterance);
+        } else {
+          window.speechSynthesis.speak(utterance);
+        }
       };
 
-      if (window.STEMOS_NATIVE_SPEAK) {
-        window.STEMOS_NATIVE_SPEAK(utterance);
-      } else {
-        window.speechSynthesis.speak(utterance);
-      }
+      speakNextPhrase();
     } catch (err) {
       console.warn('[stemOS TTS] Web Speech fallback error:', err);
       isPlaying = false;
@@ -808,7 +993,7 @@
   }
 
   /**
-   * Primary entry point: Piper Neural PRO TTS with multi-speed (0.8x, 1.0x, 1.2x)
+   * Primary entry point: Piper Neural PRO TTS (es_MX-claude-high / en_US-lessac-high) with natural prosody
    */
   async function speak(text, options = {}) {
     const cleaned = cleanText(text);
@@ -816,39 +1001,44 @@
 
     stop();
     const sessionId = currentSessionId;
+    activeSource = options.source || 'inline';
     const speed = options.speed || getSpeed() || 0.85;
     const lang = options.lang || 'en-US';
-    const voice = options.voice || 'en_US-lessac-medium';
-
-    // When Spanish is requested without an explicit Spanish Piper voice, use Spanish Web Speech directly
-    // instead of English pre-rendered assets or English Piper streams.
-    if (String(lang).toLowerCase().startsWith('es') && !String(options.voice || '').toLowerCase().startsWith('es_')) {
-      speakSystemDefault(cleaned, { ...options, lang: lang, speed: speed });
-      return;
-    }
+    const profile = getVoiceProfile(lang);
+    const voice = options.voice || profile.piperVoice;
+    const naturalText = prepareNaturalSpeech(cleaned, lang) || cleaned;
 
     // 1. Check Piper Neural High-Fidelity Static Pre-Rendered Audio (Highest Priority)
     const staticAudioUrl = getStaticAudioUrl(cleaned);
     if (staticAudioUrl) {
-      playAudioUrl(staticAudioUrl, sessionId, { ...options, speed: speed, rawText: cleaned });
+      playAudioUrl(staticAudioUrl, sessionId, { ...options, lang, speed, rawText: naturalText });
       return;
     }
 
     // 2. Check in-memory audio blob cache for instant replay
-    const cacheKey = `${voice}_${speed}_${cleaned}`;
+    const cacheKey = `${lang}_${voice}_${speed}_${naturalText}`;
     if (audioBlobCache.has(cacheKey)) {
       try {
-        const cachedUrl = audioBlobCache.get(cacheKey);
-        playAudioUrl(cachedUrl, sessionId, { ...options, speed: speed, rawText: cleaned });
+        const cachedBlob = audioBlobCache.get(cacheKey);
+        const playTarget = (typeof Blob !== 'undefined' && cachedBlob instanceof Blob)
+          ? URL.createObjectURL(cachedBlob)
+          : cachedBlob;
+        playAudioUrl(playTarget, sessionId, {
+          ...options,
+          lang,
+          speed,
+          rawText: naturalText,
+          ownsBlobUrl: typeof Blob !== 'undefined' && cachedBlob instanceof Blob
+        });
         return;
       } catch (_) {}
     }
 
-    // 3. Attempt Piper Neural TTS from Mini PC Edge Gateway (/api/tts)
+    // 3. Attempt Piper Neural TTS from Mini PC / Cloudflare Edge Gateway (/api/tts)
     if (isPiperActive && typeof fetch === 'function') {
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 2500);
+        const timeout = setTimeout(() => controller.abort(), 3000);
 
         const endpoint = getMiniPCEndpoint();
         const response = await fetch(endpoint, {
@@ -858,12 +1048,16 @@
             'Accept': 'audio/wav, audio/mpeg, audio/*'
           },
           body: JSON.stringify({
-            input: cleaned,
-            text: cleaned,
+            input: naturalText,
+            text: naturalText,
             model: 'piper-neural',
             voice: voice,
             speed: speed,
-            lang: lang
+            lang: lang,
+            length_scale: profile.lengthScale,
+            noise_scale: profile.noiseScale,
+            noise_w: profile.noiseW,
+            sentence_silence: profile.sentenceSilence
           }),
           signal: controller.signal
         });
@@ -876,39 +1070,90 @@
             const blob = await response.blob();
             if (blob && blob.size > 256) {
               if (sessionId !== currentSessionId) return; // Stale session
+              audioBlobCache.set(cacheKey, blob);
               const audioUrl = URL.createObjectURL(blob);
-              audioBlobCache.set(cacheKey, audioUrl);
-              playAudioUrl(audioUrl, sessionId, { ...options, speed: speed, rawText: cleaned });
+              playAudioUrl(audioUrl, sessionId, {
+                ...options,
+                lang,
+                speed,
+                rawText: naturalText,
+                ownsBlobUrl: true
+              });
               return;
             }
           }
         }
       } catch (err) {
-        // Fall through to progressive edge stream
+        // Fall through to progressive edge stream or prosodic Web Speech
       }
     }
 
-    // 3b. Progressive High-Fidelity Neural / Piper Audio Stream (Bypasses robotic browser TTS)
-    if (typeof Audio !== 'undefined' && cleaned.length < 500) {
+    // 3b. Progressive High-Fidelity Neural / Piper Audio Stream (only if Edge stream returns audio; fallback handled in onerror)
+    if (typeof Audio !== 'undefined' && naturalText.length < 480) {
       try {
-        const edgeStreamUrl = `/api/tts?text=${encodeURIComponent(cleaned)}&voice=${encodeURIComponent(voice)}&speed=${encodeURIComponent(speed)}`;
-        playAudioUrl(edgeStreamUrl, sessionId, { ...options, speed: speed, rawText: cleaned });
+        const edgeStreamUrl = `/api/tts?text=${encodeURIComponent(naturalText)}&lang=${encodeURIComponent(lang)}&voice=${encodeURIComponent(voice)}&speed=${encodeURIComponent(speed)}&length_scale=${encodeURIComponent(profile.lengthScale)}&sentence_silence=${encodeURIComponent(profile.sentenceSilence)}`;
+        playAudioUrl(edgeStreamUrl, sessionId, { ...options, lang, speed, rawText: naturalText });
         return;
       } catch (_) {}
     }
 
-    // 4. Fallback to Natural Neural Web Speech API (Offline only, no robotic defaults)
+    // 4. Fallback to Natural Neural Web Speech API with prosody & pauses
     if (sessionId === currentSessionId) {
-      speakSystemDefault(cleaned, { ...options, speed: speed });
+      speakSystemDefault(naturalText, { ...options, lang, speed, sessionId });
     }
+  }
+
+  async function prefetch(text, options = {}) {
+    const cleaned = cleanText(text);
+    if (!cleaned || typeof fetch !== 'function' || !isPiperActive) return false;
+    const lang = options.lang || 'en-US';
+    if (getStaticAudioUrl(cleaned)) return true;
+    const speed = options.speed || getSpeed() || 0.85;
+    const profile = getVoiceProfile(lang);
+    const voice = options.voice || profile.piperVoice;
+    const naturalText = prepareNaturalSpeech(cleaned, lang) || cleaned;
+    const cacheKey = `${lang}_${voice}_${speed}_${naturalText}`;
+    if (audioBlobCache.has(cacheKey)) return true;
+    try {
+      const response = await fetch(getMiniPCEndpoint(), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'audio/wav, audio/mpeg, audio/*'
+        },
+        body: JSON.stringify({
+          input: naturalText,
+          text: naturalText,
+          model: 'piper-neural',
+          voice: voice,
+          speed: speed,
+          lang: lang,
+          length_scale: profile.lengthScale,
+          noise_scale: profile.noiseScale,
+          noise_w: profile.noiseW,
+          sentence_silence: profile.sentenceSilence
+        })
+      });
+      if (response.ok) {
+        const ct = response.headers.get('content-type') || '';
+        if (ct.includes('audio') || ct.includes('octet-stream')) {
+          const blob = await response.blob();
+          if (blob && blob.size > 256) {
+            audioBlobCache.set(cacheKey, blob);
+            return true;
+          }
+        }
+      }
+    } catch (_) {}
+    return false;
   }
 
   async function playAudioUrl(url, sessionId, options = {}) {
     let playUrl = url;
-    let isBlobUrl = false;
+    let isBlobUrl = Boolean(options.ownsBlobUrl);
 
     // Check if available in offline CacheStorage
-    if (typeof window !== 'undefined' && 'caches' in window) {
+    if (typeof window !== 'undefined' && 'caches' in window && !isBlobUrl) {
       try {
         const cachedResponse = await caches.match(url);
         if (cachedResponse) {
@@ -922,15 +1167,20 @@
     }
 
     if (sessionId !== currentSessionId) {
-      if (isBlobUrl) URL.revokeObjectURL(playUrl);
+      if (isBlobUrl && typeof URL !== 'undefined') URL.revokeObjectURL(playUrl);
       return;
     }
 
-    const audio = new Audio(playUrl);
+    // Reuse persistent user-blessed HTML5 <audio> element (background playback safe on mobile/iOS)
+    const audio = getAudioElement() || new Audio();
+    if (activeBlobUrl && activeBlobUrl !== playUrl && typeof URL !== 'undefined') {
+      try { URL.revokeObjectURL(activeBlobUrl); } catch (_) {}
+    }
+    activeBlobUrl = isBlobUrl ? playUrl : null;
     currentAudio = audio;
     const playbackSpeed = options.speed || getSpeed() || 0.85;
 
-    // Set playback rate & preserve pitch to avoid robotic distortion
+    audio.src = playUrl;
     try {
       audio.playbackRate = playbackSpeed;
       audio.preservesPitch = true;
@@ -939,7 +1189,6 @@
     audio.onplay = () => {
       if (sessionId !== currentSessionId) {
         audio.pause();
-        if (isBlobUrl) URL.revokeObjectURL(playUrl);
         return;
       }
       isPlaying = true;
@@ -951,7 +1200,10 @@
     };
 
     audio.onended = () => {
-      if (isBlobUrl) URL.revokeObjectURL(playUrl);
+      if (activeBlobUrl === playUrl && typeof URL !== 'undefined') {
+        try { URL.revokeObjectURL(playUrl); } catch (_) {}
+        activeBlobUrl = null;
+      }
       if (sessionId !== currentSessionId) return;
       isPlaying = false;
       currentAudio = null;
@@ -959,32 +1211,47 @@
     };
 
     audio.onerror = (e) => {
-      if (isBlobUrl) URL.revokeObjectURL(playUrl);
-      console.warn('[stemOS TTS] Audio play error, falling down to natural voice:', e);
+      if (activeBlobUrl === playUrl && typeof URL !== 'undefined') {
+        try { URL.revokeObjectURL(playUrl); } catch (_) {}
+        activeBlobUrl = null;
+      }
+      console.warn('[stemOS TTS] Audio play error, falling down to natural prosody voice:', e);
       if (sessionId !== currentSessionId) return;
       currentAudio = null;
-      speakSystemDefault(options.rawText || '', options);
+      speakSystemDefault(options.rawText || '', { ...options, sessionId });
     };
 
     const playPromise = audio.play();
     if (playPromise !== undefined) {
       playPromise.catch((err) => {
-        console.warn('[stemOS TTS] Audio play promise rejected, falling down to natural voice:', err);
+        console.warn('[stemOS TTS] Audio play promise rejected, falling down to natural prosody voice:', err);
         if (sessionId === currentSessionId) {
-          if (isBlobUrl) URL.revokeObjectURL(playUrl);
+          if (activeBlobUrl === playUrl && typeof URL !== 'undefined') {
+            try { URL.revokeObjectURL(playUrl); } catch (_) {}
+            activeBlobUrl = null;
+          }
           currentAudio = null;
-          speakSystemDefault(options.rawText || '', options);
+          speakSystemDefault(options.rawText || '', { ...options, sessionId });
         }
       });
     }
   }
 
   return {
-    version: '1.4.0',
-    engine: 'Piper Neural PRO TTS (High Fidelity) + Multi-Speed (0.8x/1.0x/1.2x)',
+    version: '1.5.0',
+    engine: 'Piper Neural PRO TTS (es_MX-claude-high / en_US-lessac-high) + Natural Prosody',
+    VOICE_PROFILES: VOICE_PROFILES,
+    getVoiceProfile: getVoiceProfile,
+    prepareNaturalSpeech: prepareNaturalSpeech,
+    splitIntoProsodyPhrases: splitIntoProsodyPhrases,
     cleanText: cleanText,
     speak: speak,
+    prefetch: prefetch,
     stop: stop,
+    stopInline: stopInline,
+    unlockAudio: unlockAudio,
+    getActiveSource: () => activeSource,
+    getAudioElement: getAudioElement,
     setSpeed: setSpeed,
     getSpeed: getSpeed,
     getBestNeuralVoice: getBestNeuralVoice,
@@ -993,7 +1260,10 @@
     MCER_STATIC_AUDIO: MCER_STATIC_AUDIO,
     getMcerAudioList: () => Array.from(new Set(Object.values(MCER_STATIC_AUDIO))),
     clearCache: () => {
-      audioBlobCache.forEach(url => URL.revokeObjectURL(url));
+      if (activeBlobUrl && typeof URL !== 'undefined') {
+        try { URL.revokeObjectURL(activeBlobUrl); } catch (_) {}
+        activeBlobUrl = null;
+      }
       audioBlobCache.clear();
     }
   };

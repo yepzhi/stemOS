@@ -240,7 +240,7 @@ function fallbackGeminiChat(res, bodyData) {
  * Handle Piper Neural TTS on Mini PC Edge
  */
 function handlePiperTTS(req, res, parsedUrl) {
-    function processRequest(text, voice, speed) {
+    function processRequest(text, voice, speed, prosody = {}) {
         if (!text || !text.trim()) {
             res.writeHead(400, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'Missing text parameter' }));
@@ -275,7 +275,7 @@ function handlePiperTTS(req, res, parsedUrl) {
             }
         }
 
-        // Proxy to local Piper HTTP daemon (port 5000)
+        // Proxy to local Piper HTTP daemon (port 5000) with natural prosody parameters
         let piperHost = '127.0.0.1';
         let piperPort = 5000;
         try {
@@ -284,10 +284,31 @@ function handlePiperTTS(req, res, parsedUrl) {
             piperPort = parseInt(pUrl.port || '5000', 10);
         } catch (_) { }
 
+        const qs = new URLSearchParams({ text: cleanedText });
+        if (voice) qs.set('voice', String(voice).slice(0, 64));
+        const lang = prosody.lang || '';
+        const isEs = String(lang).toLowerCase().startsWith('es');
+        const ls = Number.isFinite(Number(prosody.length_scale))
+            ? Math.max(0.6, Math.min(1.8, Number(prosody.length_scale)))
+            : (isEs ? 1.05 : 1.04);
+        const ns = Number.isFinite(Number(prosody.noise_scale))
+            ? Math.max(0.1, Math.min(1.2, Number(prosody.noise_scale)))
+            : 0.667;
+        const nw = Number.isFinite(Number(prosody.noise_w))
+            ? Math.max(0.1, Math.min(1.2, Number(prosody.noise_w)))
+            : 0.8;
+        const ss = Number.isFinite(Number(prosody.sentence_silence))
+            ? Math.max(0, Math.min(1.5, Number(prosody.sentence_silence)))
+            : (isEs ? 0.38 : 0.35);
+        qs.set('length_scale', String(ls));
+        qs.set('noise_scale', String(ns));
+        qs.set('noise_w', String(nw));
+        qs.set('sentence_silence', String(ss));
+
         const piperReq = http.request({
             hostname: piperHost,
             port: piperPort,
-            path: `/?text=${encodeURIComponent(cleanedText)}`,
+            path: `/?${qs.toString()}`,
             method: 'GET',
             timeout: 2500
         }, (piperRes) => {
@@ -331,25 +352,44 @@ function handlePiperTTS(req, res, parsedUrl) {
 
     if (req.method === 'GET') {
         const text = parsedUrl.searchParams.get('text') || parsedUrl.searchParams.get('input') || '';
-        const voice = parsedUrl.searchParams.get('voice') || 'en_US-lessac-medium';
+        const lang = parsedUrl.searchParams.get('lang') || 'en-US';
+        const defaultVoice = lang.toLowerCase().startsWith('es') ? 'es_MX-claude-high' : 'en_US-lessac-high';
+        const voice = parsedUrl.searchParams.get('voice') || defaultVoice;
         const speed = parseFloat(parsedUrl.searchParams.get('speed') || '0.93');
-        processRequest(text, voice, speed);
+        processRequest(text, voice, speed, {
+            lang,
+            length_scale: parsedUrl.searchParams.get('length_scale'),
+            noise_scale: parsedUrl.searchParams.get('noise_scale'),
+            noise_w: parsedUrl.searchParams.get('noise_w'),
+            sentence_silence: parsedUrl.searchParams.get('sentence_silence')
+        });
     } else if (req.method === 'POST') {
         let body = '';
         req.on('data', chunk => body += chunk);
         req.on('end', () => {
             let text = '';
-            let voice = 'en_US-lessac-medium';
+            let lang = 'en-US';
+            let voice = '';
             let speed = 0.93;
+            let prosody = {};
             try {
                 const parsed = JSON.parse(body);
                 text = parsed.input || parsed.text || '';
-                voice = parsed.voice || voice;
+                lang = parsed.lang || lang;
+                voice = parsed.voice || '';
                 speed = parsed.speed || speed;
+                prosody = {
+                    lang,
+                    length_scale: parsed.length_scale,
+                    noise_scale: parsed.noise_scale,
+                    noise_w: parsed.noise_w,
+                    sentence_silence: parsed.sentence_silence
+                };
             } catch (_) {
                 text = body;
             }
-            processRequest(text, voice, speed);
+            if (!voice) voice = String(lang).toLowerCase().startsWith('es') ? 'es_MX-claude-high' : 'en_US-lessac-high';
+            processRequest(text, voice, speed, prosody);
         });
     } else {
         res.writeHead(405, { 'Content-Type': 'application/json' });

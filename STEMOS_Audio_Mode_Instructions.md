@@ -167,3 +167,48 @@ Por cada clase generada, producir todo esto:
 - ¿El cuestionario de evaluación por defecto es de 5 o de 10 preguntas?
 - ¿El PDF para imprimir lleva el logo de stemOS y el nombre del maestro?
 
+---
+
+# Fase 3: Mejoras al Modo Audio y a la app (revisión del dueño, 2 dic 2026)
+
+El dueño revisó la v7.0.3 en producción y le gustó. Pidió estas mejoras:
+
+## 15. Voz más natural (no robótica)
+
+- El TTS actual (Piper TTS) suena robótico, sin pausas, frío y muy directo.
+- Quiere replicar en stemOS una voz más real, como la voz en español que usa Muse para sus mensajes de voz (voz "Helio", del sistema de Muse).
+- **Investigar primero:** verificar si esa voz está disponible con acceso libre o licencia que permita usarla en stemOS. Si no está disponible o no se puede licenciar, **no afirmar que se usó**; en ese caso mejorar Piper TTS: prosodia y pausas naturales (pausas entre frases, entonación, ritmo), y elegir la voz Piper más natural disponible en el proyecto.
+- No inventar una integración con un proveedor de voz que no existe en el proyecto.
+
+## 16. El audio sigue sonando al salir de la página
+
+- El usuario debe poder **salir de la página / navegar a otra sección y que el audio siga sonando** en segundo plano desde el navegador.
+- Revisar la tecnología que ya tiene el dueño en sus otros proyectos del mini PC (**hopradio** y **SERGRadio**, en `/home/yepzhi/projects/hopradio` y `/home/yepzhi/projects/SERGRadio`) para reutilizar el enfoque de reproducción continua en segundo plano que ya usan, si aplica al navegador. No copiar código sin revisar licencias ni estructura; adaptar el patrón, no pegarlo a ciegas.
+- Debe funcionar al minimizar o cambiar de sección dentro de la app, sin cortar el audio.
+
+## 17. Verificar que el alumno sí escuchó todo el audio
+
+- Agregar un sistema que verifique que la persona **escuchó el audio completo**, no solo que le dio play.
+- Ideas a implementar (elegir la que mejor encaje con el código actual): seguimiento de posición real escuchada (no solo tiempo de reproducción), marcas de escucha por segmentos, y solo marcar "escuchado completo" cuando se cubrió el audio entero (con tolerancia pequeña por saltos de ±15 s).
+- Si el usuario salta partes grandes sin escucharlas, eso debe reflejarse: no se marca como completo.
+
+## 18. El Modo Audio no libera de las actividades
+
+- Reafirmar y verificar: el Modo Audio **no exime al alumno de hacer todas las actividades** que se tienen que hacer en el teléfono (quizzes, ejercicios, evaluaciones).
+- La UI debe dejarlo claro en todo momento (por ejemplo, badge "Quiz pendiente" visible) y el progreso del track no llega al 100% sin esas actividades.
+
+## 19. Arreglos de UI en la app
+
+- **Menú / botón cerrar:** el menú queda un poco arriba y el botón de cerrar debe ser de **color rojo** y estar bien ubicado, sin quedar cortado ni flotando fuera de lugar.
+- **Modo Audio con lista de pendientes:** en el Modo Audio debe haber visible un **"todo" / lista de pendientes** (qué lecciones faltan por escuchar y qué actividades con pantalla faltan).
+- **Simplificar los niveles en los módulos:** arriba de los módulos salen todos los niveles (A1, A2, B1, B2, C1, C2) aunque el alumno solo esté en A1, y ocupan mucho espacio. Mostrar **solo el nivel actual del alumno** y colapsar/ocultar los demás (accesibles bajo demanda, no siempre visibles). Simplificar la información que se muestra en esa zona.
+
+## 20. Entrega de la Fase 3
+
+1. Voz: investigación de disponibilidad + mejora de naturalidad (pausas/prosodia) con la mejor opción disponible.
+2. Reproducción en segundo plano al salir de la página o cambiar de sección.
+3. Verificación de escucha completa por segmentos.
+4. Confirmación visible de que el Modo Audio no exime de actividades.
+5. UI: botón cerrar rojo bien ubicado, lista de pendientes en Modo Audio, niveles simplificados (solo el actual visible).
+6. Verificación con pruebas, **commit y push a `main` para desplegar a producción** (Cloudflare, como en la Fase 1 y 2), y verificación en vivo en `https://stemos.org`.
+

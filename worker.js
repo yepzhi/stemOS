@@ -671,7 +671,8 @@ async function handleSpeiWebhook(request, env, origin) {
 }
 
 /**
- * Phase 89.4: Edge-Cached Piper Neural TTS Proxy (/api/tts)
+ * Phase 89.4 + Fase 3: Edge-Cached Piper Neural TTS Proxy (/api/tts)
+ * Soporta selección bilingüe (es_MX-claude-high / en_US-lessac-high) y parámetros de prosodia.
  */
 async function handleTtsProxy(request, env, origin, clientIp) {
   const rl = checkRateLimit(clientIp, 'tts', 60);
@@ -680,16 +681,39 @@ async function handleTtsProxy(request, env, origin, clientIp) {
   }
 
   let text = '';
-  let voice = 'en_US-lessac-medium';
+  let lang = 'en-US';
+  let voice = '';
+  let lengthScale = null;
+  let noiseScale = null;
+  let noiseW = null;
+  let sentenceSilence = null;
+
+  const parseOptNum = (val, min, max) => {
+    if (val === undefined || val === null || val === '') return null;
+    const n = Number(val);
+    if (!Number.isFinite(n)) return null;
+    return Math.max(min, Math.min(max, n));
+  };
+
   if (request.method === 'GET') {
     const url = new URL(request.url);
-    text = String(url.searchParams.get('text') || '').trim().slice(0, 500);
-    voice = String(url.searchParams.get('voice') || voice).trim().slice(0, 64);
+    text = String(url.searchParams.get('text') || url.searchParams.get('input') || '').trim().slice(0, 500);
+    lang = String(url.searchParams.get('lang') || lang).trim().slice(0, 16);
+    voice = String(url.searchParams.get('voice') || '').trim().slice(0, 64);
+    lengthScale = parseOptNum(url.searchParams.get('length_scale'), 0.6, 1.8);
+    noiseScale = parseOptNum(url.searchParams.get('noise_scale'), 0.1, 1.2);
+    noiseW = parseOptNum(url.searchParams.get('noise_w'), 0.1, 1.2);
+    sentenceSilence = parseOptNum(url.searchParams.get('sentence_silence'), 0, 1.5);
   } else if (request.method === 'POST') {
     try {
       const body = await request.json();
       text = String(body.text || body.input || '').trim().slice(0, 500);
-      voice = String(body.voice || voice).trim().slice(0, 64);
+      lang = String(body.lang || lang).trim().slice(0, 16);
+      voice = String(body.voice || '').trim().slice(0, 64);
+      lengthScale = parseOptNum(body.length_scale, 0.6, 1.8);
+      noiseScale = parseOptNum(body.noise_scale, 0.1, 1.2);
+      noiseW = parseOptNum(body.noise_w, 0.1, 1.2);
+      sentenceSilence = parseOptNum(body.sentence_silence, 0, 1.5);
     } catch (_) {
       return jsonResponse({ error: 'Invalid JSON body' }, 400, origin);
     }
@@ -701,9 +725,17 @@ async function handleTtsProxy(request, env, origin, clientIp) {
     return jsonResponse({ error: 'Missing text parameter for TTS' }, 400, origin);
   }
 
-  const cacheKeyUrl = `https://stemos.org/api/tts-cache?voice=${encodeURIComponent(voice)}&text=${encodeURIComponent(text)}`;
+  const isSpanish = lang.toLowerCase().startsWith('es');
+  if (!voice) {
+    voice = isSpanish ? 'es_MX-claude-high' : 'en_US-lessac-high';
+  }
+  const normalizedLang = isSpanish ? 'es-MX' : 'en-US';
+  if (lengthScale === null) lengthScale = isSpanish ? 1.05 : 1.04;
+  if (sentenceSilence === null) sentenceSilence = isSpanish ? 0.38 : 0.35;
+
+  const cacheKeyUrl = `https://stemos.org/api/tts-cache?lang=${encodeURIComponent(normalizedLang)}&voice=${encodeURIComponent(voice)}&ls=${encodeURIComponent(String(lengthScale))}&ss=${encodeURIComponent(String(sentenceSilence))}&text=${encodeURIComponent(text)}`;
   const cacheKey = new Request(cacheKeyUrl, { method: 'GET' });
-  const cache = caches.default;
+  const cache = (typeof caches !== 'undefined' && caches && caches.default) ? caches.default : null;
 
   const wrapTtsResponse = (buf, contentType) => new Response(buf, {
     status: 200,
@@ -715,36 +747,50 @@ async function handleTtsProxy(request, env, origin, clientIp) {
     }
   });
 
-  const cachedResponse = await cache.match(cacheKey);
-  if (cachedResponse) {
-    const buf = await cachedResponse.arrayBuffer();
-    return wrapTtsResponse(buf, cachedResponse.headers.get('Content-Type') || 'audio/mpeg');
+  if (cache) {
+    const cachedResponse = await cache.match(cacheKey);
+    if (cachedResponse) {
+      const buf = await cachedResponse.arrayBuffer();
+      return wrapTtsResponse(buf, cachedResponse.headers.get('Content-Type') || 'audio/mpeg');
+    }
   }
 
   const ttsGateway = env.TTS_GATEWAY_URL || '';
   if (ttsGateway) {
     try {
+      const upstreamPayload = {
+        text,
+        voice,
+        lang: normalizedLang,
+        length_scale: lengthScale,
+        sentence_silence: sentenceSilence
+      };
+      if (noiseScale !== null) upstreamPayload.noise_scale = noiseScale;
+      if (noiseW !== null) upstreamPayload.noise_w = noiseW;
+
       const upstreamRes = await fetch(ttsGateway, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, voice })
+        body: JSON.stringify(upstreamPayload)
       });
       if (upstreamRes.ok) {
         const audioBuffer = await upstreamRes.arrayBuffer();
         const ct = upstreamRes.headers.get('Content-Type') || 'audio/wav';
-        const cacheable = new Response(audioBuffer, {
-          status: 200,
-          headers: { 'Content-Type': ct, 'Cache-Control': 'public, max-age=604800, s-maxage=604800' }
-        });
-        await cache.put(cacheKey, cacheable);
+        if (cache) {
+          const cacheable = new Response(audioBuffer, {
+            status: 200,
+            headers: { 'Content-Type': ct, 'Cache-Control': 'public, max-age=604800, s-maxage=604800' }
+          });
+          await cache.put(cacheKey, cacheable);
+        }
         return wrapTtsResponse(audioBuffer, ct);
       }
     } catch (_) {}
   }
 
-  // High-fidelity neural voice upstream fallback (Google Neural TTS / en-US native audio stream)
+  // High-fidelity neural voice upstream fallback matching requested language (es-MX or en-US)
   try {
-    const neuralUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=en-US&client=tw-ob`;
+    const neuralUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${encodeURIComponent(normalizedLang)}&client=tw-ob`;
     const neuralRes = await fetch(neuralUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
@@ -753,11 +799,13 @@ async function handleTtsProxy(request, env, origin, clientIp) {
     if (neuralRes.ok) {
       const audioBuffer = await neuralRes.arrayBuffer();
       if (audioBuffer && audioBuffer.byteLength > 200) {
-        const cacheable = new Response(audioBuffer, {
-          status: 200,
-          headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=604800, s-maxage=604800' }
-        });
-        await cache.put(cacheKey, cacheable);
+        if (cache) {
+          const cacheable = new Response(audioBuffer, {
+            status: 200,
+            headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=604800, s-maxage=604800' }
+          });
+          await cache.put(cacheKey, cacheable);
+        }
         return wrapTtsResponse(audioBuffer, 'audio/mpeg');
       }
     }
@@ -767,6 +815,8 @@ async function handleTtsProxy(request, env, origin, clientIp) {
     fallback: 'web_speech_api',
     message: 'Edge neural TTS gateway offline; use local static MP3 or Web Speech synthesis.',
     voice,
+    lang: normalizedLang,
+    prosody: { length_scale: lengthScale, sentence_silence: sentenceSilence },
     textLength: text.length
   }, 200, origin);
 }

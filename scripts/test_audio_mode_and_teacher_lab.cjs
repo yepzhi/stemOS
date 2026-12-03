@@ -21,6 +21,7 @@ const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
 const appShellCss = fs.readFileSync(path.join(ROOT, 'app-shell.css'), 'utf8');
 const teacherHtml = fs.readFileSync(path.join(ROOT, 'teacher.html'), 'utf8');
 const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+const headersFile = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8');
 
 async function loadWorker() {
   const code = fs.readFileSync(path.join(ROOT, 'worker.js'), 'utf8');
@@ -306,6 +307,115 @@ async function test(name, fn) {
     assert(swJs.includes("'/content/stemos_teacher_lab.js'"));
   });
 
-  console.log(`\n🏁 RESULT: ${passed}/${total} MODO AUDIO & TEACHER LAB TESTS PASSED`);
+  console.log('\n▶ Fase 3: Voz Natural, Segundo Plano, Escucha Verificada y UI');
+
+  await test('STEMOS_TTS mejora prosodia/pausas, selecciona voces Piper high (es_MX-claude-high / en_US-lessac-high) y rechaza espeak sin afirmar Helio', () => {
+    const esProfile = ttsApi.getVoiceProfile('es-MX');
+    const enProfile = ttsApi.getVoiceProfile('en-US');
+    assert.strictEqual(esProfile.piperVoice, 'es_MX-claude-high');
+    assert.strictEqual(enProfile.piperVoice, 'en_US-lessac-high');
+    assert(esProfile.sentenceSilence >= 0.35);
+
+    const prepared = ttsApi.prepareNaturalSpeech('Objetivo · Repaso — e.g. sensor / válvula', 'es-MX');
+    assert(!prepared.includes('·') && !prepared.includes('—'), 'Debe limpiar símbolos robóticos');
+    assert(prepared.includes('por ejemplo'), 'Debe expandir abreviaturas para lectura fluida');
+
+    const phrases = ttsApi.splitIntoProsodyPhrases('Primera frase. ¿Segunda pregunta? Tercera; cierre!', 'es-MX');
+    assert.strictEqual(phrases.length, 4);
+    assert(phrases[1].pauseMs > phrases[0].pauseMs, 'Pregunta debe tener pausa mayor que punto normal');
+    assert(phrases[1].pitchHint > phrases[0].pitchHint, 'Pregunta debe tener entonación ligeramente ascendente');
+
+    const mixedVoices = [
+      { name: 'espeak-ng es-mx', lang: 'es-MX' },
+      { name: 'Microsoft Dalia Online (Natural) - Spanish (Mexico)', lang: 'es-MX' }
+    ];
+    const picked = ttsApi.getBestNeuralVoice('es-MX', mixedVoices);
+    assert.strictEqual(picked.name, 'Microsoft Dalia Online (Natural) - Spanish (Mexico)');
+    assert(!/usando voz helio|helio integrada/i.test(appHtml + appJs), 'No debe afirmar falsamente uso de voz Helio');
+  });
+
+  await test('worker.js /api/tts soporta lang=es-MX con es_MX-claude-high y prosodia sin hardcodear en-US', async () => {
+    const worker = await loadWorker();
+    const res = await worker.fetch(new Request('https://stemos.org/api/tts?text=Hola%20estudiante&lang=es-MX', {
+      method: 'GET',
+      headers: { 'CF-Connecting-IP': '10.0.0.12' }
+    }), {});
+    assert.strictEqual(res.status, 200);
+    const ct = res.headers.get('Content-Type') || '';
+    if (ct.includes('application/json')) {
+      const data = await res.json();
+      assert.strictEqual(data.voice, 'es_MX-claude-high');
+      assert.strictEqual(data.lang, 'es-MX');
+    }
+  });
+
+  await test('Verificación por segmentos impide completar si saltó partes grandes y aprueba al escuchar realmente', () => {
+    const semiTrack = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/tracks/semiconductors.json'), 'utf8'));
+    const playlist = audioMode.buildEspTrackPlaylist('semiconductors', semiTrack);
+    const lesson = playlist.lessons.find(l => l.segments.length >= 4) || playlist.lessons[0];
+    const upSkip = { xp: 0, completedReadings: {}, completedModules: {}, completedTracks: {}, nodeStatuses: {}, quizStreak: 0 };
+
+    // Simular escuchar solo el primer segmento y saltar al último con seek (+60s)
+    audioMode.recordSegmentListening(upSkip, lesson, 0, lesson.segments[0].estimatedSec, { naturalEnd: true });
+    const jumped = audioMode.seekLessonPosition(lesson.segments, lesson.segments[0].endSec, 120);
+    audioMode.recordAudioPosition(upSkip, lesson, jumped.segmentIndex, jumped.targetSec);
+
+    const skippedRes = audioMode.tryCompleteLessonByAudio(upSkip, lesson);
+    assert.strictEqual(skippedRes.completed, false, 'NO debe marcar completo cuando se saltaron partes grandes');
+    assert.strictEqual(skippedRes.reason, 'SKIPPED_SEGMENTS');
+    assert.strictEqual(upSkip.audioProgress.lessons[lesson.lessonId].status, 'in_progress');
+    assert.strictEqual(upSkip.audioProgress.lessons[lesson.lessonId].verificationStatus, 'incomplete_skipped');
+    assert(skippedRes.evaluation.missingSegmentIndices.length >= 1);
+
+    // Ahora escuchar todos los segmentos realmente
+    const upFull = { xp: 0, completedReadings: {}, completedModules: {}, completedTracks: {}, nodeStatuses: {}, quizStreak: 0 };
+    lesson.segments.forEach((seg, idx) => {
+      audioMode.recordSegmentListening(upFull, lesson, idx, seg.estimatedSec, { naturalEnd: true });
+    });
+    const fullRes = audioMode.tryCompleteLessonByAudio(upFull, lesson);
+    assert.strictEqual(fullRes.completed, true, 'Debe marcar completo al escuchar todos los segmentos');
+    assert.strictEqual(upFull.audioProgress.lessons[lesson.lessonId].status, 'audio_completed');
+    assert.strictEqual(upFull.audioProgress.lessons[lesson.lessonId].verificationStatus, 'verified_complete');
+    assert.strictEqual(Object.keys(upFull.completedReadings).length, 0, 'Audio jamás aprueba el quiz en pantalla');
+  });
+
+  await test('Reafirmación no exención + Lista de pendientes (To-Do) del Modo Audio', () => {
+    const semiTrack = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/tracks/semiconductors.json'), 'utf8'));
+    const playlist = audioMode.buildEspTrackPlaylist('semiconductors', semiTrack);
+    const up = { xp: 0, completedReadings: {}, completedModules: {}, completedTracks: {}, nodeStatuses: {}, quizStreak: 0 };
+    audioMode.markLessonAudioCompleted(up, playlist.lessons[0]);
+
+    const todo = audioMode.buildAudioTodoList(playlist, up, (lid) => Boolean(up.completedReadings[lid]));
+    assert.strictEqual(todo.counts.pendingAudioCount, playlist.lessons.length - 1);
+    assert.strictEqual(todo.counts.pendingScreenCount, playlist.lessons.length);
+    const summary = audioMode.computeTrackAudioSummary('semiconductors', playlist, up);
+    assert(summary.combinedPercent < 100, 'El progreso del track no debe llegar al 100% sin actividades en pantalla');
+  });
+
+  await test('Reproducción en segundo plano (hopradio/SERGRadio pattern) y protección en stopAllStemOSAudio', () => {
+    const audioModeSrc = fs.readFileSync(path.join(ROOT, 'content/stemos_audio_mode.js'), 'utf8');
+    assert(audioModeSrc.includes('SILENT_KEEPALIVE_DATA_URL'));
+    assert(audioModeSrc.includes('playbackState'));
+    assert(audioModeSrc.includes('setPositionState'));
+    assert(audioModeSrc.includes("visibilitychange"));
+    assert(appJs.includes('audioModeRunning && !options.forceStopAudioMode'));
+    assert(appJs.includes('STEMOS_TTS.stopInline'));
+    assert(headersFile.includes("media-src 'self' data: blob:"));
+  });
+
+  await test('UI Fase 3: botón cerrar rojo, lista de pendientes, badge Quiz pendiente, niveles colapsados y SW v7.0.4', () => {
+    assert(appHtml.includes('id="btn-close-utilities-popover" class="stemos-close-btn-red"'));
+    assert(appHtml.includes('id="btn-audio-close-dock" class="stemos-audio-close-btn stemos-close-btn-red"'));
+    assert(appHtml.includes('id="stemos-audio-quiz-badge"'));
+    assert(appHtml.includes('id="stemos-audio-dock-todo"'));
+    assert(appHtml.includes('id="mcer-level-compact-bar"'));
+    assert(appHtml.includes('id="btn-toggle-other-levels"'));
+    assert(appHtml.includes('id="mcer-other-levels-panel" class="mcer-other-levels-panel" hidden'));
+    assert(appShellCss.includes('.stemos-close-btn-red'));
+    assert(appShellCss.includes('.stemos-audio-todo-box'));
+    assert(swJs.includes("const SW_VERSION = '7.0.4'"));
+  });
+
+  console.log(`\n🏁 RESULT: ${passed}/${total} MODO AUDIO, TEACHER LAB & FASE 3 TESTS PASSED`);
   if (passed !== total) process.exit(1);
 })();

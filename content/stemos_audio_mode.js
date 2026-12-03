@@ -29,7 +29,16 @@
 
     const ALLOWED_SPEEDS = [0.75, 1, 1.25, 1.5];
     const SAFETY_NOTICE = 'Conduce seguro: usa manos libres o Bluetooth y no manipules el teléfono mientras manejas.';
+    const NON_EXEMPTION_NOTICE = 'El Modo Audio NO sustituye quizzes ni actividades en pantalla. El track solo llega al 100% cuando las completas.';
     const WORDS_PER_MINUTE = 145;
+    const MIN_VERIFIED_COVERAGE_RATIO = 0.90;
+    const MAX_ALLOWED_SKIP_GAP_SEC = 20;
+    const SEGMENT_HEARD_THRESHOLD_RATIO = 0.75;
+    const BG_SESSION_STORAGE_KEY = 'stemos_audio_bg_session';
+    // Patrón adaptado de hopradio/SERGRadio (silentAudio.js): 1s MP3 silencioso para mantener viva
+    // la sesión de audio del navegador en segundo plano / pantalla bloqueada entre segmentos TTS.
+    const SILENT_MP3_BASE64 = '//uQxAAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+    const SILENT_KEEPALIVE_DATA_URL = `data:audio/mp3;base64,${SILENT_MP3_BASE64}`;
 
     function esc(val) {
         return String(val == null ? '' : val)
@@ -522,18 +531,191 @@
         return up.audioProgress;
     }
 
+    function normalizeSegmentHeardMap(rawMap, segmentsLen) {
+        const out = {};
+        if (!rawMap || typeof rawMap !== 'object') return out;
+        Object.keys(rawMap).forEach(k => {
+            const idx = Number(k);
+            const val = Number(rawMap[k]);
+            if (Number.isInteger(idx) && idx >= 0 && (segmentsLen <= 0 || idx < segmentsLen) && Number.isFinite(val) && val > 0) {
+                out[idx] = Math.round(val * 10) / 10;
+            }
+        });
+        return out;
+    }
+
+    /**
+     * Evalúa si una lección cumplió cobertura real de escucha por segmentos
+     * (sin permitir marcar completo cuando el alumno saltó partes grandes).
+     */
+    function evaluateLessonListeningCompletion(lessonMeta, rec) {
+        const segments = (lessonMeta && Array.isArray(lessonMeta.segments)) ? lessonMeta.segments : [];
+        const totalSegments = segments.length;
+        const record = rec || {};
+        const heardMap = normalizeSegmentHeardMap(record.segmentHeardSec, totalSegments);
+        const completedSet = new Set(
+            Array.isArray(record.completedSegments)
+                ? record.completedSegments.map(Number).filter(n => Number.isInteger(n) && n >= 0 && (totalSegments <= 0 || n < totalSegments))
+                : []
+        );
+
+        if (totalSegments === 0) {
+            const totalSec = Math.max(1, Number(lessonMeta && lessonMeta.durationSec) || Number(record.durationSec) || 1);
+            const coveredSec = Math.min(totalSec, Math.max(0, Number(record.listenedSec) || 0));
+            const coverageRatio = coveredSec / totalSec;
+            return {
+                coveredSec: Math.round(coveredSec * 10) / 10,
+                totalSec,
+                coverageRatio,
+                coveragePct: Math.min(100, Math.round(coverageRatio * 100)),
+                completedSegmentIndices: [],
+                missingSegmentIndices: [],
+                maxContiguousGapSec: coveredSec >= totalSec * MIN_VERIFIED_COVERAGE_RATIO ? 0 : Math.round((totalSec - coveredSec) * 10) / 10,
+                isVerifiedComplete: coverageRatio >= MIN_VERIFIED_COVERAGE_RATIO
+            };
+        }
+
+        let totalSec = 0;
+        let coveredSec = 0;
+        const completedSegmentIndices = [];
+        const missingSegmentIndices = [];
+        let maxContiguousGapSec = 0;
+        let currentGapSec = 0;
+
+        for (let i = 0; i < totalSegments; i++) {
+            const seg = segments[i];
+            const segDur = Math.max(1, Number(seg.estimatedSec) || ((Number(seg.endSec) || 0) - (Number(seg.startSec) || 0)) || 2);
+            totalSec += segDur;
+            const heard = Math.min(segDur, heardMap[i] || (completedSet.has(i) ? segDur : 0));
+            const isSegCovered = completedSet.has(i) || (heard >= segDur * SEGMENT_HEARD_THRESHOLD_RATIO);
+            if (isSegCovered) {
+                coveredSec += Math.max(heard, segDur);
+                completedSegmentIndices.push(i);
+                currentGapSec = 0;
+            } else {
+                coveredSec += heard;
+                missingSegmentIndices.push(i);
+                currentGapSec += Math.max(0, segDur - heard);
+                if (currentGapSec > maxContiguousGapSec) {
+                    maxContiguousGapSec = currentGapSec;
+                }
+            }
+        }
+
+        totalSec = Math.max(1, totalSec);
+        const coverageRatio = Math.min(1, coveredSec / totalSec);
+        const coveragePct = Math.min(100, Math.round(coverageRatio * 100));
+        const isShortLesson = totalSec <= 25;
+        const isVerifiedComplete = isShortLesson
+            ? coverageRatio >= 0.85
+            : (coverageRatio >= MIN_VERIFIED_COVERAGE_RATIO && maxContiguousGapSec <= MAX_ALLOWED_SKIP_GAP_SEC);
+
+        return {
+            coveredSec: Math.round(coveredSec * 10) / 10,
+            totalSec: Math.round(totalSec * 10) / 10,
+            coverageRatio,
+            coveragePct,
+            completedSegmentIndices,
+            missingSegmentIndices,
+            maxContiguousGapSec: Math.round(maxContiguousGapSec * 10) / 10,
+            isVerifiedComplete
+        };
+    }
+
+    /**
+     * Registra tiempo real escuchado en un segmento específico (solo durante reproducción activa, nunca al hacer seek).
+     */
+    function recordSegmentListening(userProgress, lessonMeta, segmentIndex, realDeltaSec, opts = {}) {
+        if (!lessonMeta || !lessonMeta.lessonId) return null;
+        const ap = ensureAudioProgress(userProgress);
+        const segments = Array.isArray(lessonMeta.segments) ? lessonMeta.segments : [];
+        const totalSegments = segments.length;
+        const idx = Math.max(0, Math.min(Math.max(0, totalSegments - 1), Math.floor(Number(segmentIndex) || 0)));
+        const seg = segments[idx] || { estimatedSec: Number(lessonMeta.durationSec) || 2 };
+        const segDur = Math.max(1, Number(seg.estimatedSec) || 2);
+        const dur = Math.max(1, Number(lessonMeta.durationSec) || 1);
+        const prev = ap.lessons[lessonMeta.lessonId] || {};
+        const segmentHeardSec = normalizeSegmentHeardMap(prev.segmentHeardSec, totalSegments);
+        const completedSet = new Set(Array.isArray(prev.completedSegments) ? prev.completedSegments.map(Number) : []);
+
+        const prevHeard = segmentHeardSec[idx] || 0;
+        const delta = Math.max(0, Number(realDeltaSec) || 0);
+        let nextHeard = Math.min(segDur, prevHeard + delta);
+        if (opts.naturalEnd === true) {
+            nextHeard = segDur;
+            completedSet.add(idx);
+        } else if (nextHeard >= segDur * SEGMENT_HEARD_THRESHOLD_RATIO) {
+            completedSet.add(idx);
+        }
+        segmentHeardSec[idx] = Math.round(nextHeard * 10) / 10;
+
+        const completedSegments = Array.from(completedSet).filter(n => Number.isInteger(n) && n >= 0 && (totalSegments <= 0 || n < totalSegments)).sort((a, b) => a - b);
+        const evalRes = evaluateLessonListeningCompletion(lessonMeta, {
+            segmentHeardSec,
+            completedSegments,
+            durationSec: dur,
+            listenedSec: prev.listenedSec
+        });
+
+        const isAlreadyAudioDone = prev.status === 'audio_completed';
+        const now = Date.now();
+        const rec = {
+            lessonId: lessonMeta.lessonId,
+            sourceType: lessonMeta.sourceType || prev.sourceType || 'esp',
+            trackId: lessonMeta.trackId || prev.trackId || '',
+            moduleId: lessonMeta.moduleId || prev.moduleId || '',
+            title: lessonMeta.title || prev.title || '',
+            status: isAlreadyAudioDone ? 'audio_completed' : 'in_progress',
+            verificationStatus: isAlreadyAudioDone
+                ? 'verified_complete'
+                : (evalRes.isVerifiedComplete ? 'verified_complete' : (evalRes.missingSegmentIndices.length > 0 && idx >= Math.max(0, totalSegments - 1) ? 'incomplete_skipped' : 'in_progress')),
+            segmentIndex: idx,
+            positionSec: typeof prev.positionSec === 'number' ? prev.positionSec : 0,
+            durationSec: dur,
+            listenedSec: evalRes.coveredSec,
+            percent: isAlreadyAudioDone ? 100 : Math.min(95, evalRes.coveragePct),
+            verifiedCoveragePct: isAlreadyAudioDone ? 100 : evalRes.coveragePct,
+            totalSegments: totalSegments,
+            segmentHeardSec: segmentHeardSec,
+            completedSegments: completedSegments,
+            skippedSegments: evalRes.missingSegmentIndices,
+            completedAt: prev.completedAt || null,
+            updatedAt: now
+        };
+        ap.lessons[lessonMeta.lessonId] = rec;
+        return rec;
+    }
+
     /**
      * Guarda la posición exacta de escucha en userProgress.audioProgress para retomar donde se quedó.
-     * Nunca altera userProgress.completedReadings ni calificaciones.
+     * Nunca altera userProgress.completedReadings ni calificaciones, ni acredita segmentos saltados.
      */
     function recordAudioPosition(userProgress, lessonMeta, segmentIndex, positionSec) {
         if (!lessonMeta || !lessonMeta.lessonId) return null;
         const ap = ensureAudioProgress(userProgress);
+        const segments = Array.isArray(lessonMeta.segments) ? lessonMeta.segments : [];
+        const totalSegments = segments.length;
         const dur = Math.max(1, Number(lessonMeta.durationSec) || 1);
         const clampedPos = Math.max(0, Math.min(dur, Number(positionSec) || 0));
         const prev = ap.lessons[lessonMeta.lessonId] || {};
-        const maxListened = Math.max(Number(prev.listenedSec) || 0, clampedPos);
-        const computedPct = Math.min(100, Math.round((maxListened / dur) * 100));
+        const segmentHeardSec = normalizeSegmentHeardMap(prev.segmentHeardSec, totalSegments);
+        const completedSegments = Array.isArray(prev.completedSegments) ? prev.completedSegments.slice() : [];
+        const hasSegmentTracking = Object.keys(segmentHeardSec).length > 0 || completedSegments.length > 0;
+
+        let listenedSec = Math.max(Number(prev.listenedSec) || 0, clampedPos);
+        let computedPct = Math.min(95, Math.round((listenedSec / dur) * 100));
+        let evalRes = null;
+        if (hasSegmentTracking) {
+            evalRes = evaluateLessonListeningCompletion(lessonMeta, {
+                segmentHeardSec,
+                completedSegments,
+                durationSec: dur,
+                listenedSec: prev.listenedSec
+            });
+            listenedSec = evalRes.coveredSec;
+            computedPct = Math.min(95, evalRes.coveragePct);
+        }
+
         const isAlreadyAudioDone = prev.status === 'audio_completed';
         const now = Date.now();
 
@@ -544,11 +726,19 @@
             moduleId: lessonMeta.moduleId || prev.moduleId || '',
             title: lessonMeta.title || prev.title || '',
             status: isAlreadyAudioDone ? 'audio_completed' : 'in_progress',
+            verificationStatus: isAlreadyAudioDone
+                ? 'verified_complete'
+                : (prev.verificationStatus || 'in_progress'),
             segmentIndex: Math.max(0, Math.floor(Number(segmentIndex) || 0)),
             positionSec: Math.round(clampedPos * 10) / 10,
             durationSec: dur,
-            listenedSec: Math.round(maxListened * 10) / 10,
+            listenedSec: Math.round(listenedSec * 10) / 10,
             percent: isAlreadyAudioDone ? 100 : computedPct,
+            verifiedCoveragePct: isAlreadyAudioDone ? 100 : (evalRes ? evalRes.coveragePct : computedPct),
+            totalSegments: totalSegments,
+            segmentHeardSec: segmentHeardSec,
+            completedSegments: completedSegments,
+            skippedSegments: evalRes ? evalRes.missingSegmentIndices : (Array.isArray(prev.skippedSegments) ? prev.skippedSegments : []),
             completedAt: prev.completedAt || null,
             updatedAt: now
         };
@@ -566,15 +756,76 @@
     }
 
     /**
+     * Intenta completar una lección solo si la verificación por segmentos confirma escucha completa.
+     * Si se saltaron partes grandes, NO la marca como completada y devuelve los segmentos faltantes.
+     */
+    function tryCompleteLessonByAudio(userProgress, lessonMeta) {
+        if (!lessonMeta || !lessonMeta.lessonId) {
+            return { completed: false, reason: 'INVALID_LESSON', evaluation: null, record: null };
+        }
+        const ap = ensureAudioProgress(userProgress);
+        const prev = ap.lessons[lessonMeta.lessonId] || {};
+        const evalRes = evaluateLessonListeningCompletion(lessonMeta, prev);
+        if (!evalRes.isVerifiedComplete) {
+            const segments = Array.isArray(lessonMeta.segments) ? lessonMeta.segments : [];
+            const dur = Math.max(1, Number(lessonMeta.durationSec) || 1);
+            const now = Date.now();
+            const rec = Object.assign({}, prev, {
+                lessonId: lessonMeta.lessonId,
+                sourceType: lessonMeta.sourceType || prev.sourceType || 'esp',
+                trackId: lessonMeta.trackId || prev.trackId || '',
+                moduleId: lessonMeta.moduleId || prev.moduleId || '',
+                title: lessonMeta.title || prev.title || '',
+                status: prev.status === 'audio_completed' ? 'audio_completed' : 'in_progress',
+                verificationStatus: prev.status === 'audio_completed' ? 'verified_complete' : 'incomplete_skipped',
+                durationSec: dur,
+                listenedSec: evalRes.coveredSec,
+                percent: prev.status === 'audio_completed' ? 100 : Math.min(95, evalRes.coveragePct),
+                verifiedCoveragePct: prev.status === 'audio_completed' ? 100 : evalRes.coveragePct,
+                totalSegments: segments.length,
+                completedSegments: evalRes.completedSegmentIndices,
+                skippedSegments: evalRes.missingSegmentIndices,
+                updatedAt: now
+            });
+            ap.lessons[lessonMeta.lessonId] = rec;
+            return {
+                completed: prev.status === 'audio_completed',
+                reason: prev.status === 'audio_completed' ? 'ALREADY_COMPLETED' : 'SKIPPED_SEGMENTS',
+                evaluation: evalRes,
+                record: rec
+            };
+        }
+
+        const record = markLessonAudioCompleted(userProgress, lessonMeta, { requireVerification: false });
+        return {
+            completed: true,
+            reason: 'VERIFIED_COMPLETE',
+            evaluation: evalRes,
+            record
+        };
+    }
+
+    /**
      * Marca una lección elegible como "Completada por audio" en userProgress.audioProgress.
      * INVARIANTE: jamás marca completedReadings, completedModules ni quizzes como aprobados.
      */
-    function markLessonAudioCompleted(userProgress, lessonMeta) {
+    function markLessonAudioCompleted(userProgress, lessonMeta, opts = {}) {
         if (!lessonMeta || !lessonMeta.lessonId) return null;
+        if (opts && opts.requireVerification === true) {
+            const res = tryCompleteLessonByAudio(userProgress, lessonMeta);
+            return res.record;
+        }
         const ap = ensureAudioProgress(userProgress);
+        const segments = Array.isArray(lessonMeta.segments) ? lessonMeta.segments : [];
         const dur = Math.max(1, Number(lessonMeta.durationSec) || 1);
         const prev = ap.lessons[lessonMeta.lessonId] || {};
         const now = Date.now();
+        const fullSegHeard = {};
+        const allIndices = [];
+        segments.forEach((seg, idx) => {
+            fullSegHeard[idx] = Math.max(1, Number(seg.estimatedSec) || 2);
+            allIndices.push(idx);
+        });
         const rec = {
             lessonId: lessonMeta.lessonId,
             sourceType: lessonMeta.sourceType || prev.sourceType || 'esp',
@@ -582,11 +833,17 @@
             moduleId: lessonMeta.moduleId || prev.moduleId || '',
             title: lessonMeta.title || prev.title || '',
             status: 'audio_completed',
-            segmentIndex: Math.max(0, (lessonMeta.segments ? lessonMeta.segments.length - 1 : 0)),
+            verificationStatus: 'verified_complete',
+            segmentIndex: Math.max(0, (segments.length ? segments.length - 1 : 0)),
             positionSec: dur,
             durationSec: dur,
             listenedSec: dur,
             percent: 100,
+            verifiedCoveragePct: 100,
+            totalSegments: segments.length,
+            segmentHeardSec: fullSegHeard,
+            completedSegments: allIndices,
+            skippedSegments: [],
             completedAt: prev.completedAt || now,
             updatedAt: now
         };
@@ -702,11 +959,26 @@
             const isAudioDone = lr.status === 'audio_completed' || cr.status === 'audio_completed';
             const dur = Math.max(lr.durationSec || 0, cr.durationSec || 0, 1);
             const listenedSec = Math.max(lr.listenedSec || 0, cr.listenedSec || 0);
+            const mergedHeard = {};
+            const lHeard = lr.segmentHeardSec || {};
+            const cHeard = cr.segmentHeardSec || {};
+            Object.keys(lHeard).forEach(k => { mergedHeard[k] = Number(lHeard[k]) || 0; });
+            Object.keys(cHeard).forEach(k => { mergedHeard[k] = Math.max(mergedHeard[k] || 0, Number(cHeard[k]) || 0); });
+            const mergedCompletedSet = new Set([
+                ...(Array.isArray(lr.completedSegments) ? lr.completedSegments : []),
+                ...(Array.isArray(cr.completedSegments) ? cr.completedSegments : [])
+            ]);
+            const mergedCompleted = Array.from(mergedCompletedSet).sort((a, b) => a - b);
+            const maxPct = Math.min(100, Math.max(lr.percent || 0, cr.percent || 0));
             mergedLessons[lid] = Object.assign({}, useCloudPos ? cr : lr, {
                 status: isAudioDone ? 'audio_completed' : 'in_progress',
+                verificationStatus: isAudioDone ? 'verified_complete' : ((useCloudPos ? cr.verificationStatus : lr.verificationStatus) || 'in_progress'),
                 listenedSec: listenedSec,
                 durationSec: dur,
-                percent: isAudioDone ? 100 : Math.min(100, Math.max(lr.percent || 0, cr.percent || 0)),
+                percent: isAudioDone ? 100 : maxPct,
+                verifiedCoveragePct: isAudioDone ? 100 : Math.max(lr.verifiedCoveragePct || 0, cr.verifiedCoveragePct || 0, maxPct),
+                segmentHeardSec: mergedHeard,
+                completedSegments: mergedCompleted,
                 completedAt: lr.completedAt || cr.completedAt || null
             });
         });
@@ -725,19 +997,88 @@
         };
     }
 
+    /**
+     * Genera la lista de pendientes ("To-Do") del Modo Audio:
+     * qué lecciones faltan por escuchar (o completar sin saltos) y qué actividades con pantalla siguen pendientes.
+     */
+    function buildAudioTodoList(playlist, userProgress, isQuizDoneFn) {
+        const lessons = (playlist && Array.isArray(playlist.lessons)) ? playlist.lessons : [];
+        const ap = ensureAudioProgress(userProgress);
+        const pendingAudio = [];
+        const pendingScreenActivities = [];
+        let completedAllCount = 0;
+
+        lessons.forEach((lesson, idx) => {
+            const rec = ap.lessons[lesson.lessonId] || null;
+            const audioDone = Boolean(rec && rec.status === 'audio_completed');
+            const quizDone = typeof isQuizDoneFn === 'function'
+                ? Boolean(isQuizDoneFn(lesson.lessonId, lesson))
+                : Boolean(userProgress && userProgress.completedReadings && userProgress.completedReadings[lesson.lessonId]);
+            const evalRes = evaluateLessonListeningCompletion(lesson, rec);
+
+            if (!audioDone) {
+                pendingAudio.push({
+                    index: idx,
+                    lessonId: lesson.lessonId,
+                    title: lesson.title,
+                    subtitle: lesson.subtitle || '',
+                    coveragePct: rec ? (rec.verifiedCoveragePct != null ? rec.verifiedCoveragePct : (rec.percent || 0)) : 0,
+                    verificationStatus: rec ? (rec.verificationStatus || 'in_progress') : 'not_started',
+                    missingSegmentsCount: evalRes.missingSegmentIndices.length,
+                    durationSec: lesson.durationSec || 0
+                });
+            }
+
+            if (!quizDone) {
+                const defaultActivities = lesson.sourceType === 'mcer'
+                    ? ['Ejercicios interactivos y Quiz de unidad en pantalla']
+                    : ['Quiz de comprensión en pantalla'];
+                const activities = (Array.isArray(lesson.pendingActivities) && lesson.pendingActivities.length > 0)
+                    ? lesson.pendingActivities.slice()
+                    : defaultActivities;
+                pendingScreenActivities.push({
+                    index: idx,
+                    lessonId: lesson.lessonId,
+                    title: lesson.title,
+                    audioDone: audioDone,
+                    activities: activities
+                });
+            }
+
+            if (audioDone && quizDone) {
+                completedAllCount++;
+            }
+        });
+
+        return {
+            pendingAudio,
+            pendingScreenActivities,
+            completedAllCount,
+            totalLessons: lessons.length,
+            counts: {
+                pendingAudioCount: pendingAudio.length,
+                pendingScreenCount: pendingScreenActivities.length,
+                totalPendingActions: pendingAudio.length + pendingScreenActivities.length
+            }
+        };
+    }
+
     // ═══════════════════════════════════════════════════════════════════════════
-    // CONTROLADOR DE REPRODUCCIÓN EN NAVEGADOR (MANOS LIBRES)
+    // CONTROLADOR DE REPRODUCCIÓN EN NAVEGADOR (MANOS LIBRES Y SEGUNDO PLANO)
     // ═══════════════════════════════════════════════════════════════════════════
     const runtime = {
         getUserProgress: () => ({}),
         saveProgress: () => {},
         ensureTrackLoaded: async () => null,
         onProgressChange: () => {},
+        isQuizDoneFn: null,
         playlist: null,
         lessonIndex: 0,
         segmentIndex: 0,
         positionSec: 0,
         isPlaying: false,
+        shouldBePlaying: false,
+        manualPause: false,
         isExpanded: false,
         speed: 1,
         autoAdvance: true,
@@ -745,7 +1086,10 @@
         lastTickAt: 0,
         lastSavedAt: 0,
         autoAdvanceTimer: null,
-        playRunId: 0
+        interSegmentTimer: null,
+        playRunId: 0,
+        keepAliveAudio: null,
+        lastVerificationAlert: null
     };
 
     function configure(hooks) {
@@ -754,6 +1098,7 @@
         if (typeof hooks.saveProgress === 'function') runtime.saveProgress = hooks.saveProgress;
         if (typeof hooks.ensureTrackLoaded === 'function') runtime.ensureTrackLoaded = hooks.ensureTrackLoaded;
         if (typeof hooks.onProgressChange === 'function') runtime.onProgressChange = hooks.onProgressChange;
+        if (typeof hooks.isQuizDoneFn === 'function') runtime.isQuizDoneFn = hooks.isQuizDoneFn;
 
         const up = runtime.getUserProgress();
         const ap = ensureAudioProgress(up);
@@ -770,6 +1115,70 @@
             clearTimeout(runtime.autoAdvanceTimer);
             runtime.autoAdvanceTimer = null;
         }
+        if (runtime.interSegmentTimer) {
+            clearTimeout(runtime.interSegmentTimer);
+            runtime.interSegmentTimer = null;
+        }
+    }
+
+    function ensureKeepAliveAudio() {
+        if (typeof Audio === 'undefined') return null;
+        if (!runtime.keepAliveAudio) {
+            try {
+                const el = new Audio(SILENT_KEEPALIVE_DATA_URL);
+                el.loop = true;
+                el.volume = 0.01;
+                el.preload = 'auto';
+                runtime.keepAliveAudio = el;
+            } catch (_) {
+                return null;
+            }
+        }
+        return runtime.keepAliveAudio;
+    }
+
+    function startKeepAlive() {
+        if (typeof root !== 'undefined' && root.STEMOS_TTS && typeof root.STEMOS_TTS.unlockAudio === 'function') {
+            root.STEMOS_TTS.unlockAudio();
+        }
+        const el = ensureKeepAliveAudio();
+        if (!el) return;
+        try {
+            if (el.paused) {
+                const p = el.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+            }
+        } catch (_) {}
+    }
+
+    function stopKeepAlive() {
+        if (!runtime.keepAliveAudio) return;
+        try {
+            runtime.keepAliveAudio.pause();
+        } catch (_) {}
+    }
+
+    function saveBgSessionSnapshot() {
+        if (typeof localStorage === 'undefined') return;
+        const lesson = getCurrentLesson();
+        if (!lesson || !runtime.playlist) return;
+        try {
+            localStorage.setItem(BG_SESSION_STORAGE_KEY, JSON.stringify({
+                trackId: runtime.playlist.trackId,
+                sourceType: runtime.playlist.sourceType,
+                lessonId: lesson.lessonId,
+                lessonIndex: runtime.lessonIndex,
+                segmentIndex: runtime.segmentIndex,
+                positionSec: Math.round(runtime.positionSec * 10) / 10,
+                shouldBePlaying: runtime.shouldBePlaying,
+                updatedAt: Date.now()
+            }));
+        } catch (_) {}
+    }
+
+    function clearBgSessionSnapshot() {
+        if (typeof localStorage === 'undefined') return;
+        try { localStorage.removeItem(BG_SESSION_STORAGE_KEY); } catch (_) {}
     }
 
     function stopTtsEngine() {
@@ -790,6 +1199,7 @@
             runtime.lastSavedAt = now;
             runtime.saveProgress();
             runtime.onProgressChange();
+            saveBgSessionSnapshot();
         }
     }
 
@@ -806,14 +1216,29 @@
             navigator.mediaSession.metadata = new MediaMetadata({
                 title: lesson.title,
                 artist: runtime.playlist ? runtime.playlist.trackTitle : 'stemOS Modo Audio',
-                album: 'stemOS · Aprende mientras manejas'
+                album: 'stemOS · Aprende mientras manejas',
+                artwork: [
+                    { src: '/icon-192.svg', sizes: '192x192', type: 'image/svg+xml' },
+                    { src: '/icon-512.svg', sizes: '512x512', type: 'image/svg+xml' }
+                ]
             });
+            navigator.mediaSession.playbackState = runtime.isPlaying ? 'playing' : 'paused';
+            if (typeof navigator.mediaSession.setPositionState === 'function' && lesson.durationSec > 0) {
+                const dur = Math.max(1, Number(lesson.durationSec) || 1);
+                const pos = Math.max(0, Math.min(dur, Number(runtime.positionSec) || 0));
+                navigator.mediaSession.setPositionState({
+                    duration: dur,
+                    playbackRate: Math.max(0.5, Math.min(2.0, Number(runtime.speed) || 1)),
+                    position: pos
+                });
+            }
             navigator.mediaSession.setActionHandler('play', () => player.resume());
             navigator.mediaSession.setActionHandler('pause', () => player.pause());
             navigator.mediaSession.setActionHandler('seekbackward', () => player.seek(-15));
             navigator.mediaSession.setActionHandler('seekforward', () => player.seek(15));
             navigator.mediaSession.setActionHandler('previoustrack', () => player.prevLesson());
             navigator.mediaSession.setActionHandler('nexttrack', () => player.nextLesson());
+            navigator.mediaSession.setActionHandler('stop', () => player.pause());
         } catch (_) {}
     }
 
@@ -828,7 +1253,11 @@
         runtime.playRunId++;
         const runId = runtime.playRunId;
         runtime.isPlaying = true;
+        runtime.shouldBePlaying = true;
+        runtime.manualPause = false;
+        runtime.lastVerificationAlert = null;
         runtime.lastTickAt = Date.now();
+        startKeepAlive();
 
         if (runtime.positionSec < seg.startSec || runtime.positionSec >= seg.endSec) {
             runtime.positionSec = seg.startSec;
@@ -838,23 +1267,42 @@
         runtime.tickerId = setInterval(() => {
             if (!runtime.isPlaying || runId !== runtime.playRunId) return;
             const now = Date.now();
-            const dt = ((now - runtime.lastTickAt) / 1000) * runtime.speed;
+            const rawWallDt = Math.min(1.5, Math.max(0, (now - runtime.lastTickAt) / 1000));
+            const dt = rawWallDt * runtime.speed;
             runtime.lastTickAt = now;
             runtime.positionSec = Math.min(seg.endSec, runtime.positionSec + dt);
+            const up = runtime.getUserProgress();
+            recordSegmentListening(up, lesson, runtime.segmentIndex, dt);
             persistPosition(false);
             updateDockUI();
         }, 250);
 
+        // Pre-cargar el siguiente segmento para transición fluida sin cortes en segundo plano
+        const nextSeg = lesson.segments[runtime.segmentIndex + 1];
+        if (nextSeg && typeof root !== 'undefined' && root.STEMOS_TTS && typeof root.STEMOS_TTS.prefetch === 'function') {
+            root.STEMOS_TTS.prefetch(nextSeg.text, { lang: nextSeg.lang || 'en-US', speed: runtime.speed });
+        }
+
         updateMediaSessionMetadata();
         updateDockUI();
 
-        const onSegFinished = () => {
+        const advanceToNextSegment = (naturalEnd) => {
             if (!runtime.isPlaying || runId !== runtime.playRunId) return;
+            const up = runtime.getUserProgress();
+            if (naturalEnd) {
+                recordSegmentListening(up, lesson, runtime.segmentIndex, 0, { naturalEnd: true });
+            }
             runtime.positionSec = seg.endSec;
+            const prevKind = seg.kind;
             runtime.segmentIndex++;
             if (runtime.segmentIndex < lesson.segments.length) {
                 persistPosition(false);
-                speakCurrentSegment();
+                const upcoming = lesson.segments[runtime.segmentIndex];
+                const pauseMs = (upcoming && upcoming.kind !== prevKind) ? 520 : 320;
+                runtime.interSegmentTimer = setTimeout(() => {
+                    if (!runtime.isPlaying || runId !== runtime.playRunId) return;
+                    speakCurrentSegment();
+                }, pauseMs);
             } else {
                 handleLessonCompleted();
             }
@@ -864,12 +1312,13 @@
             root.STEMOS_TTS.speak(seg.text, {
                 lang: seg.lang || 'en-US',
                 speed: runtime.speed,
-                onEnd: onSegFinished,
-                onError: onSegFinished
+                source: 'audio_mode',
+                onEnd: () => advanceToNextSegment(true),
+                onError: () => advanceToNextSegment(false)
             });
         } else {
             // Fallback seguro sin motor TTS (ej. entornos headless)
-            runtime.autoAdvanceTimer = setTimeout(onSegFinished, Math.max(500, (seg.estimatedSec * 1000) / runtime.speed));
+            runtime.autoAdvanceTimer = setTimeout(() => advanceToNextSegment(true), Math.max(500, (seg.estimatedSec * 1000) / runtime.speed));
         }
     }
 
@@ -877,20 +1326,42 @@
         clearTimers();
         runtime.isPlaying = false;
         const lesson = getCurrentLesson();
-        if (!lesson) return;
+        if (!lesson) {
+            runtime.shouldBePlaying = false;
+            stopKeepAlive();
+            return;
+        }
         const up = runtime.getUserProgress();
-        markLessonAudioCompleted(up, lesson);
+        const completionRes = tryCompleteLessonByAudio(up, lesson);
         runtime.saveProgress();
         runtime.onProgressChange();
-        updateDockUI();
+        saveBgSessionSnapshot();
 
+        if (!completionRes.completed) {
+            runtime.shouldBePlaying = false;
+            stopKeepAlive();
+            const ev = completionRes.evaluation || {};
+            const missingCount = Array.isArray(ev.missingSegmentIndices) ? ev.missingSegmentIndices.length : 0;
+            runtime.lastVerificationAlert = `Escucha incompleta (${ev.coveragePct || 0}% real). Saltaste ${missingCount} segmento(s): escucha las partes faltantes para marcarla completada.`;
+            updateMediaSessionMetadata();
+            updateDockUI();
+            return;
+        }
+
+        runtime.lastVerificationAlert = null;
         const hasNext = runtime.playlist && (runtime.lessonIndex + 1 < runtime.playlist.lessons.length);
         if (runtime.autoAdvance && hasNext) {
+            updateDockUI();
             const statusEl = typeof document !== 'undefined' ? document.getElementById('stemos-audio-status-note') : null;
-            if (statusEl) statusEl.textContent = 'Lección completada por audio. Avanzando a la siguiente...';
+            if (statusEl) statusEl.textContent = 'Escucha verificada al 100%. Avanzando a la siguiente lección...';
             runtime.autoAdvanceTimer = setTimeout(() => {
                 player.playAt(runtime.lessonIndex + 1, true);
             }, 1400);
+        } else {
+            runtime.shouldBePlaying = false;
+            stopKeepAlive();
+            updateMediaSessionMetadata();
+            updateDockUI();
         }
     }
 
@@ -907,6 +1378,14 @@
             return true;
         },
 
+        playLessonById: function (lessonId, autoPlay = true) {
+            if (!runtime.playlist || !Array.isArray(runtime.playlist.lessons)) return false;
+            const foundIdx = runtime.playlist.lessons.findIndex(l => l.lessonId === lessonId);
+            if (foundIdx < 0) return false;
+            this.playAt(foundIdx, autoPlay);
+            return true;
+        },
+
         playAt: function (lessonIndex, autoPlay = true) {
             if (!runtime.playlist || !runtime.playlist.lessons.length) return;
             const safeIdx = Math.max(0, Math.min(runtime.playlist.lessons.length - 1, lessonIndex));
@@ -914,6 +1393,7 @@
             clearTimers();
             runtime.playRunId++;
             runtime.lessonIndex = safeIdx;
+            runtime.lastVerificationAlert = null;
             const lesson = getCurrentLesson();
             const up = runtime.getUserProgress();
             const saved = getLessonAudioStatus(up, lesson.lessonId);
@@ -931,6 +1411,8 @@
                 speakCurrentSegment();
             } else {
                 runtime.isPlaying = false;
+                runtime.shouldBePlaying = false;
+                stopKeepAlive();
                 updateDockUI();
             }
         },
@@ -946,10 +1428,15 @@
 
         pause: function () {
             runtime.isPlaying = false;
+            runtime.shouldBePlaying = false;
+            runtime.manualPause = true;
             runtime.playRunId++;
             clearTimers();
             stopTtsEngine();
+            stopKeepAlive();
             persistPosition(true);
+            saveBgSessionSnapshot();
+            updateMediaSessionMetadata();
             updateDockUI();
         },
 
@@ -957,10 +1444,37 @@
             const lesson = getCurrentLesson();
             if (!lesson) return;
             if (runtime.positionSec >= lesson.durationSec - 0.5) {
-                runtime.segmentIndex = 0;
-                runtime.positionSec = 0;
+                const up = runtime.getUserProgress();
+                const saved = getLessonAudioStatus(up, lesson.lessonId);
+                const ev = evaluateLessonListeningCompletion(lesson, saved);
+                if (!ev.isVerifiedComplete && ev.missingSegmentIndices.length > 0) {
+                    const firstMissing = ev.missingSegmentIndices[0];
+                    const targetSeg = lesson.segments[firstMissing];
+                    runtime.segmentIndex = firstMissing;
+                    runtime.positionSec = targetSeg ? targetSeg.startSec : 0;
+                } else {
+                    runtime.segmentIndex = 0;
+                    runtime.positionSec = 0;
+                }
             }
             speakCurrentSegment();
+        },
+
+        jumpToFirstMissingSegment: function () {
+            const lesson = getCurrentLesson();
+            if (!lesson || !lesson.segments || !lesson.segments.length) return false;
+            const up = runtime.getUserProgress();
+            const saved = getLessonAudioStatus(up, lesson.lessonId);
+            const ev = evaluateLessonListeningCompletion(lesson, saved);
+            if (!ev.missingSegmentIndices || ev.missingSegmentIndices.length === 0) return false;
+            const firstMissing = ev.missingSegmentIndices[0];
+            const seg = lesson.segments[firstMissing];
+            if (!seg) return false;
+            runtime.segmentIndex = firstMissing;
+            runtime.positionSec = seg.startSec;
+            runtime.lastVerificationAlert = null;
+            speakCurrentSegment();
+            return true;
         },
 
         seek: function (deltaSec) {
@@ -969,11 +1483,13 @@
             const res = seekLessonPosition(lesson.segments, runtime.positionSec, deltaSec);
             runtime.positionSec = res.targetSec;
             runtime.segmentIndex = res.segmentIndex;
+            runtime.lastVerificationAlert = null;
             persistPosition(true);
-            if (runtime.isPlaying) {
+            if (runtime.isPlaying || runtime.shouldBePlaying) {
                 stopTtsEngine();
                 speakCurrentSegment();
             } else {
+                updateMediaSessionMetadata();
                 updateDockUI();
             }
         },
@@ -993,6 +1509,7 @@
                 stopTtsEngine();
                 speakCurrentSegment();
             } else {
+                updateMediaSessionMetadata();
                 updateDockUI();
             }
         },
@@ -1025,7 +1542,32 @@
             this.pause();
             runtime.playlist = null;
             runtime.isExpanded = false;
+            runtime.shouldBePlaying = false;
+            runtime.lastVerificationAlert = null;
+            clearBgSessionSnapshot();
             updateDockUI();
+        },
+
+        isActive: function () {
+            return Boolean(runtime.playlist && (runtime.isPlaying || runtime.shouldBePlaying));
+        },
+
+        restoreSessionIfAvailable: async function (resolvePlaylistFn) {
+            if (runtime.playlist || typeof localStorage === 'undefined' || typeof resolvePlaylistFn !== 'function') return false;
+            try {
+                const raw = localStorage.getItem(BG_SESSION_STORAGE_KEY);
+                if (!raw) return false;
+                const snap = JSON.parse(raw);
+                if (!snap || !snap.trackId || !snap.lessonId) return false;
+                if (Date.now() - (snap.updatedAt || 0) > 12 * 3600 * 1000) return false;
+                const playlist = await resolvePlaylistFn(snap);
+                if (!playlist || !Array.isArray(playlist.lessons) || playlist.lessons.length === 0) return false;
+                bindDockEvents();
+                this.openPlaylist(playlist, snap.lessonId, false);
+                return true;
+            } catch (_) {
+                return false;
+            }
         },
 
         getState: function () {
@@ -1036,12 +1578,42 @@
                 segmentIndex: runtime.segmentIndex,
                 positionSec: runtime.positionSec,
                 isPlaying: runtime.isPlaying,
+                shouldBePlaying: runtime.shouldBePlaying,
                 isExpanded: runtime.isExpanded,
                 speed: runtime.speed,
                 autoAdvance: runtime.autoAdvance
             };
         }
     };
+
+    function renderDockTodoHtml(playlist, userProgress) {
+        if (!playlist) return '';
+        const todo = buildAudioTodoList(playlist, userProgress, runtime.isQuizDoneFn);
+        const audioItems = todo.pendingAudio.slice(0, 4).map(item => `
+            <li class="stemos-audio-dock-todo-item">
+                <button type="button" class="stemos-audio-dock-todo-btn" data-dock-jump-lesson="${esc(item.lessonId)}">
+                    <span><i class="fa-solid fa-headphones" aria-hidden="true"></i> ${esc(item.title)}</span>
+                    <span class="stemos-audio-todo-meta">${item.coveragePct}%</span>
+                </button>
+            </li>
+        `).join('');
+        const quizItems = todo.pendingScreenActivities.slice(0, 4).map(item => `
+            <li class="stemos-audio-dock-todo-item stemos-audio-dock-todo-screen">
+                <span><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i> ${esc(item.title)}</span>
+                <span class="stemos-audio-quiz-pending-badge">Quiz pendiente</span>
+            </li>
+        `).join('');
+
+        return `
+            <div class="stemos-audio-dock-todo-head">
+                <strong><i class="fa-solid fa-list-check" aria-hidden="true"></i> Pendientes del track</strong>
+                <span>${todo.counts.pendingAudioCount} audio · ${todo.counts.pendingScreenCount} en pantalla</span>
+            </div>
+            ${todo.counts.totalPendingActions === 0
+                ? '<div class="stemos-audio-dock-todo-empty">Track completado al 100% (audio + actividades).</div>'
+                : `<ul class="stemos-audio-dock-todo-list">${audioItems}${quizItems}</ul>`}
+        `;
+    }
 
     function updateDockUI() {
         if (typeof document === 'undefined') return;
@@ -1055,14 +1627,19 @@
             return;
         }
 
-        dock.style.display = 'block';
+        dock.style.display = 'flex';
         dock.classList.toggle('is-expanded', runtime.isExpanded);
 
         const up = runtime.getUserProgress();
         const saved = getLessonAudioStatus(up, lesson.lessonId);
+        const evalRes = evaluateLessonListeningCompletion(lesson, saved);
         const totalInPlaylist = runtime.playlist ? runtime.playlist.lessons.length : 1;
         const pct = lesson.durationSec > 0 ? Math.min(100, Math.round((runtime.positionSec / lesson.durationSec) * 100)) : 0;
         const currentSeg = lesson.segments[runtime.segmentIndex] || lesson.segments[0] || {};
+        const verifiedPct = (saved && saved.status === 'audio_completed') ? 100 : evalRes.coveragePct;
+        const quizDone = typeof runtime.isQuizDoneFn === 'function'
+            ? Boolean(runtime.isQuizDoneFn(lesson.lessonId, lesson))
+            : Boolean(up && up.completedReadings && up.completedReadings[lesson.lessonId]);
 
         const setText = (id, txt) => {
             const el = document.getElementById(id);
@@ -1076,20 +1653,67 @@
         setText('stemos-audio-time-current', formatTime(runtime.positionSec));
         setText('stemos-audio-time-total', formatTime(lesson.durationSec));
         setText('stemos-audio-mini-title', lesson.title);
-        setText('stemos-audio-mini-sub', `${formatTime(runtime.positionSec)} / ${formatTime(lesson.durationSec)} · ${runtime.speed}x`);
+        setText('stemos-audio-mini-sub', `${formatTime(runtime.positionSec)} / ${formatTime(lesson.durationSec)} · ${verifiedPct}% real · ${runtime.speed}x`);
+        setText('stemos-audio-coverage-label', `Escucha verificada: ${verifiedPct}% (${evalRes.completedSegmentIndices.length}/${lesson.segments.length} segmentos)`);
+
+        const quizBadge = document.getElementById('stemos-audio-quiz-badge');
+        if (quizBadge) {
+            if (quizDone) {
+                quizBadge.style.display = 'none';
+            } else {
+                quizBadge.style.display = 'inline-flex';
+                quizBadge.textContent = 'Quiz pendiente';
+            }
+        }
+
+        const segMapEl = document.getElementById('stemos-audio-segments-map');
+        if (segMapEl) {
+            const doneSet = new Set(evalRes.completedSegmentIndices);
+            segMapEl.innerHTML = lesson.segments.map((s, idx) => {
+                const cls = idx === runtime.segmentIndex
+                    ? 'is-current'
+                    : (doneSet.has(idx) ? 'is-heard' : 'is-pending');
+                return `<span class="stemos-audio-seg-dot ${cls}" title="Segmento ${idx + 1}: ${esc(s.kindLabel || '')}"></span>`;
+            }).join('');
+        }
+
+        const jumpMissingBtn = document.getElementById('btn-audio-jump-missing');
+        if (jumpMissingBtn) {
+            const showMissing = Boolean(
+                (!saved || saved.status !== 'audio_completed') &&
+                evalRes.missingSegmentIndices.length > 0 &&
+                (runtime.lastVerificationAlert || (saved && saved.verificationStatus === 'incomplete_skipped') || runtime.segmentIndex > evalRes.missingSegmentIndices[0])
+            );
+            jumpMissingBtn.style.display = showMissing ? 'inline-flex' : 'none';
+        }
 
         const fillEl = document.getElementById('stemos-audio-progress-fill');
         if (fillEl) fillEl.style.width = `${pct}%`;
 
         const statusNote = document.getElementById('stemos-audio-status-note');
         if (statusNote) {
-            if (saved && saved.status === 'audio_completed') {
-                statusNote.textContent = 'Completada por audio · Quizzes y actividades interactivas siguen pendientes en pantalla.';
-            } else if (lesson.hasPendingQuiz) {
-                statusNote.textContent = 'Escuchar avanza el contenido; los quizzes y evaluaciones requieren pantalla.';
+            if (runtime.lastVerificationAlert) {
+                statusNote.textContent = runtime.lastVerificationAlert;
+            } else if (saved && saved.status === 'audio_completed') {
+                statusNote.textContent = quizDone
+                    ? 'Lección completada en audio y evaluación.'
+                    : 'Audio completado. Quiz pendiente: recuerda completar las actividades en pantalla.';
+            } else if (saved && saved.verificationStatus === 'incomplete_skipped') {
+                statusNote.textContent = `Escucha incompleta (${verifiedPct}% real). Falta escuchar ${evalRes.missingSegmentIndices.length} segmento(s) saltado(s).`;
             } else {
-                statusNote.textContent = 'Progreso guardado automáticamente para retomar donde te quedaste.';
+                statusNote.textContent = NON_EXEMPTION_NOTICE;
             }
+        }
+
+        const dockTodoEl = document.getElementById('stemos-audio-dock-todo');
+        if (dockTodoEl && runtime.playlist) {
+            dockTodoEl.innerHTML = renderDockTodoHtml(runtime.playlist, up);
+            dockTodoEl.querySelectorAll('[data-dock-jump-lesson]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const lid = btn.getAttribute('data-dock-jump-lesson');
+                    if (lid) player.playLessonById(lid, true);
+                });
+            });
         }
 
         const playButtons = [document.getElementById('btn-audio-play-pause'), document.getElementById('btn-audio-mini-play')];
@@ -1144,6 +1768,7 @@
         on('btn-audio-next', () => player.nextLesson());
         on('btn-audio-toggle-expand', () => player.setExpanded(!runtime.isExpanded));
         on('btn-audio-close-dock', () => player.close());
+        on('btn-audio-jump-missing', () => player.jumpToFirstMissingSegment());
 
         dock.querySelectorAll('[data-audio-speed]').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -1157,12 +1782,36 @@
         }
 
         const saveOnLeave = () => {
-            if (getCurrentLesson()) persistPosition(true);
+            if (getCurrentLesson()) {
+                persistPosition(true);
+                saveBgSessionSnapshot();
+            }
         };
         if (typeof window !== 'undefined') {
             window.addEventListener('beforeunload', saveOnLeave);
+            window.addEventListener('pagehide', saveOnLeave);
+            window.addEventListener('online', () => {
+                if (runtime.shouldBePlaying && !runtime.manualPause && !runtime.isPlaying) {
+                    speakCurrentSegment();
+                }
+            });
             document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'hidden') saveOnLeave();
+                if (document.visibilityState === 'hidden') {
+                    // Nunca cortar reproducción al minimizar o salir de la pestaña; solo persistir avance
+                    saveOnLeave();
+                } else if (document.visibilityState === 'visible') {
+                    if (runtime.shouldBePlaying && !runtime.manualPause) {
+                        startKeepAlive();
+                        const audioEl = (typeof root !== 'undefined' && root.STEMOS_TTS && root.STEMOS_TTS.getAudioElement)
+                            ? root.STEMOS_TTS.getAudioElement()
+                            : null;
+                        if (audioEl && audioEl.paused && !audioEl.ended && audioEl.src) {
+                            audioEl.play().catch(() => {});
+                        } else if (!runtime.isPlaying) {
+                            speakCurrentSegment();
+                        }
+                    }
+                }
             });
         }
     }
@@ -1175,7 +1824,10 @@
         const playlist = opts.playlist;
         const userProgress = opts.userProgress || runtime.getUserProgress();
         const isQuizDoneFn = opts.isQuizDoneFn;
+        if (typeof isQuizDoneFn === 'function') runtime.isQuizDoneFn = isQuizDoneFn;
+
         const summary = computeTrackAudioSummary(playlist.trackId, playlist, userProgress, isQuizDoneFn);
+        const todo = buildAudioTodoList(playlist, userProgress, isQuizDoneFn);
         const ap = ensureAudioProgress(userProgress);
 
         const resumeLesson = (ap.lastLesson && ap.lastLesson.trackId === playlist.trackId)
@@ -1193,16 +1845,25 @@
                 ? Boolean(isQuizDoneFn(lesson.lessonId, lesson))
                 : Boolean(userProgress && userProgress.completedReadings && userProgress.completedReadings[lesson.lessonId]);
             const audioDone = Boolean(rec && rec.status === 'audio_completed');
-            const pct = audioDone ? 100 : (rec ? rec.percent : 0);
+            const evalRes = evaluateLessonListeningCompletion(lesson, rec);
+            const pct = audioDone ? 100 : (rec ? (rec.verifiedCoveragePct != null ? rec.verifiedCoveragePct : rec.percent) : 0);
 
-            let badgeHtml = `<span class="stemos-audio-pill pending">Pendiente</span>`;
-            if (quizDone) {
+            let badgeHtml = `<span class="stemos-audio-pill pending">Por escuchar</span>`;
+            if (quizDone && audioDone) {
                 badgeHtml = `<span class="stemos-audio-pill quiz-done"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Completada</span>`;
+            } else if (quizDone) {
+                badgeHtml = `<span class="stemos-audio-pill quiz-done"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Quiz aprobado</span>`;
             } else if (audioDone) {
-                badgeHtml = `<span class="stemos-audio-pill audio-done"><i class="fa-solid fa-headphones" aria-hidden="true"></i> Completada por audio · Quiz pendiente</span>`;
+                badgeHtml = `<span class="stemos-audio-pill audio-done"><i class="fa-solid fa-headphones" aria-hidden="true"></i> Audio completo</span>`;
+            } else if (rec && rec.verificationStatus === 'incomplete_skipped') {
+                badgeHtml = `<span class="stemos-audio-pill in-progress"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Escucha incompleta (${pct}% · faltan ${evalRes.missingSegmentIndices.length} partes)</span>`;
             } else if (pct > 0) {
-                badgeHtml = `<span class="stemos-audio-pill in-progress"><i class="fa-solid fa-clock" aria-hidden="true"></i> ${pct}% escuchada</span>`;
+                badgeHtml = `<span class="stemos-audio-pill in-progress"><i class="fa-solid fa-clock" aria-hidden="true"></i> ${pct}% verificado</span>`;
             }
+
+            const quizBadgeHtml = quizDone
+                ? ''
+                : `<span class="stemos-audio-quiz-pending-badge"><i class="fa-solid fa-clipboard-question" aria-hidden="true"></i> Quiz pendiente</span>`;
 
             return `
                 <li class="stemos-audio-lesson-row">
@@ -1213,6 +1874,7 @@
                             <span>&bull;</span>
                             <span>${formatMinutesLabel(lesson.durationSec)}</span>
                             ${badgeHtml}
+                            ${quizBadgeHtml}
                         </div>
                     </div>
                     <button type="button" class="stemos-listen-lesson-btn stemos-audio-row-play" data-audio-lesson-id="${esc(lesson.lessonId)}" aria-label="Escuchar lección ${esc(lesson.title)}">
@@ -1223,13 +1885,39 @@
             `;
         }).join('');
 
+        const todoAudioHtml = todo.pendingAudio.length === 0
+            ? `<li class="stemos-audio-todo-done"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Todas las lecciones de audio están verificadas al 100%.</li>`
+            : todo.pendingAudio.slice(0, 6).map(item => `
+                <li class="stemos-audio-todo-item">
+                    <div class="stemos-audio-todo-text">
+                        <strong>${esc(item.title)}</strong>
+                        <span>${item.verificationStatus === 'incomplete_skipped' ? `Incompleta (${item.coveragePct}% · faltan ${item.missingSegmentsCount} partes)` : `${item.coveragePct}% escuchado`}</span>
+                    </div>
+                    <button type="button" class="stemos-audio-todo-play" data-audio-lesson-id="${esc(item.lessonId)}">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> ${item.coveragePct > 0 ? 'Retomar' : 'Escuchar'}
+                    </button>
+                </li>
+            `).join('');
+
+        const todoScreenHtml = todo.pendingScreenActivities.length === 0
+            ? `<li class="stemos-audio-todo-done"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Todas las actividades en pantalla están completadas.</li>`
+            : todo.pendingScreenActivities.slice(0, 6).map(item => `
+                <li class="stemos-audio-todo-item">
+                    <div class="stemos-audio-todo-text">
+                        <strong>${esc(item.title)}</strong>
+                        <span>${esc(item.activities.join(' · '))}</span>
+                    </div>
+                    <span class="stemos-audio-quiz-pending-badge">Quiz pendiente</span>
+                </li>
+            `).join('');
+
         containerEl.innerHTML = `
             <div class="stemos-audio-card">
                 <div class="stemos-audio-card-head">
                     <div>
                         <span class="stemos-audio-eyebrow"><i class="fa-solid fa-headphones" aria-hidden="true"></i> Modo Audio &middot; Aprende mientras manejas</span>
                         <h3 class="stemos-audio-heading">Escuchar track: ${esc(playlist.trackTitle)}</h3>
-                        <p class="stemos-audio-sub">No tienes tiempo frente a la pantalla: avanza lecturas, vocabulario y diálogos escuchando. Los quizzes siguen pendientes en pantalla.</p>
+                        <p class="stemos-audio-sub">Sigue escuchando incluso al cambiar de sección. Se verifica escucha completa por segmentos (sin saltos grandes).</p>
                     </div>
                     <div class="stemos-audio-cta-group">
                         <span class="stemos-audio-duration-badge"><i class="fa-solid fa-clock" aria-hidden="true"></i> ${esc(summary.totalMinutesLabel)}</span>
@@ -1241,6 +1929,10 @@
                         ` : ''}
                     </div>
                 </div>
+                <div class="stemos-audio-nonexempt-bar" role="note">
+                    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                    <span>${NON_EXEMPTION_NOTICE}</span>
+                </div>
                 <div class="stemos-audio-safety-bar" role="note">
                     <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
                     <span>${SAFETY_NOTICE}</span>
@@ -1249,6 +1941,22 @@
                     <span>Progreso integrado del track: <strong>${summary.combinedPercent}%</strong> (${summary.audioCompletedCount} por audio &middot; ${summary.quizCompletedCount}/${summary.totalLessons} con evaluación)</span>
                     <div class="stemos-audio-track-bar" aria-hidden="true">
                         <div class="stemos-audio-track-bar-fill" style="width:${summary.combinedPercent}%;"></div>
+                    </div>
+                </div>
+                <div class="stemos-audio-todo-box" id="stemos-audio-todo-box-${esc(playlist.trackId)}">
+                    <div class="stemos-audio-todo-header">
+                        <strong><i class="fa-solid fa-list-check" aria-hidden="true"></i> Lista de pendientes del track</strong>
+                        <span class="stemos-audio-todo-counts">${todo.counts.pendingAudioCount} por escuchar &middot; ${todo.counts.pendingScreenCount} actividades en pantalla</span>
+                    </div>
+                    <div class="stemos-audio-todo-cols">
+                        <div class="stemos-audio-todo-col">
+                            <div class="stemos-audio-todo-col-title">Por escuchar (${todo.counts.pendingAudioCount})</div>
+                            <ul class="stemos-audio-todo-list">${todoAudioHtml}</ul>
+                        </div>
+                        <div class="stemos-audio-todo-col">
+                            <div class="stemos-audio-todo-col-title">Actividades pendientes en pantalla (${todo.counts.pendingScreenCount})</div>
+                            <ul class="stemos-audio-todo-list">${todoScreenHtml}</ul>
+                        </div>
                     </div>
                 </div>
                 <details class="stemos-audio-list-details">
@@ -1278,9 +1986,13 @@
     }
 
     return {
-        version: '1.0.0',
+        version: '2.0.0',
         ALLOWED_SPEEDS,
         SAFETY_NOTICE,
+        NON_EXEMPTION_NOTICE,
+        MIN_VERIFIED_COVERAGE_RATIO,
+        MAX_ALLOWED_SKIP_GAP_SEC,
+        SEGMENT_HEARD_THRESHOLD_RATIO,
         stripMarkdownForSpeech,
         estimateSpeechSeconds,
         formatTime,
@@ -1290,10 +2002,14 @@
         buildEspTrackPlaylist,
         buildMcerLevelPlaylist,
         ensureAudioProgress,
+        recordSegmentListening,
+        evaluateLessonListeningCompletion,
+        tryCompleteLessonByAudio,
         recordAudioPosition,
         markLessonAudioCompleted,
         getLessonAudioStatus,
         computeTrackAudioSummary,
+        buildAudioTodoList,
         seekLessonPosition,
         mergeAudioProgressMonotonic,
         configure,

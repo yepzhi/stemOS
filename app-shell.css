@@ -485,10 +485,26 @@ progress.loading-spinner.duo-btn-spinner:indeterminate{--size:18px;--thickness:2
 .stemos-audio-primary-btn:hover{background:#0369a1;}
 .stemos-listen-lesson-btn{background:#e0f2fe;color:#0369a1;border:1.5px solid #7dd3fc;}
 .stemos-listen-lesson-btn:hover{background:#bae6fd;}
-.stemos-audio-safety-bar{margin-top:10px;padding:8px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:0.78rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+.stemos-audio-safety-bar,.stemos-audio-nonexempt-bar{margin-top:10px;padding:8px 12px;border-radius:10px;font-size:0.78rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+.stemos-audio-safety-bar{background:#fffbeb;border:1px solid #fde68a;color:#92400e;}
+.stemos-audio-nonexempt-bar{background:#eff6ff;border:1.5px solid #93c5fd;color:#1e3a8a;}
 .stemos-audio-summary-row{margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:0.8rem;color:#334155;}
 .stemos-audio-track-bar{width:100%;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;}
 .stemos-audio-track-bar-fill{height:100%;background:linear-gradient(90deg,#0284c7 0%,#10b981 100%);border-radius:999px;}
+.stemos-audio-todo-box{margin-top:12px;padding:12px 14px;border-radius:12px;background:#f8fafc;border:1.5px solid #cbd5e1;}
+.stemos-audio-todo-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.82rem;color:#0f172a;margin-bottom:8px;}
+.stemos-audio-todo-counts{font-size:0.74rem;font-weight:800;color:#0369a1;background:#e0f2fe;padding:2px 8px;border-radius:999px;}
+.stemos-audio-todo-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
+.stemos-audio-todo-col{background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;}
+.stemos-audio-todo-col-title{font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#475569;margin-bottom:6px;}
+.stemos-audio-todo-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.stemos-audio-todo-item{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.76rem;padding:6px 8px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;}
+.stemos-audio-todo-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+.stemos-audio-todo-text strong{color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stemos-audio-todo-text span{color:#64748b;font-size:0.7rem;}
+.stemos-audio-todo-play{min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid #7dd3fc;background:#e0f2fe;color:#0369a1;font-size:0.72rem;font-weight:800;cursor:pointer;white-space:nowrap;}
+.stemos-audio-todo-done{font-size:0.76rem;font-weight:700;color:#15803d;display:flex;align-items:center;gap:6px;padding:4px 2px;}
+.stemos-audio-quiz-pending-badge{display:inline-flex;align-items:center;gap:4px;font-size:0.7rem;font-weight:800;padding:2px 8px;border-radius:6px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;white-space:nowrap;}
 .stemos-audio-list-details{margin-top:12px;}
 .stemos-audio-list-details summary{cursor:pointer;font-size:0.84rem;font-weight:800;color:#0369a1;padding:6px 0;}
 .stemos-audio-lessons-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;}
@@ -501,18 +517,23 @@ progress.loading-spinner.duo-btn-spinner:indeterminate{--size:18px;--thickness:2
 .stemos-audio-pill.quiz-done{background:#dcfce7;color:#15803d;border:1px solid #86efac;}
 .stemos-audio-pill.in-progress{background:#fef3c7;color:#92400e;border:1px solid #fde68a;}
 .stemos-audio-pill.pending{background:#f1f5f9;color:#475569;}
-.stemos-audio-player-dock{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));left:16px;max-width:520px;margin-left:auto;z-index:1200;background:#0f172a;color:#f8fafc;border:1.5px solid #38bdf8;border-radius:18px;box-shadow:0 16px 40px rgba(2,6,23,0.45);overflow:hidden;}
-@media (min-width: 901px){.stemos-audio-player-dock{bottom:20px;}}
-.stemos-audio-mini-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;}
+.stemos-close-btn-red{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:12px;background:linear-gradient(135deg,#ef4444 0%,#dc2626 100%) !important;border:1.5px solid rgba(255,255,255,0.45) !important;color:#ffffff !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:1.1rem;box-shadow:0 4px 12px rgba(220,38,38,0.38);transition:transform 0.16s ease,background 0.16s ease,box-shadow 0.16s ease;}
+.stemos-close-btn-red:hover{background:linear-gradient(135deg,#f87171 0%,#b91c1c 100%) !important;transform:translateY(-1px) scale(1.04);box-shadow:0 8px 18px rgba(220,38,38,0.48);}
+.stemos-close-btn-red:active{transform:scale(0.95);}
+.stemos-close-btn-red:focus-visible{outline:3px solid #fca5a5;outline-offset:2px;}
+.stemos-audio-player-dock{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));left:16px;max-width:520px;max-height:calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column;margin-left:auto;z-index:10010;background:#0f172a;color:#f8fafc;border:1.5px solid #38bdf8;border-radius:18px;box-shadow:0 16px 40px rgba(2,6,23,0.45);overflow:hidden;}
+@media (min-width: 901px){.stemos-audio-player-dock{bottom:20px;max-height:calc(100dvh - 48px - env(safe-area-inset-top));}}
+.stemos-audio-mini-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;flex-shrink:0;}
 .stemos-audio-mini-play-btn{width:46px;height:46px;border-radius:50%;border:none;background:#0284c7;color:#ffffff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .stemos-audio-mini-meta{flex:1;min-width:0;}
 .stemos-audio-mini-title{font-size:0.86rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffffff;}
 .stemos-audio-mini-sub{font-size:0.75rem;color:#cbd5e1;}
-.stemos-audio-mini-actions{display:flex;align-items:center;gap:6px;}
-.stemos-audio-expand-btn,.stemos-audio-close-btn{min-height:44px;min-width:44px;padding:0 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.08);color:#f8fafc;font-size:0.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
-.stemos-audio-expanded-sheet{display:none;padding:0 16px 16px;border-top:1px solid rgba(148,163,184,0.2);}
+.stemos-audio-mini-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.stemos-audio-expand-btn{min-height:44px;min-width:44px;padding:0 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.08);color:#f8fafc;font-size:0.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.stemos-audio-expanded-sheet{display:none;padding:0 16px 16px;border-top:1px solid rgba(148,163,184,0.2);overflow-y:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;}
 .stemos-audio-player-dock.is-expanded .stemos-audio-expanded-sheet{display:block;}
 .stemos-audio-now-playing{margin-top:12px;}
+.stemos-audio-track-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
 .stemos-audio-track-label{font-size:0.74rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:0.04em;}
 .stemos-audio-lesson-heading{margin:4px 0 6px;font-size:1rem;font-weight:800;color:#ffffff;}
 .stemos-audio-seg-pill{display:inline-block;font-size:0.72rem;font-weight:800;background:rgba(56,189,248,0.18);color:#bae6fd;padding:2px 8px;border-radius:999px;margin-bottom:6px;}
@@ -521,6 +542,12 @@ progress.loading-spinner.duo-btn-spinner:indeterminate{--size:18px;--thickness:2
 .stemos-audio-progress-track{width:100%;height:8px;background:rgba(255,255,255,0.16);border-radius:999px;overflow:hidden;}
 .stemos-audio-progress-fill{height:100%;background:#38bdf8;border-radius:999px;transition:width 0.2s linear;}
 .stemos-audio-time-row{display:flex;justify-content:space-between;font-size:0.74rem;color:#cbd5e1;margin-top:4px;font-variant-numeric:tabular-nums;}
+.stemos-audio-coverage-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:0.74rem;color:#bae6fd;}
+.stemos-audio-segments-map{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin-top:6px;}
+.stemos-audio-seg-dot{flex:1 1 8px;min-width:6px;max-width:22px;height:6px;border-radius:999px;background:rgba(148,163,184,0.3);}
+.stemos-audio-seg-dot.is-heard{background:#10b981;}
+.stemos-audio-seg-dot.is-current{background:#38bdf8;box-shadow:0 0 6px rgba(56,189,248,0.8);}
+.stemos-audio-missing-btn{min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid #fbbf24;background:rgba(245,158,11,0.18);color:#fde68a;font-size:0.74rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
 .stemos-audio-controls-main{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;}
 .stemos-audio-ctrl-btn{min-width:56px;min-height:56px;border-radius:14px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.1);color:#ffffff;font-size:0.9rem;font-weight:800;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
 .stemos-audio-play-big{width:68px;height:68px;border-radius:50%;border:none;background:#0ea5e9;color:#ffffff;font-size:1.45rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(14,165,233,0.45);}
@@ -531,4 +558,18 @@ progress.loading-spinner.duo-btn-spinner:indeterminate{--size:18px;--thickness:2
 .stemos-audio-autoadvance-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:0.82rem;font-weight:700;color:#e2e8f0;cursor:pointer;}
 .stemos-audio-autoadvance-toggle input{width:20px;height:20px;accent-color:#38bdf8;}
 .stemos-audio-status-note{margin:10px 0 0;font-size:0.76rem;color:#cbd5e1;line-height:1.35;}
-@media (prefers-reduced-motion: reduce){.stemos-audio-primary-btn,.stemos-listen-lesson-btn,.stemos-audio-progress-fill{transition:none;}}
+.stemos-audio-dock-todo{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.25);}
+.stemos-audio-dock-todo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.76rem;color:#e2e8f0;margin-bottom:6px;}
+.stemos-audio-dock-todo-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto;}
+.stemos-audio-dock-todo-item{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.74rem;color:#f1f5f9;}
+.stemos-audio-dock-todo-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;border:1px solid rgba(56,189,248,0.3);background:rgba(2,132,199,0.2);color:#e0f2fe;font-size:0.74rem;font-weight:700;cursor:pointer;text-align:left;}
+.stemos-audio-dock-todo-screen{padding:5px 8px;border-radius:8px;background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.3);}
+.stemos-audio-dock-todo-empty{font-size:0.74rem;color:#86efac;}
+.mcer-level-compact-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:#ffffff;border:1px solid #cbd5e1;box-shadow:0 2px 8px rgba(15,23,42,0.04);}
+.mcer-current-level-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.mcer-current-level-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:0.84rem;font-weight:800;border:1px solid #7dd3fc;}
+.mcer-current-level-hint{font-size:0.78rem;color:#475569;font-weight:600;}
+.mcer-toggle-levels-btn{min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:0.8rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.mcer-toggle-levels-btn:hover{background:#f0f9ff;border-color:#7dd3fc;color:#0369a1;}
+.mcer-other-levels-panel{margin-top:10px;padding:10px 12px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;}
+@media (prefers-reduced-motion: reduce){.stemos-audio-primary-btn,.stemos-listen-lesson-btn,.stemos-audio-progress-fill,.stemos-close-btn-red{transition:none;}}
