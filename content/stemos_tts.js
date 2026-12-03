@@ -728,11 +728,23 @@
     }
   }
 
-  function getBestNeuralVoice() {
-    refreshVoices();
-    const voices = cachedVoices;
+  function getBestNeuralVoice(lang = 'en-US', voicesList = null) {
+    if (!voicesList) refreshVoices();
+    const voices = Array.isArray(voicesList) ? voicesList : cachedVoices;
     if (!voices || voices.length === 0) return null;
-    
+
+    const normalizedLang = String(lang || 'en-US').toLowerCase();
+    if (normalizedLang.startsWith('es')) {
+      const esPriorities = [
+        'Natural', 'Neural', 'Google español', 'Paulina', 'Sabina', 'Monica', 'Helena', 'Raul', 'Jorge', 'Dalia', 'es-MX', 'es-US', 'es-419', 'es-ES'
+      ];
+      for (const kw of esPriorities) {
+        const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es') && (v.name.includes(kw) || v.lang.toLowerCase().includes(kw.toLowerCase())));
+        if (match) return match;
+      }
+      return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es')) || null;
+    }
+
     // Explicit priority for high-definition natural neural voices, rejecting robotic defaults
     const priorityKeywords = [
       'Natural', 'Neural', 'Google US English', 'Samantha', 'Ava', 'Jenny', 'Guy', 'Aria', 'Siri', 'en-US'
@@ -766,7 +778,7 @@
       utterance.rate = activeSpeed; // Slow, clear pedagogical speech
       utterance.pitch = 1.0;
 
-      const bestVoice = getBestNeuralVoice();
+      const bestVoice = getBestNeuralVoice(utterance.lang);
       if (bestVoice) utterance.voice = bestVoice;
 
       utterance.onstart = () => {
@@ -807,6 +819,13 @@
     const speed = options.speed || getSpeed() || 0.85;
     const lang = options.lang || 'en-US';
     const voice = options.voice || 'en_US-lessac-medium';
+
+    // When Spanish is requested without an explicit Spanish Piper voice, use Spanish Web Speech directly
+    // instead of English pre-rendered assets or English Piper streams.
+    if (String(lang).toLowerCase().startsWith('es') && !String(options.voice || '').toLowerCase().startsWith('es_')) {
+      speakSystemDefault(cleaned, { ...options, lang: lang, speed: speed });
+      return;
+    }
 
     // 1. Check Piper Neural High-Fidelity Static Pre-Rendered Audio (Highest Priority)
     const staticAudioUrl = getStaticAudioUrl(cleaned);
@@ -968,6 +987,7 @@
     stop: stop,
     setSpeed: setSpeed,
     getSpeed: getSpeed,
+    getBestNeuralVoice: getBestNeuralVoice,
     isPlaying: () => isPlaying,
     getStaticAudioUrl: getStaticAudioUrl,
     MCER_STATIC_AUDIO: MCER_STATIC_AUDIO,

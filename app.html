@@ -1377,6 +1377,14 @@
                                 </span>
                             </button>
 
+                            <a href="teacher.html#teacher-lab" class="ed-popover-item" id="popover-link-teacher-lab">
+                                <span class="ed-popover-item-left">
+                                    <i class="fa-solid fa-flask-vial" style="color:#0d9488;" aria-hidden="true"></i>
+                                    <span>Teacher LAB (Docentes)<span class="ed-popover-item-sub">Genera clases y quizzes desde PDF</span></span>
+                                </span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.72rem; color:#94a3b8;" aria-hidden="true"></i>
+                            </a>
+
                             <div class="ed-popover-divider"></div>
                             <button type="button" class="ed-popover-item ed-popover-item--danger" onclick="document.getElementById('header-utilities-popover')?.hidePopover?.(); document.getElementById('btn-student-logout')?.click();">
                                 <span class="ed-popover-item-left">
@@ -1580,6 +1588,9 @@
                                 </button>
                             </div>
                         </div>
+
+                        <!-- Sección Modo Audio por Track/Nivel MCER -->
+                        <div id="mcer-audio-mode-panel" class="stemos-audio-track-panel" aria-label="Modo Audio MCER"></div>
 
                         <!-- ════ VISTA 1: RUTA INTERACTIVA (THE SNAKE) ════ -->
                         <div class="stemos-duo-path-view" id="stemos-duo-path-view">
@@ -1834,6 +1845,9 @@
                             <img id="detail-unit-img" src="" alt="Specialty preview" />
                         </div>
                     </div>
+
+                    <!-- Sección Modo Audio del Track ESP -->
+                    <div id="esp-audio-mode-panel" class="stemos-audio-track-panel" aria-label="Modo Audio del Track"></div>
 
                     <!-- Deployed Courses / Modules List Section -->
                     <div class="ed-deployed-modules-wrapper">
@@ -2468,8 +2482,13 @@
                     <span class="academic-track-badge" id="acad-track-title">LXP Track</span>
                     <h3 class="academic-module-title" id="acad-module-title">Cargando Lección...</h3>
                 </div>
-                <button class="modal-close" id="academic-modal-close" aria-label="Cerrar"><i class="fa-solid fa-xmark"
-                        aria-hidden="true"></i></button>
+                <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                    <button type="button" id="btn-academic-listen-lesson" class="stemos-listen-lesson-btn" aria-label="Escuchar lección en Modo Audio">
+                        <i class="fa-solid fa-headphones" aria-hidden="true"></i> <span>Escuchar lección</span>
+                    </button>
+                    <button class="modal-close" id="academic-modal-close" aria-label="Cerrar"><i class="fa-solid fa-xmark"
+                            aria-hidden="true"></i></button>
+                </div>
             </div>
 
             <!-- Steps Timeline Breadcrumbs -->
@@ -2583,6 +2602,9 @@
                         <span id="mcer-offline-sync-pill" class="mcer-sync-pill" style="display:none;"></span>
                     </div>
                     <div class="academic-header-actions" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="btn-mcer-listen-lesson" class="stemos-listen-lesson-btn" aria-label="Escuchar lección en Modo Audio">
+                            <i class="fa-solid fa-headphones" aria-hidden="true"></i> <span>Escuchar lección</span>
+                        </button>
                         <button type="button" class="btn-mcer-launch-duo" id="btn-mcer-launch-duo" onclick="window.startDuoLessonForUnit(window._currentActiveUnitId || 'a1-u1', 1)" title="Iniciar práctica interactiva con vidas, XP y audio" style="min-height:44px; padding:8px 14px;">
                             <i class="fa-solid fa-gamepad"></i> <span>Modo Interactivo</span>
                         </button>
@@ -4191,6 +4213,7 @@
     <script src="/content/courses_index.js?v=2026.11.30" defer></script>
     <script src="/content/stemos_lazy_loader.js?v=1.0.0" defer></script>
     <script src="/content/stemos_tts.js?v=1.4.0" defer></script>
+    <script src="/content/stemos_audio_mode.js?v=1.0.0" defer></script>
     <script src="/content/mcer_tracks.js?v=2026.11.2" defer></script>
     <script src="/content/mcer_classes_50m.js?v=2026.11.25" defer></script>
     <script src="/content/esp_lesson_designs.js?v=2026.11.20" defer></script>
@@ -4586,6 +4609,84 @@
         <i class="fa-solid fa-sparkles" style="color:#fbbf24;"></i>
         <span id="world-toast-text">¡Módulo Desbloqueado!</span>
     </div>
+
+    <!-- Reproductor Manos Libres: Modo Audio (Aprende mientras manejas) -->
+    <section id="stemos-audio-player-dock" class="stemos-audio-player-dock" role="region" aria-label="Reproductor Modo Audio" style="display:none;">
+        <div class="stemos-audio-mini-bar">
+            <button type="button" id="btn-audio-mini-play" class="stemos-audio-mini-play-btn" aria-label="Reproducir o pausar audio">
+                <i class="fa-solid fa-play" aria-hidden="true"></i>
+            </button>
+            <div class="stemos-audio-mini-meta">
+                <div id="stemos-audio-mini-title" class="stemos-audio-mini-title">Modo Audio</div>
+                <div id="stemos-audio-mini-sub" class="stemos-audio-mini-sub">0:00 / 0:00 · 1x</div>
+            </div>
+            <div class="stemos-audio-mini-actions">
+                <button type="button" id="btn-audio-toggle-expand" class="stemos-audio-expand-btn" aria-expanded="false" aria-controls="stemos-audio-expanded-sheet">
+                    <i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i> <span>Controles</span>
+                </button>
+                <button type="button" id="btn-audio-close-dock" class="stemos-audio-close-btn" aria-label="Cerrar reproductor de audio">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="stemos-audio-expanded-sheet" class="stemos-audio-expanded-sheet">
+            <div class="stemos-audio-safety-bar" role="note">
+                <i class="fa-solid fa-car" aria-hidden="true"></i>
+                <span>Conduce seguro: usa manos libres o Bluetooth y no manipules el teléfono mientras manejas.</span>
+            </div>
+
+            <div class="stemos-audio-now-playing">
+                <div id="stemos-audio-track-label" class="stemos-audio-track-label">Modo Audio</div>
+                <h4 id="stemos-audio-lesson-title" class="stemos-audio-lesson-heading">Selecciona una lección</h4>
+                <div id="stemos-audio-segment-label" class="stemos-audio-seg-pill">Lectura</div>
+                <p id="stemos-audio-segment-preview" class="stemos-audio-seg-preview"></p>
+            </div>
+
+            <div class="stemos-audio-scrubber-wrap">
+                <div class="stemos-audio-progress-track" aria-hidden="true">
+                    <div id="stemos-audio-progress-fill" class="stemos-audio-progress-fill" style="width:0%;"></div>
+                </div>
+                <div class="stemos-audio-time-row">
+                    <span id="stemos-audio-time-current">0:00</span>
+                    <span id="stemos-audio-time-total">0:00</span>
+                </div>
+            </div>
+
+            <div class="stemos-audio-controls-main">
+                <button type="button" id="btn-audio-prev" class="stemos-audio-ctrl-btn" aria-label="Lección anterior">
+                    <i class="fa-solid fa-backward-step" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="btn-audio-back-15" class="stemos-audio-ctrl-btn stemos-audio-seek-btn" aria-label="Retroceder 15 segundos">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span>-15s</span>
+                </button>
+                <button type="button" id="btn-audio-play-pause" class="stemos-audio-play-big" aria-label="Reproducir audio">
+                    <i class="fa-solid fa-play" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="btn-audio-fwd-15" class="stemos-audio-ctrl-btn stemos-audio-seek-btn" aria-label="Adelantar 15 segundos">
+                    <i class="fa-solid fa-rotate-right" aria-hidden="true"></i><span>+15s</span>
+                </button>
+                <button type="button" id="btn-audio-next" class="stemos-audio-ctrl-btn" aria-label="Siguiente lección">
+                    <i class="fa-solid fa-forward-step" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="stemos-audio-prefs-row">
+                <div class="stemos-audio-speeds" role="group" aria-label="Velocidad de reproducción">
+                    <button type="button" class="stemos-audio-speed-btn" data-audio-speed="0.75" aria-pressed="false">0.75x</button>
+                    <button type="button" class="stemos-audio-speed-btn is-active" data-audio-speed="1" aria-pressed="true">1x</button>
+                    <button type="button" class="stemos-audio-speed-btn" data-audio-speed="1.25" aria-pressed="false">1.25x</button>
+                    <button type="button" class="stemos-audio-speed-btn" data-audio-speed="1.5" aria-pressed="false">1.5x</button>
+                </div>
+                <label class="stemos-audio-autoadvance-toggle">
+                    <input type="checkbox" id="chk-audio-autoadvance" checked>
+                    <span>Auto-avance</span>
+                </label>
+            </div>
+
+            <p id="stemos-audio-status-note" class="stemos-audio-status-note"></p>
+        </div>
+    </section>
 
     <script>
         window.STEMOS_VERSION = 'v1.1.7';

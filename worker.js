@@ -1018,6 +1018,144 @@ async function handleVerifyCredential(request, env, origin) {
   }, 400, origin);
 }
 
+/**
+ * Phase Teacher LAB: Grounded Lesson & Quiz Generation from Teacher PDF (/api/teacher-lab/generate)
+ */
+async function handleTeacherLabGenerate(request, env, origin, clientIp) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed' }, 405, origin);
+  }
+
+  const rl = checkRateLimit(clientIp, 'teacher_lab', 15);
+  if (!rl.allowed) {
+    return jsonResponse({
+      error: 'Has alcanzado el límite temporal de generación en Teacher LAB. Espera unos minutos.',
+      code: 'BILLING_GUARD_RATE_LIMIT',
+      retryAfterSeconds: rl.retryAfterSec
+    }, 429, origin, { 'Retry-After': String(rl.retryAfterSec) });
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch (_) {
+    return jsonResponse({ error: 'Invalid JSON body' }, 400, origin);
+  }
+
+  const pdfText = String(body.pdfText || '').trim().slice(0, 18000);
+  const words = pdfText.split(/\s+/).filter(Boolean).length;
+  if (pdfText.replace(/\s+/g, '').length < 60 || words < 15) {
+    return jsonResponse({
+      error: 'El PDF no contiene suficiente texto legible para generar la clase sin inventar contenido.',
+      code: 'INSUFFICIENT_PDF_TEXT'
+    }, 422, origin);
+  }
+
+  const instructions = String(body.instructions || '').trim().slice(0, 2000);
+  const topic = String(body.topic || 'Tema del PDF').trim().slice(0, 180);
+  const durationMinutes = Math.max(15, Math.min(180, parseInt(body.durationMinutes, 10) || 50));
+  const level = String(body.level || 'intermedio').trim().slice(0, 40);
+  const language = String(body.language || 'es').trim().slice(0, 24);
+  const focusFormat = String(body.focusFormat || 'equilibrado').trim().slice(0, 40);
+  const evalQuestionCount = Number(body.evalQuestionCount) === 10 ? 10 : 5;
+
+  const systemPrompt = [
+    'You are stemOS Teacher LAB, an instructional designer that works for ANY academic subject (math, physics, history, biology, programming, English, etc.).',
+    'STRICT GROUNDING RULE: Generate the class, examples, practice quiz, and evaluation quiz EXCLUSIVELY from the provided PDF text and teacher instructions. NEVER invent facts not supported by the PDF.',
+    'Return ONLY valid JSON with keys: lessonPlan, practiceQuiz, evaluationQuiz.',
+    `lessonPlan: { title, topic, durationMinutes: ${durationMinutes}, level, language, focusFormat, objectives: string[], timeline: [{ range, minutes, phase, details }], sections: [{ heading, summary }], examples: string[], activities: string[], closing: string }. The sum of timeline[].minutes MUST equal ${durationMinutes}.`,
+    'practiceQuiz: array of 4 to 5 objects { id, type: "mcq", prompt, options: [4 strings], correctIndex: 0..3, explanation }.',
+    `evaluationQuiz: array of EXACTLY ${evalQuestionCount} objects { id, prompt, options: [4 strings], correctIndex: 0..3, topicCovered, rationale }. Each question must have ONE unambiguously correct answer grounded in the PDF.`
+  ].join('\n');
+
+  const userPrompt = [
+    `Topic: ${topic}`,
+    `Duration: ${durationMinutes} minutes | Level: ${level} | Language: ${language} | Focus: ${focusFormat}`,
+    `Teacher instructions: ${instructions || 'None provided'}`,
+    '--- UPLOADED PDF TEXT ---',
+    pdfText
+  ].join('\n\n');
+
+  function parseLabJson(rawText) {
+    if (!rawText) return null;
+    try {
+      const cleaned = String(rawText).replace(/```json/gi, '').replace(/```/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (parsed && parsed.lessonPlan && Array.isArray(parsed.evaluationQuiz) && parsed.evaluationQuiz.length === evalQuestionCount) {
+        return parsed;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  // 1. Mini PC Campus Edge (yzai) if reachable
+  const yzaiBase = (env && env.YZAI_URL ? env.YZAI_URL : 'https://yzai.yepzhi.com').replace(/\/+$/, '');
+  const yzaiClave = (env && env.YZAI_CLAVE) || '';
+  try {
+    const c = new AbortController();
+    const timer = setTimeout(() => c.abort(), 14000);
+    const chatUrl = yzaiClave ? `${yzaiBase}/api/chat?clave=${encodeURIComponent(yzaiClave)}` : `${yzaiBase}/api/chat`;
+    const yRes = await fetch(chatUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: c.signal,
+      body: JSON.stringify({
+        model: (env && env.YZAI_MODEL) || 'qwen36-yzai:latest',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        options: { num_ctx: 8192, num_predict: 3200, temperature: 0.3 },
+        stream: false
+      })
+    });
+    clearTimeout(timer);
+    if (yRes.ok) {
+      const yData = await yRes.json();
+      const parsed = parseLabJson(yData?.message?.content || yData?.text);
+      if (parsed) {
+        parsed.engine = 'stemOS Edge AI (Mini PC · 0L Agua)';
+        return jsonResponse(parsed, 200, origin);
+      }
+    }
+  } catch (_) {}
+
+  // 2. Gemini Cloud API (gemini-2.5-flash)
+  if (env && env.GEMINI_API_KEY) {
+    try {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+      const gRes = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
+          generationConfig: {
+            temperature: 0.3,
+            maxOutputTokens: 4096,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      if (gRes.ok) {
+        const gData = await gRes.json();
+        const parsed = parseLabJson(gData?.candidates?.[0]?.content?.parts?.[0]?.text);
+        if (parsed) {
+          parsed.engine = 'Gemini Edge Proxy (gemini-2.5-flash)';
+          return jsonResponse(parsed, 200, origin);
+        }
+      }
+    } catch (_) {}
+  }
+
+  // 3. Señal explícita para usar el generador determinista local anclado al PDF
+  return jsonResponse({
+    fallbackRequired: true,
+    code: 'LOCAL_PDF_BUILDER',
+    engine: 'Motor Local Basado en PDF',
+    rateLimitRemaining: rl.remaining
+  }, 200, origin);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1041,6 +1179,10 @@ export default {
 
     if (url.pathname === '/api/gemini' || url.pathname === '/api/tutor') {
       return handleAiProxy(request, env, origin, clientIp);
+    }
+
+    if (url.pathname === '/api/teacher-lab/generate') {
+      return handleTeacherLabGenerate(request, env, origin, clientIp);
     }
 
     if (url.pathname === '/api/stripe/checkout') {

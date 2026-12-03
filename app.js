@@ -406,6 +406,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!userProgress.completedReadings) userProgress.completedReadings = {};
                 if (!userProgress.nodeStatuses) userProgress.nodeStatuses = {};
                 if (typeof userProgress.quizStreak !== 'number') userProgress.quizStreak = 0;
+                if (window.STEMOS_AUDIO_MODE && typeof window.STEMOS_AUDIO_MODE.ensureAudioProgress === 'function') {
+                    window.STEMOS_AUDIO_MODE.ensureAudioProgress(userProgress);
+                } else if (!userProgress.audioProgress) {
+                    userProgress.audioProgress = { lessons: {}, prefs: { speed: 1, autoAdvance: true }, lastLesson: null };
+                }
 
                 const storedStudentXp = parseInt(localStorage.getItem('stemos_student_xp') || '0', 10) || 0;
                 const baseXp = (typeof userProgress.xp === 'number') ? userProgress.xp : 0;
@@ -444,7 +449,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 completedModules: {},
                 completedTracks: {},
                 nodeStatuses: {},
-                quizStreak: 0
+                quizStreak: 0,
+                audioProgress: { lessons: {}, prefs: { speed: 1, autoAdvance: true }, lastLesson: null }
             };
             for (let key in skillsData) {
                 userProgress.nodeStatuses[key] = skillsData[key].status;
@@ -487,6 +493,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Load progress and update UI
     loadProgress();
+    if (window.STEMOS_AUDIO_MODE && typeof window.STEMOS_AUDIO_MODE.configure === 'function') {
+        window.STEMOS_AUDIO_MODE.configure({
+            getUserProgress: () => userProgress,
+            saveProgress: () => saveProgress(),
+            ensureTrackLoaded: (tid) => (window.StemOSLazy && typeof window.StemOSLazy.ensureTrackLoaded === 'function')
+                ? window.StemOSLazy.ensureTrackLoaded(tid)
+                : Promise.resolve(coursesData[tid]),
+            onProgressChange: () => {
+                if (currentDetailTrackId) {
+                    renderDetailModules(currentDetailTrackId);
+                    const espAudioMount = document.getElementById('esp-audio-mode-panel');
+                    const fullTrack = coursesData[currentDetailTrackId];
+                    if (espAudioMount && fullTrack && window.STEMOS_AUDIO_MODE) {
+                        const playlist = window.STEMOS_AUDIO_MODE.buildEspTrackPlaylist(currentDetailTrackId, fullTrack);
+                        window.STEMOS_AUDIO_MODE.renderTrackAudioPanel(espAudioMount, {
+                            playlist,
+                            userProgress,
+                            isQuizDoneFn: (rid) => Boolean(userProgress.completedReadings && userProgress.completedReadings[rid])
+                        });
+                    }
+                }
+                if (typeof renderMcerUnitsGrid === 'function') {
+                    renderMcerUnitsGrid(typeof activeMcerLevelFilter !== 'undefined' ? activeMcerLevelFilter : 'all');
+                }
+            }
+        });
+    }
     setTimeout(() => {
         updateGraphUI();
     }, 100);
@@ -1687,6 +1720,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         switchScreen('reading');
         renderCurrentReading();
+        const listenLessonBtn = document.getElementById('btn-academic-listen-lesson');
+        if (listenLessonBtn) {
+            const curReading = mod.readings[activeReadingIndex];
+            const mIdx = (track && Array.isArray(track.modules)) ? track.modules.findIndex(m => m.id === mod.id) : 0;
+            listenLessonBtn.style.display = curReading ? 'inline-flex' : 'none';
+            listenLessonBtn.onclick = () => {
+                if (!window.STEMOS_AUDIO_MODE || !curReading) return;
+                const playlist = window.STEMOS_AUDIO_MODE.buildEspTrackPlaylist(trackId, track);
+                window.STEMOS_AUDIO_MODE.bindDockEvents();
+                window.STEMOS_AUDIO_MODE.player.setExpanded(true);
+                window.STEMOS_AUDIO_MODE.player.openPlaylist(playlist, curReading.id, true);
+            };
+        }
         academicModal.showModal();
     }
     window.openAcademicModal = openAcademicModal;
@@ -2756,26 +2802,36 @@ document.addEventListener('DOMContentLoaded', () => {
     /* --- 2. RENDER ALL UNITS GRID --- */
     function getTrackProgress(trackId) {
         const track = coursesData[trackId];
-        if (!track || !track.modules) return { total: 0, completed: 0, percent: 0, totalReadings: 0, completedReadings: 0 };
+        if (!track || !track.modules) return { total: 0, completed: 0, percent: 0, totalReadings: 0, completedReadings: 0, audioCompletedReadings: 0 };
 
         let totalReadings = 0;
         let completedReadings = 0;
+        let audioCompletedReadings = 0;
         let totalMods = track.modules.length;
         let completedMods = 0;
+        const apLessons = (userProgress.audioProgress && userProgress.audioProgress.lessons) || {};
 
         track.modules.forEach(mod => {
             if (userProgress.completedModules[mod.id]) completedMods++;
             if (mod.readings) {
                 totalReadings += mod.readings.length;
                 mod.readings.forEach(r => {
-                    if (userProgress.completedReadings[r.id]) completedReadings++;
+                    if (userProgress.completedReadings[r.id]) {
+                        completedReadings++;
+                    } else if (apLessons[r.id] && apLessons[r.id].status === 'audio_completed') {
+                        audioCompletedReadings++;
+                    }
                 });
             }
         });
 
-        const percent = totalReadings > 0 ? Math.round((completedReadings / totalReadings) * 100) : 0;
+        let percent = totalReadings > 0 ? Math.round((completedReadings / totalReadings) * 100) : 0;
+        if (totalReadings > 0 && audioCompletedReadings > 0 && completedReadings < totalReadings) {
+            const weighted = completedReadings + (audioCompletedReadings * 0.5);
+            percent = Math.min(95, Math.round((weighted / totalReadings) * 100));
+        }
 
-        return { total: totalMods, completed: completedMods, percent, totalReadings, completedReadings };
+        return { total: totalMods, completed: completedMods, percent, totalReadings, completedReadings, audioCompletedReadings };
     }
 
     let activeUnitsSearchQuery = '';
@@ -2836,7 +2892,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="ed-unit-progress-track">
                             <div class="ed-unit-progress-fill" style="width: ${progress.percent}%; background: linear-gradient(90deg, ${catMeta.color}90, ${catMeta.color});"></div>
                         </div>
-                        <span class="ed-unit-progress-text">${progress.completedReadings}/${progress.totalReadings} Lecturas · ${progress.percent}%</span>
+                        <span class="ed-unit-progress-text">${progress.completedReadings}/${progress.totalReadings} Lecturas${progress.audioCompletedReadings > 0 ? ` · ${progress.audioCompletedReadings} por audio` : ''} · ${progress.percent}%</span>
                     </div>
                 </div>
             `;
@@ -2962,6 +3018,27 @@ document.addEventListener('DOMContentLoaded', () => {
         // Render modules list
         renderDetailModules(trackId);
 
+        // Render Modo Audio panel for this ESP track (hydrating full track JSON if needed)
+        const espAudioMount = document.getElementById('esp-audio-mode-panel');
+        if (espAudioMount && window.STEMOS_AUDIO_MODE) {
+            const renderEspAudio = () => {
+                const fullTrack = coursesData[trackId];
+                if (!fullTrack) return;
+                const playlist = window.STEMOS_AUDIO_MODE.buildEspTrackPlaylist(trackId, fullTrack);
+                window.STEMOS_AUDIO_MODE.renderTrackAudioPanel(espAudioMount, {
+                    playlist,
+                    userProgress,
+                    isQuizDoneFn: (rid) => Boolean(userProgress.completedReadings && userProgress.completedReadings[rid])
+                });
+            };
+            if (window.StemOSLazy && typeof window.StemOSLazy.isTrackHydrated === 'function' && !window.StemOSLazy.isTrackHydrated(trackId)) {
+                espAudioMount.innerHTML = `<div class="stemos-audio-card"><p class="stemos-audio-sub"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Preparando Modo Audio del track...</p></div>`;
+                window.StemOSLazy.ensureTrackLoaded(trackId).then(() => renderEspAudio()).catch(() => {});
+            } else {
+                renderEspAudio();
+            }
+        }
+
         // Warm full track JSON in background so opening readings/exams is instantaneous
         if (window.StemOSLazy && typeof window.StemOSLazy.prefetchTrackIdle === 'function') {
             window.StemOSLazy.prefetchTrackIdle(trackId);
@@ -2992,10 +3069,18 @@ document.addEventListener('DOMContentLoaded', () => {
             let statusClass = 'locked';
             let statusText = 'Bloqueado';
             let statusIcon = 'fa-lock';
+            const apLessons = (userProgress.audioProgress && userProgress.audioProgress.lessons) || {};
+            const audioDoneInMod = mod.readings ? mod.readings.filter(r => apLessons[r.id] && apLessons[r.id].status === 'audio_completed').length : 0;
+            const isAudioCompletedMod = !isCompleted && totalReadings > 0 && audioDoneInMod >= totalReadings;
+
             if (isCompleted) {
                 statusClass = 'completed';
                 statusText = 'Aprobado';
                 statusIcon = 'fa-circle-check';
+            } else if (isAudioCompletedMod) {
+                statusClass = 'audio-done';
+                statusText = 'Completada por audio · Quiz pendiente';
+                statusIcon = 'fa-headphones';
             } else if (isUnlocked) {
                 statusClass = 'pending';
                 statusText = 'Pendiente';
@@ -3043,15 +3128,20 @@ document.addEventListener('DOMContentLoaded', () => {
                         ${goldBadge}
                         ${socraticBadge}
                         <span style="display:inline-flex;align-items:center;gap:4px;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:6px;
-                            background:${statusClass === 'completed' ? '#dcfce7' : statusClass === 'pending' ? '#dbeafe' : '#f1f5f9'};
-                            color:${statusClass === 'completed' ? '#16a34a' : statusClass === 'pending' ? '#2563eb' : '#94a3b8'};">
+                            background:${statusClass === 'completed' ? '#dcfce7' : statusClass === 'audio-done' ? '#e0f2fe' : statusClass === 'pending' ? '#dbeafe' : '#f1f5f9'};
+                            color:${statusClass === 'completed' ? '#16a34a' : statusClass === 'audio-done' ? '#0369a1' : statusClass === 'pending' ? '#2563eb' : '#94a3b8'};">
                             <i class="fa-solid ${statusIcon}"></i> ${statusText}
                         </span>
                     </div>
                     <div style="font-size:0.95rem;font-weight:700;color:#1e293b;margin-bottom:3px;">${mod.titleES || mod.title}</div>
-                    <div style="font-size:0.78rem;color:#64748b;">${totalReadings > 0 ? `${completedReadingsInMod}/${totalReadings} Lecturas Completadas` : 'Esqueleto — Próximamente'}</div>
+                    <div style="font-size:0.78rem;color:#64748b;">${totalReadings > 0 ? `${completedReadingsInMod}/${totalReadings} Lecturas Completadas${audioDoneInMod > 0 && !isCompleted ? ` · ${audioDoneInMod} por audio` : ''}` : 'Esqueleto — Próximamente'}</div>
                 </div>
-                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;">
+                    ${(totalReadings > 0 && isUnlocked) ? `
+                        <button type="button" class="ed-module-listen-btn stemos-listen-lesson-btn" aria-label="Escuchar lección ${mod.titleES || mod.title}">
+                            <i class="fa-solid fa-headphones" aria-hidden="true"></i> <span>Escuchar lección</span>
+                        </button>
+                    ` : ''}
                     ${(mod.socraticChallenges && mod.socraticChallenges.length > 0 && isUnlocked) ? `
                         <button class="ed-module-socratic-link-btn" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #fed7aa;background:#fff7ed;color:#c2410c;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.2s ease;" title="Practicar diálogo socrático">
                             <i class="fa-solid fa-comments"></i> Socrático
@@ -3066,6 +3156,24 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             if (isUnlocked) {
+                const listenBtn = card.querySelector('.ed-module-listen-btn');
+                if (listenBtn) {
+                    listenBtn.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        if (!window.STEMOS_AUDIO_MODE) return;
+                        if (window.StemOSLazy && !window.StemOSLazy.isTrackHydrated(trackId)) {
+                            await window.StemOSLazy.ensureTrackLoaded(trackId);
+                        }
+                        const fullTrack = coursesData[trackId];
+                        const fullMod = (fullTrack && fullTrack.modules && fullTrack.modules.find(m => m.id === mod.id)) || mod;
+                        const firstReading = fullMod.readings && fullMod.readings[0];
+                        if (!firstReading) return;
+                        const playlist = window.STEMOS_AUDIO_MODE.buildEspTrackPlaylist(trackId, fullTrack);
+                        window.STEMOS_AUDIO_MODE.bindDockEvents();
+                        window.STEMOS_AUDIO_MODE.player.setExpanded(true);
+                        window.STEMOS_AUDIO_MODE.player.openPlaylist(playlist, firstReading.id, true);
+                    });
+                }
                 const socraticBtn = card.querySelector('.ed-module-socratic-link-btn');
                 if (socraticBtn) {
                     socraticBtn.addEventListener('click', (e) => {
@@ -4408,13 +4516,17 @@ document.addEventListener('DOMContentLoaded', () => {
             let localUp = {};
             try { localUp = JSON.parse(localStorage.getItem('stemos_user_progress') || '{}'); } catch (_) {}
             const cUp = cloudData.userProgress;
+            const mergedAudioProgress = (window.STEMOS_AUDIO_MODE && typeof window.STEMOS_AUDIO_MODE.mergeAudioProgressMonotonic === 'function')
+                ? window.STEMOS_AUDIO_MODE.mergeAudioProgressMonotonic(localUp.audioProgress, cUp.audioProgress)
+                : (localUp.audioProgress || cUp.audioProgress || { lessons: {}, prefs: { speed: 1, autoAdvance: true }, lastLesson: null });
             const mergedUp = {
                 xp: Math.max(localUp.xp || 0, cUp.xp || 0, globalXP || 0),
                 completedReadings: Object.assign({}, localUp.completedReadings || {}, cUp.completedReadings || {}),
                 completedModules: Object.assign({}, localUp.completedModules || {}, cUp.completedModules || {}),
                 completedTracks: Object.assign({}, localUp.completedTracks || {}, cUp.completedTracks || {}),
                 nodeStatuses: Object.assign({}, localUp.nodeStatuses || {}, cUp.nodeStatuses || {}),
-                quizStreak: Math.max(localUp.quizStreak || 0, cUp.quizStreak || 0)
+                quizStreak: Math.max(localUp.quizStreak || 0, cUp.quizStreak || 0),
+                audioProgress: mergedAudioProgress
             };
             localStorage.setItem('stemos_user_progress', JSON.stringify(mergedUp));
         }
@@ -6904,6 +7016,8 @@ Nearshoring Center of Excellence • stemOS Certified`;
                 : null;
             const unitSummary = getMcerUnitProgressSummary(unit.id);
             const isCompleted = isMcerUnitCompleted(unit.id) || doneStepsCount >= totalSteps || unitSummary.isAggregateComplete;
+            const audioRec = (userProgress.audioProgress && userProgress.audioProgress.lessons) ? userProgress.audioProgress.lessons[unit.id] : null;
+            const isAudioCompletedUnit = !isCompleted && Boolean(audioRec && audioRec.status === 'audio_completed');
             const isUnlocked = isMcerUnitUnlocked(unit.id);
             const isActiveLevel = userLevel && unit.cefr === userLevel;
             const offlineRecord = offlineUnits[unit.id];
@@ -6928,7 +7042,9 @@ Nearshoring Center of Excellence • stemOS Certified`;
                 ? '<span style="position:absolute; top:8px; right:8px; background:#64748b; color:#fff; font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:6px; box-shadow:0 2px 4px rgba(0,0,0,0.1);"><i class="fa-solid fa-lock"></i> Locked</span>'
                 : isCompleted
                     ? `<span style="position:absolute; top:8px; right:8px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#fff; font-size:0.68rem; font-weight:800; padding:3px 9px; border-radius:6px; box-shadow:0 2px 6px rgba(16,185,129,0.3);"><i class="fa-solid fa-circle-check"></i> Completed${avgUnitScore !== null ? ' · ' + avgUnitScore + '%' : ''}</span>`
-                    : (unitSummary.totalClasses > 0 && unitSummary.completedClasses > 0)
+                    : isAudioCompletedUnit
+                        ? `<span class="stemos-audio-badge" style="position:absolute; top:8px; right:8px;"><i class="fa-solid fa-headphones"></i> Completada por audio</span>`
+                        : (unitSummary.totalClasses > 0 && unitSummary.completedClasses > 0)
                         ? `<span style="position:absolute; top:8px; right:8px; background:#0284c7; color:#fff; font-size:0.68rem; font-weight:800; padding:3px 9px; border-radius:6px; box-shadow:0 2px 6px rgba(2,132,199,0.28);"><i class="fa-solid fa-layer-group"></i> ${unitSummary.completedClasses}/${unitSummary.totalClasses} Clases${avgUnitScore !== null ? ' · ' + avgUnitScore + '%' : ''}</span>`
                         : (doneStepsCount > 0
                             ? `<span style="position:absolute; top:8px; right:8px; background:#0284c7; color:#fff; font-size:0.68rem; font-weight:800; padding:3px 9px; border-radius:6px; box-shadow:0 2px 6px rgba(2,132,199,0.28);"><i class="fa-solid fa-circle-check"></i> ${doneStepsCount}/${totalSteps} Sections${avgUnitScore !== null ? ' · ' + avgUnitScore + '%' : ''}</span>`
@@ -6980,6 +7096,16 @@ Nearshoring Center of Excellence • stemOS Certified`;
         });
 
         updateMcerOfflineBannerUI();
+
+        const mcerAudioMount = document.getElementById('mcer-audio-mode-panel');
+        if (mcerAudioMount && window.STEMOS_AUDIO_MODE && units.length > 0) {
+            const playlist = window.STEMOS_AUDIO_MODE.buildMcerLevelPlaylist(levelFilter || 'all', units);
+            window.STEMOS_AUDIO_MODE.renderTrackAudioPanel(mcerAudioMount, {
+                playlist,
+                userProgress,
+                isQuizDoneFn: (uid) => isMcerUnitCompleted(uid)
+            });
+        }
     }
     window.renderMcerUnitsGrid = renderMcerUnitsGrid;
 
@@ -7399,6 +7525,18 @@ Nearshoring Center of Excellence • stemOS Certified`;
         const psModalBtn = document.getElementById('btn-mcer-open-powersheet');
         if (psModalBtn) {
             psModalBtn.href = `powersheet.html?lesson=${encodeURIComponent(unit.id)}`;
+        }
+        const mcerListenBtn = document.getElementById('btn-mcer-listen-lesson');
+        if (mcerListenBtn) {
+            mcerListenBtn.onclick = () => {
+                if (!window.STEMOS_AUDIO_MODE || !window.STEMOS_MCER_TRACKS) return;
+                const allForLevel = window.STEMOS_MCER_TRACKS.getAllUnits().filter(u => u.cefr === unit.cefr);
+                const unitsForPlaylist = allForLevel.some(u => u.id === unit.id) ? allForLevel : [unit];
+                const playlist = window.STEMOS_AUDIO_MODE.buildMcerLevelPlaylist(unit.cefr || 'MCER', unitsForPlaylist);
+                window.STEMOS_AUDIO_MODE.bindDockEvents();
+                window.STEMOS_AUDIO_MODE.player.setExpanded(true);
+                window.STEMOS_AUDIO_MODE.player.openPlaylist(playlist, unit.id, true);
+            };
         }
         const slidesModalBtn = document.getElementById('btn-mcer-open-slides');
         if (slidesModalBtn) {
