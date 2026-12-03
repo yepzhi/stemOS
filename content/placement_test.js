@@ -30,7 +30,7 @@
   'use strict';
 
   // ══════════════════════════════════════════════════════════════════════════
-  // 1. BASELINE 32 CALIBRATED REACTIVES (Standard Baseline & Parity)
+  // 1. BASELINE 32 CALIBRATED REACTIVES (General English MCER A1–B2 + Light Work)
   // ══════════════════════════════════════════════════════════════════════════
   const PLACEMENT_QUESTIONS = [
     // SECCIÓN 1: GRAMMAR & STRUCTURE (12 Reactivos)
@@ -39,7 +39,7 @@
       section: 'grammar',
       sectionLabel: 'Grammar & Structure',
       levelTarget: 'A1',
-      question: 'Hello, my name _____ Carlos and I am an engineering student.',
+      question: 'Hello, my name _____ Carlos and I am a university student.',
       options: ['is', 'are', 'am', 'be'],
       correct: 0,
       explanation: 'Use "is" with singular third-person subject "my name".'
@@ -49,77 +49,77 @@
       section: 'grammar',
       sectionLabel: 'Grammar & Structure',
       levelTarget: 'A1',
-      question: 'The daily morning shift _____ at 07:00 AM every weekday.',
-      options: ['start', 'starts', 'starting', 'is start'],
+      question: 'The city library _____ at 8:00 AM every weekday.',
+      options: ['open', 'opens', 'opening', 'is open to'],
       correct: 1,
-      explanation: 'Simple present third-person singular takes "-s": starts.'
+      explanation: 'Simple present third-person singular takes "-s": opens.'
     },
     {
       id: 'pt-g03',
       section: 'grammar',
       sectionLabel: 'Grammar & Structure',
       levelTarget: 'A1',
-      question: '_____ there any cleanroom safety glasses inside that cabinet?',
+      question: '_____ there any extra chairs inside the meeting room?',
       options: ['Is', 'Are', 'Do', 'Have'],
       correct: 1,
-      explanation: 'Use "Are there" for plural countable nouns (safety glasses).'
+      explanation: 'Use "Are there" for plural countable nouns (extra chairs).'
     },
     {
       id: 'pt-g04',
       section: 'grammar',
       sectionLabel: 'Grammar & Structure',
       levelTarget: 'A2',
-      question: 'Yesterday, the maintenance technician _____ the worn drive belt.',
-      options: ['replaces', 'replaced', 'was replace', 'replacing'],
+      question: 'Yesterday, our neighbor _____ us fix the broken garden gate.',
+      options: ['helps', 'helped', 'was help', 'helping'],
       correct: 1,
-      explanation: 'Simple past tense for a completed action in the past: replaced.'
+      explanation: 'Simple past tense for a completed action in the past: helped.'
     },
     {
       id: 'pt-g05',
       section: 'grammar',
       sectionLabel: 'Grammar & Structure',
       levelTarget: 'A2',
-      question: 'Aluminum enclosures are significantly _____ than cast-iron housings.',
-      options: ['light', 'lighter', 'more light', 'lightest'],
+      question: 'Taking the morning train is usually _____ than driving in heavy traffic.',
+      options: ['fast', 'faster', 'more fast', 'fastest'],
       correct: 1,
-      explanation: 'One-syllable comparative adjective: lighter than.'
+      explanation: 'One-syllable comparative adjective: faster than.'
     },
     {
       id: 'pt-g06',
       section: 'grammar',
       sectionLabel: 'Grammar & Structure',
       levelTarget: 'A2',
-      question: 'We _____ install the new automated packaging line next Tuesday.',
+      question: 'We _____ visit the science museum with our classmates next Tuesday.',
       options: ['are going to', 'going to', 'will to', 'is going to'],
       correct: 0,
-      explanation: 'Planned future with plural "we": are going to install.'
+      explanation: 'Planned future with plural "we": are going to visit.'
     },
     {
       id: 'pt-g07',
       section: 'grammar',
       sectionLabel: 'Grammar & Structure',
       levelTarget: 'B1',
-      question: 'Every circuit board _____ by dual optical inspection cameras before packaging.',
-      options: ['is inspected', 'inspects', 'are inspected', 'inspected'],
+      question: 'Every online order _____ by our support team before it leaves the store.',
+      options: ['is checked', 'checks', 'are checked', 'checked'],
       correct: 0,
-      explanation: 'Passive voice in simple present with singular subject: is inspected.'
+      explanation: 'Passive voice in simple present with singular subject: is checked.'
     },
     {
       id: 'pt-g08',
       section: 'grammar',
       sectionLabel: 'Grammar & Structure',
       levelTarget: 'B1',
-      question: 'If the coolant pump fails, the emergency interlock _____ the spindle.',
-      options: ['shuts down', 'shutting down', 'would shut down', 'is shut down'],
+      question: 'If it rains heavily tomorrow morning, the outdoor concert _____ indoors.',
+      options: ['will move', 'moving', 'would moved', 'is move'],
       correct: 0,
-      explanation: 'First conditional (real present cause and effect): present simple + present/future.'
+      explanation: 'First conditional (real future possibility): present simple + will + verb.'
     },
     {
       id: 'pt-g09',
       section: 'grammar',
       sectionLabel: 'Grammar & Structure',
       levelTarget: 'B1',
-      question: 'Our manufacturing plant has operated continuously _____ October 2021.',
+      question: 'Elena has lived in the same neighborhood _____ October 2021.',
       options: ['since', 'for', 'during', 'from'],
       correct: 0,
       explanation: 'Use "since" with a specific starting point in time (October 2021).'
@@ -129,28 +129,28 @@
       section: 'grammar',
       sectionLabel: 'Grammar & Structure',
       levelTarget: 'B2',
-      question: 'Had the supplier verified dimensional tolerances, the batch _____ rejected.',
-      options: ['would not have been', 'will not be', 'was not', 'would not be'],
+      question: 'Had the travel agency confirmed our flight earlier, we _____ the connection.',
+      options: ['would not have missed', 'will not miss', 'did not missed', 'would not miss'],
       correct: 0,
-      explanation: 'Inverted third conditional for past hypothetical: Had + past participle -> would have been.'
+      explanation: 'Inverted third conditional for past hypothetical: Had + past participle -> would not have missed.'
     },
     {
       id: 'pt-g11',
       section: 'grammar',
       sectionLabel: 'Grammar & Structure',
       levelTarget: 'B2',
-      question: 'The plant manager requested that every technician _____ safety protocol 1910.',
+      question: 'The program coordinator requested that every participant _____ the registration guidelines.',
       options: ['follow', 'follows', 'followed', 'is following'],
       correct: 0,
-      explanation: 'Subjunctive mood after verbs of demand/request: bare infinitive "follow".'
+      explanation: 'Subjunctive mood after verbs of request: bare infinitive "follow".'
     },
     {
       id: 'pt-g12',
       section: 'grammar',
       sectionLabel: 'Grammar & Structure',
       levelTarget: 'B2',
-      question: 'Rarely _____ such severe micro-cracking across consecutive semiconductor wafers.',
-      options: ['do we observe', 'we observe', 'we are observing', 'have we observe'],
+      question: 'Rarely _____ such strong cooperation across departments during a busy week.',
+      options: ['do we see', 'we see', 'we are seeing', 'have we see'],
       correct: 0,
       explanation: 'Negative inversion after "Rarely": auxiliary verb precedes the subject.'
     },
@@ -161,110 +161,110 @@
       section: 'listening',
       sectionLabel: 'Listening Comprehension',
       levelTarget: 'A1',
-      audioScript: 'Good morning, my name is Robert. I work at the quality testing laboratory.',
+      audioScript: 'Good morning, my name is Robert. I work at the public library downtown.',
       question: 'Where does Robert work?',
-      options: ['At the quality testing laboratory', 'In the cafeteria', 'At a local hospital', 'In the warehouse shipping dock'],
+      options: ['At the public library downtown', 'In the school cafeteria', 'At a local hospital', 'At the train station'],
       correct: 0,
-      explanation: 'The speaker states: "I work at the quality testing laboratory."'
+      explanation: 'The speaker states: "I work at the public library downtown."'
     },
     {
       id: 'pt-l02',
       section: 'listening',
       sectionLabel: 'Listening Comprehension',
       levelTarget: 'A1',
-      audioScript: 'Attention all operators: please wear your high-visibility safety vest and steel-toe boots before entering Warehouse B.',
-      question: 'What PPE must operators wear before entering Warehouse B?',
-      options: ['High-visibility safety vest and steel-toe boots', 'Ear plugs and rubber gloves only', 'Lab coat and safety glasses only', 'Cleanroom bunny suit and hairnet'],
+      audioScript: 'Attention all visitors: please show your photo ID and sign the guest book at the reception desk.',
+      question: 'What must visitors do at the reception desk?',
+      options: ['Show a photo ID and sign the guest book', 'Buy a parking ticket', 'Leave their backpacks outside', 'Wait until five o\'clock'],
       correct: 0,
-      explanation: 'The announcement specifies high-visibility vest and steel-toe boots.'
+      explanation: 'The announcement asks visitors to show their photo ID and sign the guest book.'
     },
     {
       id: 'pt-l03',
       section: 'listening',
       sectionLabel: 'Listening Comprehension',
       levelTarget: 'A2',
-      audioScript: 'Please place the calibrated torque wrench back into locker number four when you finish your shift.',
-      question: 'Which tool must be returned to locker number four?',
-      options: ['The calibrated torque wrench', 'The digital oscilloscope', 'The soldering iron', 'The pneumatic grease gun'],
+      audioScript: 'Please put the shared laptop back in locker number four when you finish your presentation.',
+      question: 'Which item must be returned to locker number four?',
+      options: ['The shared laptop', 'The classroom projector', 'The white folder', 'The coffee mug'],
       correct: 0,
-      explanation: 'The speaker instructs to return the calibrated torque wrench.'
+      explanation: 'The speaker asks to return the shared laptop to locker number four.'
     },
     {
       id: 'pt-l04',
       section: 'listening',
       sectionLabel: 'Listening Comprehension',
       levelTarget: 'A2',
-      audioScript: 'Station four experienced twenty minutes of unplanned downtime due to a misaligned conveyor sensor.',
-      question: 'Why did station four stop operating?',
-      options: ['A misaligned conveyor sensor caused unplanned downtime', 'The operator arrived late', 'The software server crashed', 'There was a power failure across the city'],
+      audioScript: 'The afternoon bus was twenty minutes late because a fallen tree blocked Oak Street.',
+      question: 'Why was the afternoon bus late?',
+      options: ['A fallen tree blocked Oak Street', 'The driver missed the turn', 'There was a ticket system error', 'The weather was too hot'],
       correct: 0,
-      explanation: 'The speaker links the 20 minutes downtime to a misaligned conveyor sensor.'
+      explanation: 'The speaker explains that a fallen tree blocked Oak Street.'
     },
     {
       id: 'pt-l05',
       section: 'listening',
       sectionLabel: 'Listening Comprehension',
       levelTarget: 'A2',
-      audioScript: 'The delivery of raw stainless steel tubing has been rescheduled from Thursday morning to Friday afternoon.',
-      question: 'When will the stainless steel tubing arrive?',
-      options: ['Friday afternoon', 'Thursday morning', 'Monday at noon', 'Next month'],
+      audioScript: 'Our weekly team meeting has been moved from Thursday morning to Friday afternoon at two.',
+      question: 'When will the team meeting take place?',
+      options: ['Friday afternoon at two', 'Thursday morning', 'Monday at noon', 'Next month'],
       correct: 0,
-      explanation: 'Delivery was rescheduled to Friday afternoon.'
+      explanation: 'The meeting was moved to Friday afternoon at two.'
     },
     {
       id: 'pt-l06',
       section: 'listening',
       sectionLabel: 'Listening Comprehension',
       levelTarget: 'B1',
-      audioScript: 'The pneumatic clamp cylinder must maintain forty-five PSI to prevent workpiece vibration during the milling cycle.',
-      question: 'What pressure is required for the clamp cylinder?',
-      options: ['45 PSI', '145 PSI', '25 PSI', '405 PSI'],
+      audioScript: 'To confirm your hotel reservation, please pay a forty-five dollar deposit at least three days before arrival.',
+      question: 'How much is the required deposit to confirm the hotel reservation?',
+      options: ['$45', '$145', '$25', '$405'],
       correct: 0,
-      explanation: 'The audio explicitly indicates forty-five (45) PSI.'
+      explanation: 'The audio explicitly states a forty-five dollar ($45) deposit.'
     },
     {
       id: 'pt-l07',
       section: 'listening',
       sectionLabel: 'Listening Comprehension',
       levelTarget: 'B1',
-      audioScript: 'If the hole diameter exceeds zero point two millimeters over nominal, quarantine the entire pallet immediately.',
-      question: 'Under what condition should the pallet be quarantined?',
-      options: ['If the hole diameter exceeds 0.2 mm over nominal', 'If the paint is slightly scratched', 'If the delivery box is dusty', 'If the barcode label is yellow'],
+      audioScript: 'If your checked suitcase weighs more than twenty-three kilograms, you will need to pay an extra baggage fee at the counter.',
+      question: 'When do passengers have to pay an extra baggage fee?',
+      options: ['If their checked suitcase weighs over 23 kilograms', 'If they arrive ten minutes early', 'If their bag is dark blue', 'If they carry a small book'],
       correct: 0,
-      explanation: 'The audio instruction states if hole diameter exceeds 0.2 mm over nominal.'
+      explanation: 'The announcement states an extra fee applies if a suitcase weighs more than 23 kilograms.'
     },
     {
       id: 'pt-l08',
       section: 'listening',
       sectionLabel: 'Listening Comprehension',
       levelTarget: 'B1',
-      audioScript: 'I understand your concern about delivery deadlines. We have added a third inspection shift to expedite certification.',
-      question: 'How did management address the customer concern about delivery deadlines?',
-      options: ['They added a third inspection shift to expedite certification', 'They lowered quality requirements', 'They cancelled the order', 'They asked the customer to wait two weeks'],
+      audioScript: 'I understand your concern about the shipping delay. We added an evening support shift so every customer receives an update today.',
+      question: 'How did the company respond to customer concerns about the delay?',
+      options: ['They added an evening support shift to send updates today', 'They closed customer phone lines', 'They canceled all orders', 'They asked customers to wait two weeks'],
       correct: 0,
-      explanation: 'They added a third inspection shift to expedite certification.'
+      explanation: 'They added an evening support shift so every customer receives an update today.'
     },
     {
       id: 'pt-l09',
       section: 'listening',
       sectionLabel: 'Listening Comprehension',
       levelTarget: 'B2',
-      audioScript: 'We are running short on time before the Tier-One client audit. Please synthesize our root-cause corrective actions into a two-page executive briefing.',
-      question: 'What is the speaker requesting for the upcoming client audit?',
-      options: ['A concise two-page executive briefing of root-cause corrective actions', 'A fifty-page technical manual', 'A complete shutdown of the production line', 'A replacement of all testing equipment'],
+      audioScript: 'We are short on time before Friday\'s budget review. Please summarize our survey findings into a two-page report for the committee.',
+      question: 'What is the speaker requesting for Friday\'s review?',
+      options: ['A two-page summary report of the survey findings', 'A fifty-page textbook', 'A cancellation of the committee meeting', 'A new office building'],
       correct: 0,
-      explanation: 'The request is to synthesize root-cause corrective actions into a two-page executive briefing.'
+      explanation: 'The speaker asks to summarize the survey findings into a two-page report.'
     },
     {
       id: 'pt-l10',
       section: 'listening',
       sectionLabel: 'Listening Comprehension',
       levelTarget: 'B2',
-      audioScript: 'Our containment action was fully effective, but to prevent recurrence across sister plants, we must issue a global Engineering Change Order by Friday.',
-      question: 'What action is required to prevent recurrence at other facilities?',
-      options: ['Issuing a global Engineering Change Order (ECO) by Friday', 'Filing an insurance claim', 'Terminating the supplier contract', 'Switching all manufacturing to manual assembly'],
+      audioScript: 'Our temporary schedule fixed this week\'s delays, but to avoid the same issue next semester, we need to update the shared calendar by Friday.',
+      question: 'What action is needed to prevent the issue next semester?',
+      options: ['Updating the shared calendar by Friday', 'Hiring twenty new drivers', 'Canceling all morning classes', 'Moving the office to another city'],
       correct: 0,
-      explanation: 'The speaker mandates issuing a global Engineering Change Order by Friday.'
+      explanation: 'The speaker states they need to update the shared calendar by Friday.'
     },
 
     // SECCIÓN 3: READING COMPREHENSION (10 Reactivos)
@@ -273,115 +273,125 @@
       section: 'reading',
       sectionLabel: 'Reading Comprehension',
       levelTarget: 'A1',
-      passage: 'TOOL CRIB SIGN: All micrometers, calipers, and gauge blocks must be checked out using your employee badge. Return all precision tools before the end of your shift.',
-      question: 'How do technicians check out tools from the tool crib?',
-      options: ['By using their employee badge', 'By paying cash', 'By asking the security guard', 'By sending a letter'],
+      passageTitle: 'LIBRARY BORROWING NOTICE',
+      passage: 'CAMPUS LIBRARY SIGN: All laptops, headphones, and study room keys must be checked out using your student ID card. Please return all items before 8:00 PM.',
+      question: 'How do students borrow laptops and study room keys?',
+      options: ['By using their student ID card', 'By paying cash at the door', 'By asking a bus driver', 'By sending a paper letter'],
       correct: 0,
-      explanation: 'The sign states tools must be checked out using your employee badge.'
+      explanation: 'The sign states items must be checked out using your student ID card.'
     },
     {
       id: 'pt-r02',
       section: 'reading',
       sectionLabel: 'Reading Comprehension',
       levelTarget: 'A1',
-      passage: 'SAFETY BULLETIN: Chemical goggles and neoprene gloves are mandatory in the acid wash room. Wash hands thoroughly with cold water for 15 minutes in case of skin contact.',
-      question: 'How long should an employee wash their hands in case of chemical contact?',
-      options: ['15 minutes with cold water', '2 minutes with hot water', '30 seconds', 'One hour'],
+      passageTitle: 'KITCHEN SAFETY REMINDER',
+      passage: 'COMMUNITY KITCHEN NOTICE: Always wash your hands with soap and warm water for 20 seconds before preparing food. Keep hot drinks away from the edge of the table.',
+      question: 'How long should you wash your hands before preparing food?',
+      options: ['20 seconds with soap and warm water', '2 minutes with cold water only', '5 seconds', 'One hour'],
       correct: 0,
-      explanation: 'The bulletin specifies washing thoroughly for 15 minutes.'
+      explanation: 'The notice specifies washing with soap and warm water for 20 seconds.'
     },
     {
       id: 'pt-r03',
       section: 'reading',
       sectionLabel: 'Reading Comprehension',
       levelTarget: 'A2',
-      passage: 'MAINTENANCE LOG: At 14:15, motor drive #3 overheated and triggered thermal alarm code E-04. The crew inspected the cooling fan, cleaned the air intake filter, and restarted the drive at 14:45. Normal operating temperature was restored.',
-      question: 'How long did the maintenance crew work before restarting the drive?',
-      options: ['30 minutes (from 14:15 to 14:45)', '10 minutes', 'Two hours', 'All night'],
+      passageTitle: 'OFFICE INTERNET LOG',
+      passage: 'SERVICE NOTE: At 14:15, the main Wi-Fi router stopped responding on the second floor. The IT assistant checked the power cable, restarted the modem, and restored normal internet access at 14:45.',
+      question: 'How long did it take to restore internet access?',
+      options: ['30 minutes (from 14:15 to 14:45)', '10 minutes', 'Two hours', 'All weekend'],
       correct: 0,
-      explanation: 'From 14:15 to 14:45 is exactly 30 minutes.'
+      explanation: 'From 14:15 to 14:45 is 30 minutes.'
     },
     {
       id: 'pt-r04',
       section: 'reading',
       sectionLabel: 'Reading Comprehension',
       levelTarget: 'A2',
-      passage: 'MATERIAL COMPARISON: Polycarbonate offers 250 times the impact resistance of standard glass and is twice as impact-resistant as acrylic. While acrylic is more scratch-resistant, polycarbonate is far safer for high-pressure machine guards.',
-      question: 'Why is polycarbonate chosen for high-pressure machine guards?',
-      options: ['It offers far higher impact resistance than glass and acrylic', 'It is cheaper than wood', 'It is completely opaque', 'It scratches easily'],
+      passageTitle: 'COMMUTE COMPARISON',
+      passage: 'CITY TRAVEL GUIDE: Riding a bicycle across downtown takes about 15 minutes during rush hour, while driving a car on the same route often takes 35 minutes. Although cars protect you from rain, cycling is faster and costs nothing for parking.',
+      question: 'Why do many commuters choose bicycles during rush hour?',
+      options: ['Cycling is faster and avoids parking costs', 'Bicycles protect riders from heavy rain', 'Cars are not allowed in the city', 'Buses are always free on Fridays'],
       correct: 0,
-      explanation: 'It offers 250 times the impact resistance of glass and twice that of acrylic.'
+      explanation: 'The guide states cycling takes 15 minutes vs 35 minutes and costs nothing for parking.'
     },
     {
       id: 'pt-r05',
       section: 'reading',
       sectionLabel: 'Reading Comprehension',
       levelTarget: 'A2',
-      passage: 'SHUTDOWN NOTICE: Next Saturday, the facility electrical substation will be shut down from 06:00 to 14:00 for transformer testing. Backup generators will supply emergency lighting and server rooms only.',
-      question: 'What will backup generators power during the electrical shutdown?',
-      options: ['Emergency lighting and server rooms only', 'The entire assembly line', 'All air conditioning', 'The cafeteria ovens'],
+      passageTitle: 'BUILDING MAINTENANCE NOTICE',
+      passage: 'WEEKEND NOTICE: Next Saturday, the building water supply will be turned off from 06:00 to 12:00 for pipe repairs. Drinking water coolers will remain available in the main lobby and on the third floor.',
+      question: 'Where will drinking water be available during the Saturday repair?',
+      options: ['In the main lobby and on the third floor', 'Only in the parking garage', 'At the train station across town', 'Inside the closed cafeteria'],
       correct: 0,
-      explanation: 'The text specifies emergency lighting and server rooms only.'
+      explanation: 'The notice states drinking water coolers will be in the main lobby and on the third floor.'
     },
     {
       id: 'pt-r06',
       section: 'reading',
       sectionLabel: 'Reading Comprehension',
       levelTarget: 'B1',
-      passage: 'SOP-108: Once circuit boards exit the reflow soldering oven, high-resolution cameras verify solder joints. If any bridge or insufficient solder is detected, the board is diverted to the rework station automatically without halting the main conveyor line.',
-      question: 'What happens when a defective solder joint is detected?',
-      options: ['The board is diverted to rework without halting the line', 'The entire conveyor halts', 'The board is discarded in the trash', 'Operators are evacuated'],
+      passageTitle: 'PARCEL RETURN POLICY',
+      passage: 'CUSTOMER GUIDE: When an online package arrives damaged, customers can upload a clear photo through our mobile app within seven days. Once verified, a replacement item is shipped automatically without waiting for the damaged box to return.',
+      question: 'What happens after a customer uploads a photo of a damaged package?',
+      options: ['A replacement item is shipped automatically', 'The customer must visit the warehouse in person', 'The account is suspended for a week', 'A refund takes six months'],
       correct: 0,
-      explanation: 'The board is diverted to rework without halting the main line.'
+      explanation: 'Once verified, a replacement item is shipped automatically.'
     },
     {
       id: 'pt-r07',
       section: 'reading',
       sectionLabel: 'Reading Comprehension',
       levelTarget: 'B1',
-      passage: 'EMAIL EXCERPT: "Dear Mr. Peterson, our engineering team has completed Milestone 2. Dimensional inspection data confirmed all critical tolerances are within plus or minus 0.02 millimeters. Attached is the sign-off certificate for your review."',
-      question: 'What does the email confirm?',
-      options: ['Critical tolerances are within +/- 0.02mm and Milestone 2 is complete', 'The project is delayed', 'The customer canceled the contract', 'New machines must be bought'],
+      passageTitle: 'PROJECT UPDATE EMAIL',
+      passage: 'EMAIL EXCERPT: "Dear Ms. Alvarez, our design team has finished Phase 2 of the community website. User testing showed that ninety-four percent of visitors found the new menu easy to navigate. Attached is the summary report for your review."',
+      question: 'What does the email confirm about Phase 2?',
+      options: ['Phase 2 is finished and 94% of testers found the menu easy to use', 'The website launch was canceled', 'The budget ran out last month', 'All text must be rewritten from scratch'],
       correct: 0,
-      explanation: 'It confirms tolerances within +/- 0.02mm and Milestone 2 completion.'
+      explanation: 'It confirms Phase 2 is finished and 94% of visitors found the menu easy to navigate.'
     },
     {
       id: 'pt-r08',
       section: 'reading',
       sectionLabel: 'Reading Comprehension',
       levelTarget: 'B1',
-      passage: 'SHIPPING DELAY PROTOCOL: In the event of an unavoidable transit delay exceeding 24 hours, contact the customer account representative immediately by telephone. State the cause objectively, provide a firm revised delivery date, and offer expedited freight if necessary.',
-      question: 'What must you do if a transit delay exceeds 24 hours?',
-      options: ['Contact the customer by telephone and provide a firm revised date', 'Send a postcard next month', 'Ignore the delay', 'Blame the driver'],
+      passageTitle: 'APPOINTMENT RESCHEDULING POLICY',
+      passage: 'CLINIC GUIDELINES: If you need to cancel or move a medical appointment, please call our front desk at least 24 hours in advance. Explain your preferred time window so the receptionist can offer your slot to another patient.',
+      question: 'What should patients do if they cannot attend an appointment?',
+      options: ['Call the front desk at least 24 hours in advance', 'Send a postcard next month', 'Arrive two hours late without calling', 'Wait until the following year'],
       correct: 0,
-      explanation: 'Contact the representative by phone immediately and provide a firm revised date.'
+      explanation: 'Patients should call the front desk at least 24 hours in advance.'
     },
     {
       id: 'pt-r09',
       section: 'reading',
       sectionLabel: 'Reading Comprehension',
       levelTarget: 'B2',
-      passage: 'EXECUTIVE MEMORANDUM: Overall Equipment Effectiveness (OEE) reached 86.2% in Q3, outperforming corporate benchmarks by 2.4 percentage points. Unplanned downtime decreased by 18% as a direct consequence of implementing vibration analysis predictive maintenance.',
-      question: 'What directly contributed to the 18% decrease in unplanned downtime?',
-      options: ['Implementing vibration analysis predictive maintenance', 'Hiring more guards', 'Working 24 hours on Sunday', 'Reducing wages'],
+      passageTitle: 'QUARTERLY WORKPLACE SURVEY',
+      passage: 'STAFF REPORT: Overall team satisfaction rose to 86% in the third quarter, exceeding last year\'s benchmark by four points. Late task handoffs declined by 18% largely because teams adopted brief 10-minute morning check-ins to clarify daily priorities.',
+      question: 'What mainly helped reduce late task handoffs by 18%?',
+      options: ['Adopting brief 10-minute morning check-ins', 'Working through every Sunday', 'Eliminating all written emails', 'Closing two regional offices'],
       correct: 0,
-      explanation: 'The text links the decrease directly to implementing vibration analysis predictive maintenance.'
+      explanation: 'The report attributes the 18% drop to brief 10-minute morning check-ins.'
     },
     {
       id: 'pt-r10',
       section: 'reading',
       sectionLabel: 'Reading Comprehension',
       levelTarget: 'B2',
-      passage: 'ROOT CAUSE SUMMARY: The 5-Why analysis determined that micro-burrs formed because tool wear on the carbide broach exceeded threshold after 500 cycles. Permanent corrective action: An automated optical tool-wear sensor has been installed to interlock the machine and enforce tool changes.',
-      question: 'What is the permanent corrective action to prevent future micro-burrs?',
-      options: ['Installing an automated optical sensor that enforces tool changes', 'Cleaning the broach manually once a week', 'Increasing the cutting speed', 'Buying cheaper steel'],
+      passageTitle: 'ENERGY SAVING SUMMARY',
+      passage: 'FACILITY REVIEW: Our review showed that classroom air conditioners stayed on overnight because staff forgot to switch them off manually after evening courses. As a permanent solution, smart occupancy timers were installed to power down empty rooms automatically after 15 minutes.',
+      question: 'What permanent solution was installed to stop overnight energy waste?',
+      options: ['Smart occupancy timers that power down empty rooms automatically', 'Asking students to open every window in winter', 'Turning off electricity during daytime classes', 'Replacing all desks with metal chairs'],
       correct: 0,
-      explanation: 'Installing an automated optical sensor to interlock machine and enforce tool changes.'
+      explanation: 'Smart occupancy timers were installed to power down empty rooms after 15 minutes.'
     }
   ];
 
   // ══════════════════════════════════════════════════════════════════════════
-  // 2. EXTENDED ANTI-BREACH ROTATING REACTIVE BANK (96+ Items)
+  // 2. EXTENDED ANTI-BREACH ROTATING REACTIVE BANK (General English MCER)
   // ══════════════════════════════════════════════════════════════════════════
   const ROTATING_REACTIVE_BANK = {
     grammar: {
@@ -391,27 +401,27 @@
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'A1',
-          question: 'The technician _____ three digital multimeters on the workbench.',
+          question: 'My sister _____ two notebooks and a blue pen in her backpack.',
           options: ['has', 'have', 'having', 'is have'],
           correct: 0,
-          explanation: 'Third-person singular subject (The technician) takes "has".'
+          explanation: 'Third-person singular subject (My sister) takes "has".'
         },
         {
           id: 'rb-g-a1-02',
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'A1',
-          question: 'Where _____ the emergency eyewash station located?',
+          question: 'Where _____ the nearest bus stop located?',
           options: ['is', 'are', 'do', 'does'],
           correct: 0,
-          explanation: 'Singular subject "the emergency eyewash station" requires "is".'
+          explanation: 'Singular subject "the nearest bus stop" requires "is".'
         },
         {
           id: 'rb-g-a1-03',
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'A1',
-          question: 'We _____ assemble robotic controllers in cleanroom number two.',
+          question: 'We _____ usually drink coffee late at night.',
           options: ['do not', 'does not', 'is not', 'are not to'],
           correct: 0,
           explanation: 'Plural "we" in simple present negative requires "do not".'
@@ -421,20 +431,20 @@
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'A1',
-          question: 'Look at _____ warning label on the electrical distribution box.',
+          question: 'Please look at _____ photograph on the wall next to you.',
           options: ['this', 'these', 'those', 'they'],
           correct: 0,
-          explanation: '"This" modifies singular nearby noun "warning label".'
+          explanation: '"This" modifies singular nearby noun "photograph".'
         },
         {
           id: 'rb-g-a1-05',
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'A1',
-          question: 'The mechanical engineers _____ at work right now.',
+          question: 'The exchange students _____ in the library right now.',
           options: ['are', 'is', 'am', 'be'],
           correct: 0,
-          explanation: 'Plural subject "engineers" takes "are".'
+          explanation: 'Plural subject "students" takes "are".'
         }
       ],
       A2: [
@@ -443,7 +453,7 @@
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'A2',
-          question: 'Our lead technician _____ the calibration routine two hours ago.',
+          question: 'Our team _____ the final presentation two hours ago.',
           options: ['finished', 'finishes', 'was finish', 'has finished'],
           correct: 0,
           explanation: 'Past time marker "two hours ago" requires simple past: finished.'
@@ -453,7 +463,7 @@
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'A2',
-          question: 'Fiberglass conduit is _____ expensive than solid copper tubing.',
+          question: 'Cooking dinner at home is _____ expensive than eating at a restaurant every night.',
           options: ['less', 'least', 'lesser', 'little'],
           correct: 0,
           explanation: 'Comparative degree of inferiority: "less expensive than".'
@@ -463,7 +473,7 @@
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'A2',
-          question: 'You _____ press the red emergency stop button unless there is immediate danger.',
+          question: 'You _____ use your phone during the written exam; please keep it in your bag.',
           options: ['must not', 'must', 'can', 'should to'],
           correct: 0,
           explanation: 'Strong prohibition: "must not".'
@@ -473,20 +483,20 @@
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'A2',
-          question: 'While the robotic arm _____ the chassis, the safety gate opened.',
-          options: ['was welding', 'welded', 'is welding', 'has welded'],
+          question: 'While I _____ dinner in the kitchen, my friend knocked on the front door.',
+          options: ['was cooking', 'cooked', 'am cooking', 'has cooked'],
           correct: 0,
-          explanation: 'Past continuous for background action interrupted by simple past: was welding.'
+          explanation: 'Past continuous for background action interrupted by simple past: was cooking.'
         },
         {
           id: 'rb-g-a2-05',
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'A2',
-          question: 'How _____ hydraulic fluid did the reservoir leak during the test?',
+          question: 'How _____ time do we have before the movie starts?',
           options: ['much', 'many', 'few', 'little of'],
           correct: 0,
-          explanation: 'Uncountable noun "hydraulic fluid" takes "How much".'
+          explanation: 'Uncountable noun "time" takes "How much".'
         }
       ],
       B1: [
@@ -495,50 +505,50 @@
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'B1',
-          question: 'All incoming silicon wafers _____ in a nitrogen-purged desiccator box.',
-          options: ['must be stored', 'must store', 'must storing', 'are storing'],
+          question: 'All borrowed library books _____ at the front counter before Friday.',
+          options: ['must be returned', 'must return', 'must returning', 'are returning'],
           correct: 0,
-          explanation: 'Passive modal construction: modal + be + past participle (must be stored).'
+          explanation: 'Passive modal construction: modal + be + past participle (must be returned).'
         },
         {
           id: 'rb-g-b1-02',
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'B1',
-          question: 'Unless the temperature stabilizes below 40 degrees, the autoclave _____ not start.',
+          question: 'Unless the weather improves soon, the ferry _____ not leave the harbor on time.',
           options: ['will', 'would', 'is', 'did'],
           correct: 0,
-          explanation: 'First conditional with "unless" (= if not): main clause uses "will not start".'
+          explanation: 'First conditional with "unless" (= if not): main clause uses "will not leave".'
         },
         {
           id: 'rb-g-b1-03',
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'B1',
-          question: 'The plant supervisor asked the team whether the torque calibration _____ completed.',
+          question: 'The manager asked the staff whether the monthly report _____ sent to the client.',
           options: ['had been', 'has been', 'is', 'will be'],
           correct: 0,
-          explanation: 'Reported speech backshift from present perfect to past perfect: had been completed.'
+          explanation: 'Reported speech backshift from present perfect to past perfect: had been sent.'
         },
         {
           id: 'rb-g-b1-04',
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'B1',
-          question: 'Our maintenance crew is used to _____ twelve-hour rotating shifts during overhaul.',
-          options: ['working', 'work', 'worked', 'be working'],
+          question: 'Now that she works remotely, Laura is used to _____ early every morning.',
+          options: ['waking up', 'wake up', 'woke up', 'be waking'],
           correct: 0,
-          explanation: 'Be used to + gerund: "used to working".'
+          explanation: 'Be used to + gerund: "used to waking up".'
         },
         {
           id: 'rb-g-b1-05',
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'B1',
-          question: 'The pneumatic regulator, _____ was installed last month, prevented pressure drops.',
+          question: 'The community center, _____ opened last spring, offers free weekend workshops.',
           options: ['which', 'that', 'who', 'what'],
           correct: 0,
-          explanation: 'Non-defining relative clause modifying an object requires "which" with commas.'
+          explanation: 'Non-defining relative clause modifying a place/thing requires "which" with commas.'
         }
       ],
       B2: [
@@ -547,8 +557,8 @@
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'B2',
-          question: 'Under no circumstances _____ bypass the high-voltage interlock switches.',
-          options: ['should technicians', 'technicians should', 'technicians must', 'ought technicians'],
+          question: 'Under no circumstances _____ share your account password with anyone else.',
+          options: ['should you', 'you should', 'you must', 'ought you'],
           correct: 0,
           explanation: 'Negative introductory phrase "Under no circumstances" triggers subject-auxiliary inversion.'
         },
@@ -557,7 +567,7 @@
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'B2',
-          question: 'The audit committee insisted that the defective lot _____ quarantined immediately.',
+          question: 'The committee insisted that the final schedule _____ published before Monday.',
           options: ['be', 'is', 'was', 'to be'],
           correct: 0,
           explanation: 'Mandative subjunctive requires bare infinitive "be".'
@@ -567,27 +577,27 @@
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'B2',
-          question: '_____ the telemetry link failed, backup cellular modem would have engaged.',
+          question: '_____ we checked the weather forecast earlier, we would have brought raincoats.',
           options: ['Had', 'Were', 'Should', 'If'],
           correct: 0,
-          explanation: 'Inverted third conditional: "Had the telemetry link failed...".'
+          explanation: 'Inverted third conditional: "Had we checked...".'
         },
         {
           id: 'rb-g-b2-04',
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'B2',
-          question: 'Not until the thermal cycle finished _____ the cleanroom chamber be unsealed.',
-          options: ['could', 'can', 'it could', 'the chamber could'],
+          question: 'Not until the rain stopped _____ the volunteers continue planting trees in the park.',
+          options: ['could', 'can', 'they could', 'the volunteers could'],
           correct: 0,
-          explanation: '"Not until..." at sentence head causes inversion of modal auxiliary: could the chamber.'
+          explanation: '"Not until..." at sentence head causes inversion of modal auxiliary: could the volunteers.'
         },
         {
           id: 'rb-g-b2-05',
           section: 'grammar',
           sectionLabel: 'Grammar & Structure',
           levelTarget: 'B2',
-          question: 'The micro-controller was deemed defective, _____ its clock frequency drifting by 5%.',
+          question: 'The outdoor market was canceled, _____ strong winds blowing along the coast all morning.',
           options: ['with', 'as', 'owing', 'due'],
           correct: 0,
           explanation: 'Absolute construction with preposition "with" + noun phrase + participle.'
@@ -601,22 +611,22 @@
           section: 'listening',
           sectionLabel: 'Listening Comprehension',
           levelTarget: 'A1',
-          audioScript: 'Good afternoon. Please report to conference room C for the monthly safety briefing.',
-          question: 'Where should employees report for the safety briefing?',
-          options: ['Conference room C', 'The cafeteria', 'Warehouse dock 4', 'The parking lot'],
+          audioScript: 'Good afternoon. Please go to room twelve on the second floor for your English interview.',
+          question: 'Where should you go for your English interview?',
+          options: ['Room 12 on the second floor', 'The cafeteria downstairs', 'Gate 4 at the airport', 'The parking lot'],
           correct: 0,
-          explanation: 'The speaker states: "Please report to conference room C".'
+          explanation: 'The speaker states: "Please go to room twelve on the second floor".'
         },
         {
           id: 'rb-l-a1-02',
           section: 'listening',
           sectionLabel: 'Listening Comprehension',
           levelTarget: 'A1',
-          audioScript: 'Reminder: all visitors must sign in at the security front desk before entering the building.',
-          question: 'What must visitors do before entering the building?',
-          options: ['Sign in at the security front desk', 'Pay an entry fee', 'Put on a hard hat', 'Call human resources'],
+          audioScript: 'Reminder: please turn off your cell phone before the movie begins at seven o\'clock.',
+          question: 'What should people do before the movie starts?',
+          options: ['Turn off their cell phone', 'Buy a train ticket', 'Leave the theater', 'Call customer service'],
           correct: 0,
-          explanation: 'The announcement requires signing in at the security desk.'
+          explanation: 'The reminder asks everyone to turn off their cell phone before seven o\'clock.'
         }
       ],
       A2: [
@@ -625,22 +635,22 @@
           section: 'listening',
           sectionLabel: 'Listening Comprehension',
           levelTarget: 'A2',
-          audioScript: 'The CNC milling machine will stop at noon for sixty minutes for scheduled lubrication.',
-          question: 'Why will the CNC milling machine stop at noon?',
-          options: ['For scheduled lubrication', 'Because it caught fire', 'Because the operator quit', 'Due to a software virus'],
+          audioScript: 'The campus bookstore will close at noon today for two hours while staff organize new textbooks.',
+          question: 'Why will the bookstore close at noon today?',
+          options: ['Staff are organizing new textbooks', 'The building has no electricity', 'It is a national holiday', 'The manager moved away'],
           correct: 0,
-          explanation: 'The speaker mentions sixty minutes for scheduled lubrication.'
+          explanation: 'The speaker explains it will close for two hours while staff organize new textbooks.'
         },
         {
           id: 'rb-l-a2-02',
           section: 'listening',
           sectionLabel: 'Listening Comprehension',
           levelTarget: 'A2',
-          audioScript: 'Please calibrate your digital calipers using the two-inch standard gauge block before testing the parts.',
-          question: 'What gauge block size should be used to calibrate the calipers?',
-          options: ['Two-inch gauge block', 'Ten-inch gauge block', 'Half-millimeter wire', 'Five-pound weight'],
+          audioScript: 'To make the pasta sauce, add two cups of fresh tomatoes and cook gently for fifteen minutes.',
+          question: 'How long should the pasta sauce cook?',
+          options: ['15 minutes', '50 minutes', 'Two hours', 'Five seconds'],
           correct: 0,
-          explanation: 'The audio explicitly requests the two-inch standard gauge block.'
+          explanation: 'The speaker instructs to cook gently for fifteen minutes.'
         }
       ],
       B1: [
@@ -649,22 +659,22 @@
           section: 'listening',
           sectionLabel: 'Listening Comprehension',
           levelTarget: 'B1',
-          audioScript: 'If the coolant tank level drops below twenty percent, the PLC controller automatically triggers an amber strobe light on tower three.',
-          question: 'What visual signal is triggered when coolant drops below 20%?',
-          options: ['An amber strobe light on tower three', 'A loud siren across the factory', 'A flashing green LED', 'A total shutdown of the building'],
+          audioScript: 'Whenever the office printer runs low on paper, a small orange light blinks on the top panel.',
+          question: 'What happens when the office printer runs low on paper?',
+          options: ['A small orange light blinks on the top panel', 'A loud fire alarm rings', 'All computers shut down', 'A green ticket prints automatically'],
           correct: 0,
-          explanation: 'The controller activates an amber strobe light on tower three.'
+          explanation: 'A small orange light blinks on the top panel.'
         },
         {
           id: 'rb-l-b1-02',
           section: 'listening',
           sectionLabel: 'Listening Comprehension',
           levelTarget: 'B1',
-          audioScript: 'Customer quality engineering accepted our deviation request for surface finish, provided that dimensional tolerances remain within six sigma limits.',
-          question: 'On what condition was the deviation request accepted?',
-          options: ['Dimensional tolerances must remain within six sigma limits', 'The supplier must pay a penalty', 'Delivery must be doubled', 'All parts must be painted blue'],
+          audioScript: 'The landlord agreed to let us keep a small dog, provided that we pay a refundable cleaning deposit.',
+          question: 'On what condition did the landlord allow a small dog?',
+          options: ['Paying a refundable cleaning deposit', 'Painting the apartment blue', 'Paying double rent every month', 'Moving out before summer'],
           correct: 0,
-          explanation: 'Accepted provided that dimensional tolerances remain within six sigma limits.'
+          explanation: 'Allowed provided that the tenants pay a refundable cleaning deposit.'
         }
       ],
       B2: [
@@ -673,22 +683,22 @@
           section: 'listening',
           sectionLabel: 'Listening Comprehension',
           levelTarget: 'B2',
-          audioScript: 'Although the initial vibration spectrum suggested bearing spalling, our phase analysis revealed that structural resonance between the motor base and floor decking was amplifying harmonic peak four.',
-          question: 'What was the true cause of the amplified harmonic vibration?',
-          options: ['Structural resonance between motor base and floor decking', 'Bearing spalling', 'Broken motor shaft', 'Electrical over-voltage'],
+          audioScript: 'Although many residents blamed highway construction for the morning traffic, our city survey revealed that school drop-off lines were causing most of the delay.',
+          question: 'What did the city survey identify as the main cause of the morning traffic delay?',
+          options: ['School drop-off lines', 'Highway construction', 'Broken traffic lights', 'Heavy weekend rain'],
           correct: 0,
-          explanation: 'Phase analysis proved structural resonance was amplifying the peak.'
+          explanation: 'The survey revealed that school drop-off lines caused most of the delay.'
         },
         {
           id: 'rb-l-b2-02',
           section: 'listening',
           sectionLabel: 'Listening Comprehension',
           levelTarget: 'B2',
-          audioScript: 'Given the stringent traceability mandates under USMCA Tier-One automotive rules, we must capture laser-etched DataMatrix serial numbers at every automated transfer station.',
-          question: 'Why must laser-etched DataMatrix codes be recorded at each station?',
-          options: ['To comply with USMCA Tier-One automotive traceability mandates', 'To count total production speed', 'To replace barcodes with QR codes', 'Because the customer requested discount pricing'],
+          audioScript: 'Because several team members work across different time zones, we decided to record all weekly briefings and share written notes within two hours.',
+          question: 'Why does the team record weekly briefings and share written notes?',
+          options: ['Because team members work across different time zones', 'Because their microphones are broken', 'Because the office has no meeting rooms', 'Because clients asked for video ads'],
           correct: 0,
-          explanation: 'Required to satisfy USMCA Tier-One traceability regulations.'
+          explanation: 'Recorded and shared because members work across different time zones.'
         }
       ]
     },
@@ -699,24 +709,24 @@
           section: 'reading',
           sectionLabel: 'Reading Comprehension',
           levelTarget: 'A1',
-          passageTitle: 'CLEANROOM ENTRY PROCEDURE',
-          passage: 'NOTICE: Remove personal shoes outside air shower room 1. Put on cleanroom booties, disposable nitrile gloves, and an ESD-safe smock. Do not bring paper notebooks or pencils into the cleanroom.',
-          question: 'What items are forbidden inside the cleanroom?',
-          options: ['Paper notebooks and pencils', 'Booties and nitrile gloves', 'Safety badges', 'ESD smocks'],
+          passageTitle: 'STUDY ROOM RULES',
+          passage: 'QUIET ZONE SIGN: Please speak softly in Study Room 2. Leave coats and umbrellas on the rack near the door. Do not bring hot meals or open cups into the room.',
+          question: 'What is not allowed inside Study Room 2?',
+          options: ['Hot meals and open cups', 'Books and notebooks', 'Coats on the rack', 'Quiet conversation'],
           correct: 0,
-          explanation: 'The notice strictly forbids bringing paper notebooks or pencils.'
+          explanation: 'The sign forbids bringing hot meals or open cups into the room.'
         },
         {
           id: 'rb-r-a1-02',
           section: 'reading',
           sectionLabel: 'Reading Comprehension',
           levelTarget: 'A1',
-          passageTitle: 'CHARGING STATION RULE',
-          passage: 'FORKLIFT OPERATORS: Plug industrial battery cables into chargers at the end of each shift. Do not disconnect charging cables while the red light is flashing.',
-          question: 'When should forklift battery cables not be disconnected?',
-          options: ['While the red light is flashing', 'During the morning shift', 'On weekends', 'When batteries are cold'],
+          passageTitle: 'BIKE RENTAL SIGN',
+          passage: 'PARK BIKE RENTALS: Lock your rented bicycle at Station A before 6:00 PM. Do not leave the bike outside the gate while the red light on the lock is blinking.',
+          question: 'When should you not leave the rented bike at the station?',
+          options: ['While the red light on the lock is blinking', 'Before noon', 'On sunny mornings', 'When the park is open'],
           correct: 0,
-          explanation: 'The sign prohibits disconnecting while the red light flashes.'
+          explanation: 'The sign says not to leave the bike while the red light is blinking.'
         }
       ],
       A2: [
@@ -725,24 +735,24 @@
           section: 'reading',
           sectionLabel: 'Reading Comprehension',
           levelTarget: 'A2',
-          passageTitle: 'CALIBRATION CERTIFICATE NOTICE',
-          passage: 'Torque analyzers must undergo annual recalibration by an ISO 17025 accredited metrology laboratory. Any unit past its expiration date must be tagged out of service immediately with a yellow defect tag.',
-          question: 'What tag is placed on a torque analyzer past its calibration date?',
-          options: ['A yellow defect tag', 'A green pass sticker', 'A blue shipping label', 'A white warranty card'],
+          passageTitle: 'GIFT CARD EXPIRATION',
+          passage: 'STORE POLICY: Digital gift cards remain valid for twelve months from the date of purchase. Any unused card past its expiration date is marked inactive and cannot be used at checkout.',
+          question: 'How long are digital gift cards valid?',
+          options: ['Twelve months from the purchase date', 'Only one week', 'Forever without expiration', 'Thirty days after activation'],
           correct: 0,
-          explanation: 'The notice states expired units must be tagged with a yellow defect tag.'
+          explanation: 'The policy states they remain valid for twelve months from purchase.'
         },
         {
           id: 'rb-r-a2-02',
           section: 'reading',
           sectionLabel: 'Reading Comprehension',
           levelTarget: 'A2',
-          passageTitle: 'FIRST AID EYEWASH LOG',
-          passage: 'OSHA 1910 COMPLIANCE: Eyewash stations must be flushed weekly for 3 minutes to clear stagnation and verify clean water pressure. Record inspection date and technician initials on the yellow tag.',
-          question: 'How often must eyewash stations be flushed under OSHA rules?',
-          options: ['Weekly for 3 minutes', 'Once a year for an hour', 'Every morning for 30 seconds', 'Only after an acid spill'],
+          passageTitle: 'FIRST AID KIT CHECK',
+          passage: 'OFFICE CHECKLIST: First aid cabinets must be checked every Friday for bandages, cold packs, and clean water bottles. Write the date and your initials on the green inspection card inside the door.',
+          question: 'How often must office first aid cabinets be checked?',
+          options: ['Every Friday', 'Once a year', 'Every morning at 6:00 AM', 'Only after a holiday'],
           correct: 0,
-          explanation: 'The log mandates weekly flushing for 3 minutes.'
+          explanation: 'The checklist specifies checking every Friday.'
         }
       ],
       B1: [
@@ -751,24 +761,24 @@
           section: 'reading',
           sectionLabel: 'Reading Comprehension',
           levelTarget: 'B1',
-          passageTitle: 'LOCKOUT/TAGOUT PROTOCOL',
-          passage: 'STANDARD 1910.147: Before servicing hydraulic press #4, technicians must de-energize primary electrical disconnect switch 4B, bleed secondary hydraulic accumulator pressure to 0 PSI, and attach a personal lockout padlock with standardized danger tag.',
-          question: 'What must happen to hydraulic accumulator pressure before servicing?',
-          options: ['It must be bled down to 0 PSI', 'It must be increased to 100 PSI', 'It should remain at 45 PSI', 'No action is required'],
+          passageTitle: 'EQUIPMENT CHECKOUT GUIDE',
+          passage: 'MEDIA LAB GUIDE: Before borrowing a camera kit for the weekend, students must inspect the battery charger, verify that the memory card is empty, and sign the digital checkout form at the front desk.',
+          question: 'What must students verify about the memory card before borrowing a camera?',
+          options: ['That the memory card is empty', 'That it holds 500 photos', 'That it is painted red', 'No verification is needed'],
           correct: 0,
-          explanation: 'Accumulator pressure must be bled to 0 PSI.'
+          explanation: 'Students must verify that the memory card is empty.'
         },
         {
           id: 'rb-r-b1-02',
           section: 'reading',
           sectionLabel: 'Reading Comprehension',
           levelTarget: 'B1',
-          passageTitle: 'ENGINEERING MEMO: GD&T SPECIFICATION',
-          passage: 'DRAWING E-4091: The mating datum surface requires a flatness tolerance of 0.015 millimeters across the full sealing perimeter. Any warpage exceeding this limit will compromise gasket compression and lead to coolant leakage under operating pressure.',
-          question: 'What problem will occur if the surface flatness exceeds 0.015 mm?',
-          options: ['Gasket compression will be compromised, causing coolant leakage', 'The motor will run backwards', 'The metal will melt', 'The drawing will be cancelled'],
+          passageTitle: 'WEATHER & OUTDOOR EVENT NOTICE',
+          passage: 'EVENT UPDATE: Outdoor microphones work reliably only when wind speed stays below 25 kilometers per hour. If stronger gusts are forecast for Saturday afternoon, the town festival will move into the civic auditorium.',
+          question: 'What will happen if wind gusts exceed 25 kilometers per hour?',
+          options: ['The festival will move into the civic auditorium', 'The town will cancel all music for a year', 'Tickets will become twice as expensive', 'Everyone must bring umbrellas indoors'],
           correct: 0,
-          explanation: 'Excess warpage compromises gasket compression and causes leakage.'
+          explanation: 'Stronger gusts will cause the festival to move into the civic auditorium.'
         }
       ],
       B2: [
@@ -777,31 +787,31 @@
           section: 'reading',
           sectionLabel: 'Reading Comprehension',
           levelTarget: 'B2',
-          passageTitle: 'CAPABILITY STUDY (Cpk) REPORT',
-          passage: 'STATISTICAL PROCESS CONTROL: The final grinding operation achieved a process capability index (Cpk) of 1.67 over a 30-day production run of 15,000 shafts. Because Cpk exceeds 1.33, statistical quality engineering has authorized reducing automated 100% CMM inspection to 5-piece sample inspection per shift.',
-          question: 'What consequence resulted from achieving a Cpk of 1.67?',
-          options: ['Inspection was reduced from 100% to a 5-piece sample per shift', 'The entire lot was scrapped', 'Machining speed was decreased by half', 'The customer initiated an audit'],
+          passageTitle: 'ONLINE COURSE COMPLETION STUDY',
+          passage: 'PROGRAM REPORT: Course completion reached 84% among students who joined weekly 20-minute study groups, compared with 58% for learners studying alone. Because peer accountability proved so effective, the university will offer optional study circles in every language course next term.',
+          question: 'What decision did the university make based on the 84% completion rate?',
+          options: ['To offer optional study circles in every language course next term', 'To remove all online courses', 'To double exam length', 'To require studying strictly alone'],
           correct: 0,
-          explanation: 'Because Cpk > 1.33, inspection was reduced from 100% CMM to 5-piece sampling.'
+          explanation: 'Because peer accountability worked well, optional study circles will be offered next term.'
         },
         {
           id: 'rb-r-b2-02',
           section: 'reading',
           sectionLabel: 'Reading Comprehension',
           levelTarget: 'B2',
-          passageTitle: '8D ROOT-CAUSE AUDIT SUMMARY',
-          passage: 'DEFECT CONTAINMENT: Solder bridging on surface-mount capacitors occurred during rapid ramp-up of lead-free alloy solder baths. Interim containment included optical inspection sorting. Root cause: Flux viscosity degradation after 48 hours of open pot exposure. Permanent corrective action: Enclosed automated flux dosing systems were retrofitted across all five SMT lines.',
-          question: 'What was identified as the root cause of the capacitor solder bridging?',
-          options: ['Flux viscosity degradation after 48 hours in open pots', 'Incorrect operator training', 'Power surges in the factory', 'Defective copper leads on the capacitors'],
+          passageTitle: 'CUSTOMER SUPPORT REVIEW',
+          passage: 'SERVICE ANALYSIS: Average phone wait times doubled during September even though total call volume remained steady. Further review revealed that an outdated FAQ page confused new users about password resets. After adding step-by-step screenshots online, support calls dropped by 32% within two weeks.',
+          question: 'What caused the unexpected increase in customer support wait times?',
+          options: ['An outdated FAQ page that confused users about password resets', 'A sudden rise in total call volume', 'Telephone lines going offline for a month', 'A new mobile game launch'],
           correct: 0,
-          explanation: 'The report identifies flux viscosity degradation after 48h open pot exposure.'
+          explanation: 'An outdated FAQ page confused users about password resets.'
         }
       ]
     }
   };
 
   // ══════════════════════════════════════════════════════════════════════════
-  // 2B. SPEAKING & WRITING ROTATING PROMPT BANKS (FASE 4 — RUTA A LOCAL)
+  // 2B. SPEAKING & WRITING ROTATING PROMPT BANKS (General English MCER)
   // ══════════════════════════════════════════════════════════════════════════
   const SPEAKING_PROMPTS = {
     readAloudA1A2: [
@@ -813,9 +823,9 @@
         levelTarget: 'A1-A2',
         maxAttempts: 2,
         suggestedSeconds: 15,
-        promptTitle: 'Safety Protocol Check (Read Aloud)',
+        promptTitle: 'Morning Routine (Read Aloud)',
         instructionEs: 'Lee la siguiente oración en voz alta de forma clara y natural.',
-        expectedText: 'Good morning, team. Please wear your safety glasses and gloves before entering assembly line two.'
+        expectedText: 'Good morning, everyone. Please bring your notebook and water bottle before class starts at nine.'
       },
       {
         id: 'pt-sp-ra-a1a2-02',
@@ -825,9 +835,9 @@
         levelTarget: 'A1-A2',
         maxAttempts: 2,
         suggestedSeconds: 15,
-        promptTitle: 'Shift Handover Notice (Read Aloud)',
+        promptTitle: 'Daily Schedule Notice (Read Aloud)',
         instructionEs: 'Lee la siguiente oración en voz alta de forma clara y natural.',
-        expectedText: 'The morning shift starts at seven thirty, and the toolbox inspection takes ten minutes.'
+        expectedText: 'The city train leaves at seven thirty, and the short walk to the office takes ten minutes.'
       },
       {
         id: 'pt-sp-ra-a1a2-03',
@@ -837,9 +847,9 @@
         levelTarget: 'A1-A2',
         maxAttempts: 2,
         suggestedSeconds: 15,
-        promptTitle: 'Workstation Calibration (Read Aloud)',
+        promptTitle: 'Shared Desk Reminder (Read Aloud)',
         instructionEs: 'Lee la siguiente oración en voz alta de forma clara y natural.',
-        expectedText: 'Please check the pressure gauge and place the calibrated wrench on the red workbench.'
+        expectedText: 'Please check your email messages and leave the shared tablet on the front desk.'
       },
       {
         id: 'pt-sp-ra-a1a2-04',
@@ -849,9 +859,9 @@
         levelTarget: 'A1-A2',
         maxAttempts: 2,
         suggestedSeconds: 15,
-        promptTitle: 'Warehouse Delivery (Read Aloud)',
+        promptTitle: 'Package Delivery (Read Aloud)',
         instructionEs: 'Lee la siguiente oración en voz alta de forma clara y natural.',
-        expectedText: 'Yesterday the supplier delivered twelve boxes of stainless steel sensors to bay four.'
+        expectedText: 'Yesterday the driver delivered twelve boxes of new books to the main library entrance.'
       }
     ],
     readAloudB1B2: [
@@ -863,9 +873,9 @@
         levelTarget: 'B1-B2',
         maxAttempts: 2,
         suggestedSeconds: 20,
-        promptTitle: 'Statistical Process Control (Read Aloud)',
-        instructionEs: 'Lee el enunciado técnico completo en voz alta manteniendo ritmo constante.',
-        expectedText: 'Because the capability index exceeded one point three three, quality engineering reduced automated inspection to five samples per shift.'
+        promptTitle: 'Study Group Results (Read Aloud)',
+        instructionEs: 'Lee el enunciado completo en voz alta manteniendo un ritmo constante.',
+        expectedText: 'Because students enjoyed working together online, the coordinator decided to organize weekly conversation practice every Thursday.'
       },
       {
         id: 'pt-sp-ra-b1b2-02',
@@ -875,9 +885,9 @@
         levelTarget: 'B1-B2',
         maxAttempts: 2,
         suggestedSeconds: 20,
-        promptTitle: 'Corrective Action Report (Read Aloud)',
-        instructionEs: 'Lee el enunciado técnico completo en voz alta manteniendo ritmo constante.',
-        expectedText: 'After isolating the pneumatic cylinder leak, maintenance calibrated the flow valve and verified zero pressure drop across line three.'
+        promptTitle: 'Schedule Update Report (Read Aloud)',
+        instructionEs: 'Lee el enunciado completo en voz alta manteniendo un ritmo constante.',
+        expectedText: 'After fixing the broken internet cable, our support team tested the connection and confirmed stable video calls across the building.'
       },
       {
         id: 'pt-sp-ra-b1b2-03',
@@ -887,9 +897,9 @@
         levelTarget: 'B1-B2',
         maxAttempts: 2,
         suggestedSeconds: 20,
-        promptTitle: 'Cleanroom Contamination Alert (Read Aloud)',
-        instructionEs: 'Lee el enunciado técnico completo en voz alta manteniendo ritmo constante.',
-        expectedText: 'All wafer handling personnel must verify particle counts every four hours to maintain ISO Class One compliance.'
+        promptTitle: 'Travel Advisory Notice (Read Aloud)',
+        instructionEs: 'Lee el enunciado completo en voz alta manteniendo un ritmo constante.',
+        expectedText: 'All passengers traveling abroad should verify their passport dates at least two months before booking an international flight.'
       },
       {
         id: 'pt-sp-ra-b1b2-04',
@@ -899,9 +909,9 @@
         levelTarget: 'B1-B2',
         maxAttempts: 2,
         suggestedSeconds: 20,
-        promptTitle: 'Supplier Containment Notice (Read Aloud)',
-        instructionEs: 'Lee el enunciado técnico completo en voz alta manteniendo ritmo constante.',
-        expectedText: 'Although the replacement servo drive arrives tomorrow afternoon, our engineering team prepared a temporary containment plan to avoid downtime.'
+        promptTitle: 'Customer Update Plan (Read Aloud)',
+        instructionEs: 'Lee el enunciado completo en voz alta manteniendo un ritmo constante.',
+        expectedText: 'Although the replacement package arrives tomorrow afternoon, our customer service team prepared an alternate plan to avoid delays.'
       }
     ],
     shortAnswerA1A2: [
@@ -913,10 +923,10 @@
         levelTarget: 'A1-A2',
         maxAttempts: 2,
         suggestedSeconds: 25,
-        promptTitle: 'Personal Introduction & Study Routine',
+        promptTitle: 'Personal Introduction & Free Time',
         instructionEs: 'Responde en inglés (20–30 segundos). Habla con claridad.',
-        question: 'Introduce yourself: say your name, what you study or work on, and one tool or software you use every week.',
-        guidingPoints: ['Your name and role/career', 'What you do on a typical day', 'One tool, machine, or software you use']
+        question: 'Introduce yourself: say your name, what you study or do for work, and one activity you enjoy on weekends.',
+        guidingPoints: ['Your name and city or role', 'What you study or do each day', 'One hobby or weekend activity']
       },
       {
         id: 'pt-sp-sa-a1a2-02',
@@ -926,10 +936,10 @@
         levelTarget: 'A1-A2',
         maxAttempts: 2,
         suggestedSeconds: 25,
-        promptTitle: 'Safety Rules at Work or Lab',
+        promptTitle: 'Everyday Rules at School or Work',
         instructionEs: 'Responde en inglés (20–30 segundos). Habla con claridad.',
-        question: 'Describe two basic safety rules people must follow in a workshop, laboratory, or office.',
-        guidingPoints: ['Two clear safety rules', 'Why they are important', 'What equipment you wear or check']
+        question: 'Describe two simple rules people should follow in a classroom, library, or shared workplace.',
+        guidingPoints: ['Two clear rules', 'Why those rules help people', 'How you follow them']
       },
       {
         id: 'pt-sp-sa-a1a2-03',
@@ -941,8 +951,8 @@
         suggestedSeconds: 25,
         promptTitle: 'Yesterday Activity Report',
         instructionEs: 'Responde en inglés (20–30 segundos). Habla con claridad.',
-        question: 'Tell us what you did yesterday at school or work, and what time you finished.',
-        guidingPoints: ['At least two actions in past tense', 'Who you worked with', 'The time you started or finished']
+        question: 'Tell us what you did yesterday at home, school, or work, and what time you finished your day.',
+        guidingPoints: ['At least two actions in past tense', 'Who you talked or worked with', 'The time you started or finished']
       },
       {
         id: 'pt-sp-sa-a1a2-04',
@@ -952,10 +962,10 @@
         levelTarget: 'A1-A2',
         maxAttempts: 2,
         suggestedSeconds: 25,
-        promptTitle: 'Schedule & Priorities',
+        promptTitle: 'Study Routine & Goals',
         instructionEs: 'Responde en inglés (20–30 segundos). Habla con claridad.',
-        question: 'Describe your weekly schedule: when do you study English and how do you prepare for technical classes?',
-        guidingPoints: ['Days or times you study', 'One habit that helps you', 'Your goal for this semester']
+        question: 'Describe your weekly routine: when do you practice English and how do you stay organized?',
+        guidingPoints: ['Days or times you practice', 'One habit that helps you learn', 'Your goal for this year']
       }
     ],
     shortAnswerB1B2: [
@@ -967,10 +977,10 @@
         levelTarget: 'B1-B2',
         maxAttempts: 2,
         suggestedSeconds: 35,
-        promptTitle: 'Operational Failure & Action Plan',
-        instructionEs: 'Responde en inglés (25–35 segundos) explicando causa y acción.',
-        question: 'Imagine a key machine or server stopped unexpectedly during your shift. Explain what happened, the likely cause, and what action your team should take.',
-        guidingPoints: ['Describe the failure clearly', 'Explain a probable root cause', 'Propose an immediate containment or corrective step']
+        promptTitle: 'Unexpected Problem & Solution',
+        instructionEs: 'Responde en inglés (25–35 segundos) explicando causa y solución.',
+        question: 'Imagine your internet or laptop stopped working right before an important online meeting or deadline. Explain what happened and what steps you would take to solve it.',
+        guidingPoints: ['Describe the problem clearly', 'Explain a practical backup option', 'Describe how you would inform your team or teacher']
       },
       {
         id: 'pt-sp-sa-b1b2-02',
@@ -980,10 +990,10 @@
         levelTarget: 'B1-B2',
         maxAttempts: 2,
         suggestedSeconds: 35,
-        promptTitle: 'Supplier Delay Explanation',
-        instructionEs: 'Responde en inglés (25–35 segundos) como si hablaras con tu supervisor.',
-        question: 'A supplier delayed a critical component shipment by two days. Explain the impact on your schedule and how you will keep the project on track.',
-        guidingPoints: ['Explain the delay and affected milestone', 'Describe how you communicated with stakeholders', 'Give a concrete mitigation plan']
+        promptTitle: 'Handling a Delivery Delay',
+        instructionEs: 'Responde en inglés (25–35 segundos) como si hablaras con tu coordinador o cliente.',
+        question: 'A package or project material you ordered arrived two days late. Explain how this affects your plans and what you will do to stay on schedule.',
+        guidingPoints: ['Explain the delay and its impact', 'Describe how you would communicate the update', 'Give a concrete plan to catch up']
       },
       {
         id: 'pt-sp-sa-b1b2-03',
@@ -993,10 +1003,10 @@
         levelTarget: 'B1-B2',
         maxAttempts: 2,
         suggestedSeconds: 35,
-        promptTitle: 'Process Improvement Proposal',
+        promptTitle: 'Practical Improvement Idea',
         instructionEs: 'Responde en inglés (25–35 segundos) defendiendo tu propuesta.',
-        question: 'Explain one process improvement you would recommend in a lab, factory, or software team to reduce errors or save time.',
-        guidingPoints: ['Current bottleneck or error', 'Your proposed change', 'Measurable benefit expected']
+        question: 'Explain one practical change you would suggest for a school, office, or local community to save time or improve communication.',
+        guidingPoints: ['Current problem or frustration', 'Your proposed change', 'Clear benefit for people']
       },
       {
         id: 'pt-sp-sa-b1b2-04',
@@ -1006,10 +1016,10 @@
         levelTarget: 'B1-B2',
         maxAttempts: 2,
         suggestedSeconds: 35,
-        promptTitle: 'Quality Audit Defense',
-        instructionEs: 'Responde en inglés (25–35 segundos) con lenguaje profesional.',
-        question: 'If an international client questions a defect found in a recent batch, how would you explain the containment and verification steps?',
-        guidingPoints: ['Acknowledge the issue professionally', 'State immediate containment', 'Describe verification before resuming delivery']
+        promptTitle: 'Online vs. In-Person Teamwork',
+        instructionEs: 'Responde en inglés (25–35 segundos) dando argumentos claros.',
+        question: 'Do you prefer studying or working in person or remotely? Explain one advantage and one challenge of your choice.',
+        guidingPoints: ['State your preference clearly', 'Give one clear advantage with an example', 'Mention one challenge and how to manage it']
       }
     ]
   };
@@ -1019,108 +1029,108 @@
       {
         id: 'pt-wr-a1a2-01',
         section: 'writing',
-        sectionLabel: 'Writing · Short Workplace Note',
+        sectionLabel: 'Writing · Short Everyday Message',
         writingTier: 'short',
         levelTarget: 'A1-A2',
         minWords: 30,
         targetMaxWords: 50,
-        promptTitle: 'Short Shift Message (30–50 words)',
+        promptTitle: 'Short Introduction Message (30–50 words)',
         instructionEs: 'Escribe un mensaje corto en inglés (30 a 50 palabras). No se permite copiar y pegar.',
-        question: 'Write a short message to your supervisor: introduce yourself, say which workstation or project you are working on today, and mention one tool or material you need.',
-        expectedElements: ['Greeting and self-introduction', 'Current task/workstation', 'Tool or material needed']
+        question: 'Write a short message to a new teacher or supervisor: introduce yourself, say what you are studying or working on this week, and mention one item or resource you need.',
+        expectedElements: ['Greeting and self-introduction', 'Current activity or project', 'One item or resource needed']
       },
       {
         id: 'pt-wr-a1a2-02',
         section: 'writing',
-        sectionLabel: 'Writing · Short Workplace Note',
+        sectionLabel: 'Writing · Short Everyday Message',
         writingTier: 'short',
         levelTarget: 'A1-A2',
         minWords: 30,
         targetMaxWords: 50,
-        promptTitle: 'Equipment Handover Note (30–50 words)',
+        promptTitle: 'Shared Task Update Note (30–50 words)',
         instructionEs: 'Escribe una nota corta en inglés (30 a 50 palabras). No se permite copiar y pegar.',
-        question: 'Write a brief handover note for the next shift: explain what task you finished today, what is still pending, and one safety reminder.',
-        expectedElements: ['Completed task (past tense)', 'Pending item', 'Safety reminder']
+        question: 'Write a brief note to a classmate or teammate: explain what task you finished today, what is still pending for tomorrow, and one helpful reminder.',
+        expectedElements: ['Completed task (past tense)', 'Pending task', 'Helpful reminder']
       },
       {
         id: 'pt-wr-a1a2-03',
         section: 'writing',
-        sectionLabel: 'Writing · Short Workplace Note',
+        sectionLabel: 'Writing · Short Everyday Message',
         writingTier: 'short',
         levelTarget: 'A1-A2',
         minWords: 30,
         targetMaxWords: 50,
-        promptTitle: 'Lab Absence / Schedule Update (30–50 words)',
+        promptTitle: 'Schedule Change / Appointment Note (30–50 words)',
         instructionEs: 'Escribe un aviso corto en inglés (30 a 50 palabras). No se permite copiar y pegar.',
-        question: 'Write a short email to your team leader explaining what time you will arrive tomorrow, why you have a morning appointment, and how you will catch up.',
+        question: 'Write a short email to your team leader or teacher explaining what time you will arrive tomorrow, why you have a morning appointment, and how you will catch up.',
         expectedElements: ['Arrival time', 'Clear reason', 'Plan to catch up']
       },
       {
         id: 'pt-wr-a1a2-04',
         section: 'writing',
-        sectionLabel: 'Writing · Short Workplace Note',
+        sectionLabel: 'Writing · Short Everyday Message',
         writingTier: 'short',
         levelTarget: 'A1-A2',
         minWords: 30,
         targetMaxWords: 50,
-        promptTitle: 'Maintenance Request Note (30–50 words)',
+        promptTitle: 'Simple Help Request Note (30–50 words)',
         instructionEs: 'Escribe una solicitud corta en inglés (30 a 50 palabras). No se permite copiar y pegar.',
-        question: 'Write a short maintenance request: state which machine or computer has a problem, describe the symptom simply, and ask a technician to check it.',
-        expectedElements: ['Equipment name/location', 'Simple symptom', 'Polite request']
+        question: 'Write a short help request: say which computer, projector, or home appliance has a problem, describe what happened simply, and ask someone to check it.',
+        expectedElements: ['Device or item location', 'Simple description of the issue', 'Polite request for help']
       }
     ],
     mediumB1B2: [
       {
         id: 'pt-wr-b1b2-01',
         section: 'writing',
-        sectionLabel: 'Writing · Technical Incident Email',
+        sectionLabel: 'Writing · Professional Email',
         writingTier: 'medium',
         levelTarget: 'B1-B2',
         minWords: 70,
         targetMaxWords: 110,
-        promptTitle: 'Incident & Corrective Action Email (70–110 words)',
+        promptTitle: 'Delay & Solution Email (70–110 words)',
         instructionEs: 'Redacta un correo profesional en inglés (70 a 110 palabras). No se permite copiar y pegar.',
-        question: 'Write a professional email to a plant manager or client explaining an unexpected production or system delay: describe what failed, the likely root cause, the temporary containment action taken, and when normal operation will resume.',
-        expectedElements: ['Incident summary', 'Likely root cause', 'Containment / corrective action', 'Recovery timeline']
+        question: 'Write a polite email to a manager or client explaining an unexpected delay in a project or delivery: describe what happened, the reason for the delay, the temporary solution you arranged, and when everything will be back on schedule.',
+        expectedElements: ['Clear summary of the delay', 'Main reason', 'Temporary solution', 'Updated timeline']
       },
       {
         id: 'pt-wr-b1b2-02',
         section: 'writing',
-        sectionLabel: 'Writing · Technical Incident Email',
+        sectionLabel: 'Writing · Practical Proposal',
         writingTier: 'medium',
         levelTarget: 'B1-B2',
         minWords: 70,
         targetMaxWords: 110,
-        promptTitle: 'Engineering Change Recommendation (70–110 words)',
-        instructionEs: 'Redacta una propuesta técnica en inglés (70 a 110 palabras). No se permite copiar y pegar.',
-        question: 'Write a memo proposing a process or quality improvement for your engineering area. Explain the current problem, the technical change you recommend, and two measurable benefits (such as lower defect rate or faster cycle time).',
-        expectedElements: ['Current bottleneck', 'Proposed technical change', 'Two measurable benefits']
+        promptTitle: 'Workplace or Campus Improvement Proposal (70–110 words)',
+        instructionEs: 'Redacta una propuesta práctica en inglés (70 a 110 palabras). No se permite copiar y pegar.',
+        question: 'Write a short proposal suggesting a practical improvement for your school, office, or local community. Explain the current problem, the change you recommend, and two clear benefits (such as saving time or improving organization).',
+        expectedElements: ['Current problem', 'Recommended change', 'Two clear benefits']
       },
       {
         id: 'pt-wr-b1b2-03',
         section: 'writing',
-        sectionLabel: 'Writing · Technical Incident Email',
+        sectionLabel: 'Writing · Customer Support Email',
         writingTier: 'medium',
         levelTarget: 'B1-B2',
         minWords: 70,
         targetMaxWords: 110,
-        promptTitle: 'Supplier Quality Escalation (70–110 words)',
+        promptTitle: 'Damaged Order Follow-Up Email (70–110 words)',
         instructionEs: 'Redacta un correo formal en inglés (70 a 110 palabras). No se permite copiar y pegar.',
-        question: 'Write an email to a component supplier reporting that 12% of the latest shipment failed incoming inspection. Specify the observed defect, request immediate sorting or replacement, and set a deadline for their root-cause report.',
-        expectedElements: ['Lot defect rate (12%)', 'Requested immediate action', 'Deadline for root-cause report']
+        question: 'Write an email to an online store or supplier reporting that part of your recent order arrived damaged or incomplete. Explain what items were affected, request a replacement or refund, and ask for a confirmation date.',
+        expectedElements: ['Details of damaged or missing items', 'Requested replacement or refund', 'Expected confirmation date']
       },
       {
         id: 'pt-wr-b1b2-04',
         section: 'writing',
-        sectionLabel: 'Writing · Technical Incident Email',
+        sectionLabel: 'Writing · Opinion & Progress Update',
         writingTier: 'medium',
         levelTarget: 'B1-B2',
         minWords: 70,
         targetMaxWords: 110,
-        promptTitle: 'Capstone Progress & Risk Update (70–110 words)',
+        promptTitle: 'Project Progress & Risk Update (70–110 words)',
         instructionEs: 'Redacta un reporte breve en inglés (70 a 110 palabras). No se permite copiar y pegar.',
-        question: 'Write a status update for an international engineering team summarizing Milestone 2 progress, one technical risk you identified during testing, and the mitigation steps your team agreed to implement before Friday.',
-        expectedElements: ['Milestone 2 progress', 'Identified technical risk', 'Mitigation plan and deadline']
+        question: 'Write a status update for an international team summarizing your progress on a shared project this week, one challenge you found during testing or preparation, and the steps your group agreed to finish before Friday.',
+        expectedElements: ['Summary of current progress', 'Identified challenge', 'Action plan and deadline']
       }
     ]
   };
@@ -1252,35 +1262,35 @@
       recommendedTrack: 'mcer-a1-foundations',
       color: '#10b981',
       summary: 'Nivel inicial MCER A1 confirmado. Prioridad en estructuras básicas, comprensión auditiva cotidiana y producción guiada.',
-      nextStep: 'Iniciar con Fundamentos del Idioma (A1), saludos laborales, horarios y ubicación en planta. Regla pedagógica: Cursas exclusivamente el Track Base MCER A1 para afianzar bases sólidas; los laboratorios técnicos de carrera (ESP) se desbloquean al alcanzar Nivel A2.',
-      interleavingRule: 'Nivel A1: Solo Track Base MCER A1 (Protección cognitiva • Labs ESP bloqueados hasta Nivel A2)'
+      nextStep: 'Iniciar con Fundamentos del Idioma (A1): presentaciones, rutinas diarias, horarios y comunicación básica. Regla pedagógica: cursas el Track Base MCER A1 para afianzar bases sólidas; los módulos especializados (ESP) se desbloquean al alcanzar Nivel A2.',
+      interleavingRule: 'Nivel A1: Solo Track Base MCER A1 (Protección cognitiva • Módulos ESP bloqueados hasta Nivel A2)'
     },
     A2: {
       levelName: 'Waystage / Elementary',
-      levelTitle: 'CEFR A2: Practical Workplace',
+      levelTitle: 'CEFR A2: Practical Communication',
       recommendedTrack: 'mcer-a2-workplace',
       color: '#38bdf8',
-      summary: 'Nivel elemental funcional MCER A2. Puedes comunicar rutinas e incidentes simples y desbloquear los primeros laboratorios ESP.',
-      nextStep: 'Iniciar en Nivel A2: Registro de incidentes pasados, comparación de materiales y reportes de falla. ¡Entrelazado activo! Cursas MCER A2 y se desbloquean tus primeros laboratorios técnicos de carrera (Seguridad, EHS y Herramientas Industriales).',
-      interleavingRule: 'Nivel A2: MCER A2 + Labs ESP Iniciales Desbloqueados'
+      summary: 'Nivel elemental funcional MCER A2. Puedes comunicar rutinas, planes y situaciones cotidianas y desbloquear los primeros módulos aplicados.',
+      nextStep: 'Iniciar en Nivel A2: experiencias pasadas, comparaciones, mensajes cotidianos y comunicación laboral básica. ¡Entrelazado activo! Cursas MCER A2 y se desbloquean tus primeros módulos aplicados de carrera.',
+      interleavingRule: 'Nivel A2: MCER A2 + Primeros Módulos Aplicados Desbloqueados'
     },
     B1: {
       levelName: 'Threshold / Intermediate',
-      levelTitle: 'CEFR B1: Professional Independence',
+      levelTitle: 'CEFR B1: Independent User',
       recommendedTrack: 'mcer-b1-professional',
       color: '#f59e0b',
-      summary: 'Nivel intermedio MCER B1. Cuentas con autonomía funcional para procedimientos SOP, seguimiento técnico y redacción operativa.',
-      nextStep: 'Iniciar en Nivel B1: Procedimientos SOPs, correos ejecutivos, llamadas de seguimiento y defensa técnica. Inmersión total en las 60.0h de Ruta Determinista de tu Carrera con simuladores de incidentes y reporte 8D.',
-      interleavingRule: 'Nivel B1: Inmersión Total en Ruta Determinista de 60h (16 Estaciones)'
+      summary: 'Nivel intermedio MCER B1. Cuentas con autonomía funcional para conversaciones claras, correos formales y comprensión de textos cotidianos y laborales.',
+      nextStep: 'Iniciar en Nivel B1: argumentación clara, correos profesionales, resolución de imprevistos y práctica guiada en tu ruta curricular de 60.0h.',
+      interleavingRule: 'Nivel B1: Inmersión Total en Ruta Curricular de 60h (16 Estaciones)'
     },
     B2: {
-      levelName: 'Vantage / Executive Fluency',
-      levelTitle: 'CEFR B2: Executive Fluency',
+      levelName: 'Vantage / Upper-Intermediate',
+      levelTitle: 'CEFR B2: Fluent & Effective',
       recommendedTrack: 'mcer-b2-fluency',
       color: '#a855f7',
-      summary: 'Nivel intermedio-alto MCER B2. Dominio sólido de inglés técnico, argumentación escrita y comunicación operativa profesional.',
-      nextStep: '¡Nivel Avanzado B2! Acreditas tronco común. Estás listo para liderar órdenes de cambio de ingeniería (ECO), negociaciones con clientes en EE. UU., auditorías internacionales y defensa de Capstone Socrático con IA.',
-      interleavingRule: 'Nivel B2/C1: Nearshoring Senior, ECO & Capstone Socrático con IA'
+      summary: 'Nivel intermedio-alto MCER B2. Dominio sólido de inglés general y profesional, argumentación escrita y comunicación efectiva.',
+      nextStep: '¡Nivel Avanzado B2! Acreditas tronco común. Estás listo para liderar presentaciones, negociaciones en inglés, proyectos colaborativos y defensa socrática con IA.',
+      interleavingRule: 'Nivel B2/C1: Comunicación Avanzada & Defensa Socrática con IA'
     }
   };
 
@@ -1503,7 +1513,7 @@
         : (guard.flags.includes('prompt_copy')
           ? 'Evita copiar frases del enunciado; redacta con tus propias palabras.'
           : (wordCount < minTarget
-            ? `Amplía tu respuesta a al menos ${minTarget} palabras usando conectores técnicos.`
+            ? `Amplía tu respuesta a al menos ${minTarget} palabras usando conectores claros.`
             : 'Revisa conectores complejos y precisión gramatical para consolidar nivel B1–B2.')),
       flags: guard.flags,
       wordCount,
@@ -1872,31 +1882,47 @@
   // 6. AUDIO REPRODUCTION (US NEURAL / PIPER / WEB SPEECH API)
   // ══════════════════════════════════════════════════════════════════════════
   const PLACEMENT_AUDIO_FILES = {
-    'pt-test-audio': '/content/audio/pt-test-audio.mp3',
-    'pt-l01': '/content/audio/pt-l01.mp3',
-    'pt-l02': '/content/audio/pt-l02.mp3',
-    'pt-l03': '/content/audio/pt-l03.mp3',
-    'pt-l04': '/content/audio/pt-l04.mp3',
-    'pt-l05': '/content/audio/pt-l05.mp3',
-    'pt-l06': '/content/audio/pt-l06.mp3',
-    'pt-l07': '/content/audio/pt-l07.mp3',
-    'pt-l08': '/content/audio/pt-l08.mp3',
-    'pt-l09': '/content/audio/pt-l09.mp3',
-    'pt-l10': '/content/audio/pt-l10.mp3'
+    'pt-test-audio': '/content/audio/pt-test-audio.mp3?v=7.0.6',
+    'pt-l01': '/content/audio/pt-l01.mp3?v=7.0.6',
+    'pt-l02': '/content/audio/pt-l02.mp3?v=7.0.6',
+    'pt-l03': '/content/audio/pt-l03.mp3?v=7.0.6',
+    'pt-l04': '/content/audio/pt-l04.mp3?v=7.0.6',
+    'pt-l05': '/content/audio/pt-l05.mp3?v=7.0.6',
+    'pt-l06': '/content/audio/pt-l06.mp3?v=7.0.6',
+    'pt-l07': '/content/audio/pt-l07.mp3?v=7.0.6',
+    'pt-l08': '/content/audio/pt-l08.mp3?v=7.0.6',
+    'pt-l09': '/content/audio/pt-l09.mp3?v=7.0.6',
+    'pt-l10': '/content/audio/pt-l10.mp3?v=7.0.6',
+    'rb-l-a1-01': '/content/audio/rb-l-a1-01.mp3?v=7.0.6',
+    'rb-l-a1-02': '/content/audio/rb-l-a1-02.mp3?v=7.0.6',
+    'rb-l-a2-01': '/content/audio/rb-l-a2-01.mp3?v=7.0.6',
+    'rb-l-a2-02': '/content/audio/rb-l-a2-02.mp3?v=7.0.6',
+    'rb-l-b1-01': '/content/audio/rb-l-b1-01.mp3?v=7.0.6',
+    'rb-l-b1-02': '/content/audio/rb-l-b1-02.mp3?v=7.0.6',
+    'rb-l-b2-01': '/content/audio/rb-l-b2-01.mp3?v=7.0.6',
+    'rb-l-b2-02': '/content/audio/rb-l-b2-02.mp3?v=7.0.6'
   };
 
   const SCRIPT_AUDIO_LOOKUP = {
-    'good morning, my name is robert': '/content/audio/pt-l01.mp3',
-    'attention all operators': '/content/audio/pt-l02.mp3',
-    'please place the calibrated torque wrench': '/content/audio/pt-l03.mp3',
-    'station four experienced twenty minutes': '/content/audio/pt-l04.mp3',
-    'the delivery of raw stainless steel': '/content/audio/pt-l05.mp3',
-    'the pneumatic clamp cylinder': '/content/audio/pt-l06.mp3',
-    'if the hole diameter exceeds': '/content/audio/pt-l07.mp3',
-    'i understand your concern about delivery': '/content/audio/pt-l08.mp3',
-    'we are running short on time': '/content/audio/pt-l09.mp3',
-    'our containment action was fully effective': '/content/audio/pt-l10.mp3',
-    'welcome to stemos': '/content/audio/pt-test-audio.mp3',
+    'good morning, my name is robert': '/content/audio/pt-l01.mp3?v=7.0.6',
+    'attention all visitors': '/content/audio/pt-l02.mp3?v=7.0.6',
+    'please put the shared laptop': '/content/audio/pt-l03.mp3?v=7.0.6',
+    'the afternoon bus was twenty minutes late': '/content/audio/pt-l04.mp3?v=7.0.6',
+    'our weekly team meeting has been moved': '/content/audio/pt-l05.mp3?v=7.0.6',
+    'to confirm your hotel reservation': '/content/audio/pt-l06.mp3?v=7.0.6',
+    'if your checked suitcase weighs more': '/content/audio/pt-l07.mp3?v=7.0.6',
+    'i understand your concern about the shipping delay': '/content/audio/pt-l08.mp3?v=7.0.6',
+    'we are short on time before friday': '/content/audio/pt-l09.mp3?v=7.0.6',
+    'our temporary schedule fixed this week': '/content/audio/pt-l10.mp3?v=7.0.6',
+    'good afternoon. please go to room twelve': '/content/audio/rb-l-a1-01.mp3?v=7.0.6',
+    'reminder: please turn off your cell phone': '/content/audio/rb-l-a1-02.mp3?v=7.0.6',
+    'the campus bookstore will close at noon': '/content/audio/rb-l-a2-01.mp3?v=7.0.6',
+    'to make the pasta sauce': '/content/audio/rb-l-a2-02.mp3?v=7.0.6',
+    'whenever the office printer runs low': '/content/audio/rb-l-b1-01.mp3?v=7.0.6',
+    'the landlord agreed to let us keep': '/content/audio/rb-l-b1-02.mp3?v=7.0.6',
+    'although many residents blamed highway construction': '/content/audio/rb-l-b2-01.mp3?v=7.0.6',
+    'because several team members work across': '/content/audio/rb-l-b2-02.mp3?v=7.0.6',
+    'welcome to stemos': '/content/audio/pt-test-audio.mp3?v=7.0.6',
 
     // stemOS MCER Track A1 Unit 1 Pre-rendered Audio Assets
     'are you alex rivera': '/content/audio/mcer/a1-u1-d1.mp3',

@@ -535,7 +535,7 @@ async function handleMiniPcEvaluateWriting(req, res) {
     }
 
     const sysPrompt = [
-        'You are a strict CEFR (MCER A1-B2) English writing examiner for university STEM students.',
+        'You are a strict CEFR (MCER A1-B2) General English writing examiner.',
         'Evaluate ONLY the student\'s English response against the prompt. Never inflate scores.',
         'CEFR anchors: A1 (0-39), A2 (40-59), B1 (60-79), B2 (80-100).',
         'If off-topic, mostly Spanish, gibberish, or copied from prompt, cap totalScore <= 20 and cefrLevel = "A1".',
@@ -683,7 +683,7 @@ async function handleMiniPcEvaluateSpeaking(req, res) {
     const dur = durationSec > 0.5 ? durationSec : Math.max(4, guard.wordCount / 1.7);
     const wpm = Math.round((guard.wordCount / dur) * 60);
     const sysPrompt = [
-        'You are a strict CEFR (MCER A1-B2) English speaking examiner evaluating an ASR transcript and speech pace.',
+        'You are a strict CEFR (MCER A1-B2) General English speaking examiner evaluating an ASR transcript and speech pace.',
         'Evaluate ONLY intelligibility, relevance, grammar, vocabulary, and basic fluency (WPM).',
         'If off-topic, mostly Spanish, or <6 words, cap totalScore <= 20 and cefrLevel = "A1".',
         'Return ONLY valid JSON: {"cefrLevel":"A1|A2|B1|B2","totalScore":0,"strengthsES":"max 20 words in Spanish","improvementsES":"max 25 words in Spanish","flags":[]}'
@@ -709,7 +709,7 @@ async function handleMiniPcEvaluateSpeaking(req, res) {
             cefrLevel,
             flags,
             strengthsES: String(parsed.strengthsES || 'Respuesta oral comprensible.').slice(0, 200),
-            improvementsES: String(parsed.improvementsES || 'Desarrolla ideas técnicas más detalladas.').slice(0, 240),
+            improvementsES: String(parsed.improvementsES || 'Desarrolla ideas más completas con conectores claros.').slice(0, 240),
             provisional,
             asrEngine,
             engine: `faster-whisper CPU + ${PLACEMENT_LOCAL_MODEL} (Ruta A)`

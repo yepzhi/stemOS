@@ -1496,13 +1496,13 @@ async function handlePlacementEvaluateWriting(request, env, origin, clientIp) {
   }
 
   const systemPrompt = [
-    'You are a strict CEFR (MCER A1-B2) English writing examiner for university STEM students.',
+    'You are a strict CEFR (MCER A1-B2) General English writing examiner.',
     'Evaluate ONLY the student\'s English response against the prompt. Never inflate scores.',
     'CEFR anchors:',
     '- A1 (0-39): isolated simple clauses, basic present tense, frequent errors, very limited vocabulary.',
-    '- A2 (40-59): short linked sentences, basic past/future, simple workplace words, noticeable errors that do not block basic meaning.',
-    '- B1 (60-79): clear connected paragraph, reasons/explanations, passive/conditionals attempted, adequate technical vocabulary, minor errors.',
-    '- B2 (80-100): well-structured professional response, precise technical register, varied complex syntax, rare minor slips.',
+    '- A2 (40-59): short linked sentences, basic past/future, everyday vocabulary, noticeable errors that do not block basic meaning.',
+    '- B1 (60-79): clear connected paragraph, reasons/explanations, conditionals or passive attempted, adequate everyday/workplace vocabulary, minor errors.',
+    '- B2 (80-100): well-structured natural response, clear formal or semi-formal register, varied complex syntax, rare minor slips.',
     'If the response is off-topic, mostly Spanish, gibberish, or copied from the prompt, cap totalScore <= 20 and cefrLevel = "A1".',
     'Return ONLY valid JSON with exact schema:',
     '{"cefrLevel":"A1|A2|B1|B2","totalScore":0,"criteria":{"task":0,"grammar":0,"vocabulary":0,"mechanics":0},"strengthsES":"max 20 words in Spanish","improvementsES":"max 25 words in Spanish","flags":[]}'
@@ -1510,7 +1510,7 @@ async function handlePlacementEvaluateWriting(request, env, origin, clientIp) {
 
   const userPrompt = [
     `Prompt tier: ${writingTier} (target min ${minWords} words, student wrote ${guard.wordCount} words)`,
-    `Prompt: ${promptText || 'Workplace English writing task'}`,
+    `Prompt: ${promptText || 'General English writing task'}`,
     `Deterministic pre-flags: ${guard.flags.length ? guard.flags.join(', ') : 'none'}`,
     `Student response:\n${text}`
   ].join('\n\n');
@@ -1543,7 +1543,7 @@ async function handlePlacementEvaluateWriting(request, env, origin, clientIp) {
       totalScore,
       criteria: { task, grammar, vocabulary, mechanics },
       strengthsES: String(parsed.strengthsES || 'Respuesta evaluada bajo rúbrica MCER.').slice(0, 200),
-      improvementsES: String(parsed.improvementsES || 'Continúa practicando precisión y vocabulario técnico.').slice(0, 240),
+      improvementsES: String(parsed.improvementsES || 'Continúa practicando precisión y vocabulario en inglés.').slice(0, 240),
       flags: mergedFlags,
       wordCount: guard.wordCount,
       provisional: false,
@@ -1684,7 +1684,7 @@ async function handlePlacementEvaluateSpeaking(request, env, origin, clientIp) {
         : `Se transcribió tu lectura (${metrics.wpm} WPM).`,
       improvementsES: metrics.accuracyPct >= 80
         ? 'Buen ritmo y articulación de palabras clave.'
-        : 'Cuida la pronunciación clara de cifras y términos técnicos manteniendo un ritmo constante.'
+        : 'Cuida la pronunciación clara de cifras y palabras clave manteniendo un ritmo constante.'
     }, 200, origin);
   }
 
@@ -1705,7 +1705,7 @@ async function handlePlacementEvaluateSpeaking(request, env, origin, clientIp) {
   const wpm = Math.round((guard.wordCount / dur) * 60);
 
   const sysPrompt = [
-    'You are a strict CEFR (MCER A1-B2) English speaking examiner evaluating an ASR transcript and speech pace.',
+    'You are a strict CEFR (MCER A1-B2) General English speaking examiner evaluating an ASR transcript and speech pace.',
     'Note: ASR transcripts may hide minor accent issues; evaluate ONLY intelligibility, relevance to prompt, grammar, vocabulary, and basic fluency (WPM).',
     'If transcript is off-topic, mostly Spanish, or <6 words, cap totalScore <= 20 and cefrLevel = "A1".',
     'Return ONLY valid JSON:',
@@ -1714,7 +1714,7 @@ async function handlePlacementEvaluateSpeaking(request, env, origin, clientIp) {
 
   const usrPrompt = [
     `Target level: ${levelTarget} | Duration: ${dur.toFixed(1)}s | Words: ${guard.wordCount} | WPM: ${wpm}`,
-    `Prompt: ${promptText || 'Short technical speaking prompt'}`,
+    `Prompt: ${promptText || 'Short General English speaking prompt'}`,
     `Transcript: ${transcript}`
   ].join('\n');
 
@@ -1741,7 +1741,7 @@ async function handlePlacementEvaluateSpeaking(request, env, origin, clientIp) {
       cefrLevel,
       flags,
       strengthsES: String(parsed.strengthsES || 'Respuesta oral comprensible y relevante.').slice(0, 200),
-      improvementsES: String(parsed.improvementsES || 'Amplía detalles técnicos con conectores claros.').slice(0, 240),
+      improvementsES: String(parsed.improvementsES || 'Amplía tus ideas con detalles y conectores claros.').slice(0, 240),
       provisional,
       asrEngine,
       engine: 'faster-whisper CPU + Qwen Local (Ruta A)'

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>stemOS | MCER English Placement Diagnostic (A1–B2)</title>
-    <meta name="description" content="Evaluación diagnóstica institucional estandarizada de 3 habilidades (Grammar, Listening, Reading) calibrada bajo el Marco Común Europeo (MCER/CEFR).">
+    <meta name="description" content="Evaluación diagnóstica de inglés general MCER (A1–B2) con 5 competencias (Grammar, Listening, Reading, Speaking y Writing) 100% local.">
 
     <!-- PWA & Mobile Web App Manifest -->
     <link rel="manifest" href="/manifest.json">
@@ -62,13 +62,20 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html {
+            -webkit-text-size-adjust: 100%;
+            overflow-x: clip;
+            max-width: 100%;
+        }
+
         body {
             background-color: var(--bg-base);
             color: var(--text-main);
             font-family: var(--font-main);
             min-height: 100vh;
-            overflow-x: hidden;
+            overflow-x: clip;
             overflow-y: auto;
+            max-width: 100%;
             position: relative;
             line-height: 1.5;
         }
@@ -331,6 +338,8 @@
             box-shadow: var(--card-shadow);
             margin: 0 auto;
             width: 100%;
+            max-width: 100%;
+            overflow: hidden;
         }
 
         /* ─── Headings & Badges ─── */
@@ -449,7 +458,7 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            padding: clamp(12px, 3vw, 16px) clamp(20px, 4vw, 32px);
+            padding: clamp(12px, 3vw, 16px) clamp(16px, 4vw, 28px);
             border-radius: 14px;
             font-size: clamp(0.9rem, 2.4vw, 1rem);
             font-weight: 700;
@@ -458,6 +467,10 @@
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             text-decoration: none;
             width: 100%;
+            max-width: 100%;
+            white-space: normal;
+            text-align: center;
+            line-height: 1.3;
         }
 
         .btn-primary {
@@ -518,6 +531,7 @@
 
         .resume-input {
             flex: 1;
+            min-width: 0;
             font-family: var(--font-mono);
             text-transform: uppercase;
             font-size: 0.92rem;
@@ -1040,6 +1054,77 @@
             display: flex;
             gap: 12px;
             justify-content: space-between;
+            align-items: center;
+        }
+
+        .quiz-actions-row .btn {
+            width: auto;
+            min-width: 140px;
+        }
+
+        .survey-actions-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .speaking-controls-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .speaking-skip-btn {
+            margin-left: auto;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            max-width: 100%;
+        }
+
+        .speaking-rec-status {
+            margin-top: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #475569;
+            min-height: 20px;
+            line-height: 1.4;
+        }
+
+        .speaking-rec-status.error {
+            color: #b91c1c;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+
+        .speaking-rec-status.ok {
+            color: #047857;
+        }
+
+        .top-bar-brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1 1 auto;
+            overflow: hidden;
+        }
+
+        .modal-email-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .modal-email-row input {
+            flex: 1;
+            min-width: 0;
         }
 
         /* ─── Results Screen (Screen 5) ─── */
@@ -1108,6 +1193,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
             margin-bottom: 6px;
             font-size: 0.88rem;
             font-weight: 700;
@@ -1189,10 +1276,6 @@
         }
 
         /* ─── Mobile-First Responsive Overhaul (Phase 82) ─── */
-        html {
-            -webkit-text-size-adjust: 100%;
-        }
-
         .top-bar {
             padding-top: max(12px, env(safe-area-inset-top));
             padding-left: max(16px, env(safe-area-inset-left));
@@ -1211,7 +1294,9 @@
         .btn-audio-test,
         .option-card,
         .btn-primary,
-        .btn-secondary {
+        .btn-secondary,
+        .btn-rec,
+        .speaking-skip-btn {
             touch-action: manipulation;
         }
 
@@ -1221,7 +1306,7 @@
 
         @media (max-width: 640px) {
             .glass-card {
-                padding: clamp(16px, 4vw, 24px);
+                padding: clamp(16px, 4vw, 22px);
                 border-radius: 20px;
             }
 
@@ -1237,21 +1322,42 @@
             }
 
             .btn-back-app {
-                min-height: 44px;
-                min-width: 44px;
+                min-height: 38px;
+                min-width: 38px;
                 padding: 6px 10px;
                 justify-content: center;
+                flex-shrink: 0;
+            }
+
+            #lbl-back-to-app,
+            #lbl-audio-test {
+                display: none;
             }
 
             .btn-audio-test {
-                min-height: 44px;
-                min-width: 44px;
+                min-height: 38px;
+                min-width: 38px;
                 padding: 6px 10px;
                 justify-content: center;
             }
 
+            .lang-toggle-btn {
+                padding: 4px 7px !important;
+                font-size: 0.72rem !important;
+            }
+
+            .timer-badge {
+                padding: 5px 9px;
+                font-size: 0.76rem;
+                gap: 5px;
+            }
+
+            .timer-digits {
+                font-size: 0.82rem;
+            }
+
             .top-actions {
-                gap: 6px;
+                gap: 5px;
                 flex-shrink: 0;
             }
 
@@ -1259,15 +1365,32 @@
                 display: none;
             }
 
-            .quiz-actions-row {
+            .quiz-actions-row,
+            .survey-actions-row {
                 flex-direction: column-reverse;
                 gap: 10px;
             }
 
-            .quiz-actions-row button {
+            .quiz-actions-row .btn,
+            .survey-actions-row .btn {
                 width: 100%;
+                min-width: 0;
                 justify-content: center;
                 min-height: 48px;
+            }
+
+            .speaking-controls-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .speaking-controls-row .btn-rec,
+            .speaking-controls-row .speaking-skip-btn {
+                width: 100%;
+                justify-content: center;
+                margin-left: 0;
+                min-height: 46px;
             }
 
             .option-card {
@@ -1285,16 +1408,38 @@
                 font-size: 0.9rem;
             }
 
-            .audio-player-box {
+            .audio-player-card {
                 flex-direction: column;
-                align-items: flex-start;
+                align-items: stretch;
                 gap: 10px;
+                padding: 14px 16px;
+            }
+
+            .btn-play-audio {
+                width: 100%;
+                justify-content: center;
             }
         }
 
-        @media (max-width: 420px) {
-            #lbl-back-to-app {
+        @media (max-width: 480px) {
+            .brand-dot-sep,
+            .brand-title {
                 display: none;
+            }
+
+            .resume-row,
+            .modal-email-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .resume-btn,
+            .modal-email-row button {
+                width: 100%;
+            }
+
+            .toggle-group {
+                flex-direction: column;
             }
         }
     </style>
@@ -1311,16 +1456,16 @@
 
     <!-- ── Top Floating Glass Header ── -->
     <header class="top-bar">
-        <div style="display:flex; align-items:center; gap:10px;">
+        <div class="top-bar-brand-wrap">
             <a href="app.html" id="btn-back-to-app" class="btn-back-app" title="Volver a stemOS">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span id="lbl-back-to-app">Volver a la App</span>
             </a>
-            <a href="app.html" class="brand-link" title="stemOS LXP" style="display:flex; align-items:center; gap:10px; text-decoration:none;">
+            <a href="app.html" class="brand-link" title="stemOS LXP" style="display:flex; align-items:center; gap:10px; text-decoration:none; min-width:0;">
                 <div class="brand-text-col">
                     <div style="display:flex; align-items:center; gap:6px; line-height:1.1;">
                         <span style="font-weight:900; font-size:1.15rem; letter-spacing:-0.02em; color:#0f172a;">stem<span style="color:#0284c7;">OS</span></span>
-                        <span style="color:#94a3b8; font-weight:600; font-size:0.95rem;">·</span>
+                        <span class="brand-dot-sep" style="color:#94a3b8; font-weight:600; font-size:0.95rem;">·</span>
                         <span class="brand-title" style="font-weight:800; font-size:1.05rem; letter-spacing:-0.02em; color:#0f172a;">Rapid<span class="brand-accent" style="color:#0284c7;">Check</span></span>
                     </div>
                     <span class="brand-subtitle" id="top-bar-subtitle">Placement Test · Nivelación 30–45m</span>
@@ -1359,7 +1504,7 @@
                 </div>
                 <h1 id="welcome-heading">RapidCheck <span class="highlight">Placement Test</span></h1>
                 <p class="subtitle" id="welcome-subtitle-text" style="font-size:1.02rem; color:#475569; margin-bottom:20px; line-height:1.6;">
-                    Evaluación diagnóstica estandarizada de 30–45 minutos calibrada bajo el Marco Común Europeo (MCER/CEFR A1–B2) que integra Gramática, Listening, Reading, Speaking y Writing 100% locales.
+                    Evaluación diagnóstica estandarizada de inglés general (30–45 minutos) calibrada bajo el Marco Común Europeo (MCER/CEFR A1–B2) que integra Gramática, Listening, Reading, Speaking y Writing 100% locales.
                 </p>
                 <!-- Announcement: Completa tu cuestionario para acceder a los módulos -->
                 <div class="diagnostic-access-notice" style="background: linear-gradient(135deg, rgba(2, 132, 199, 0.12) 0%, rgba(99, 102, 241, 0.08) 100%); border: 1.5px solid rgba(2, 132, 199, 0.35); border-radius: 16px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 14px; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);">
@@ -1413,9 +1558,15 @@
                             <div class="mic-meter-fill" id="mic-level-bar"></div>
                         </div>
                         <span id="mic-test-status" style="font-size:0.78rem; font-weight:700; color:#475569;">Sin probar</span>
-                        <button type="button" id="btn-skip-speaking-intro" style="background:#ffffff; border:1px solid #cbd5e1; color:#475569; font-size:0.78rem; font-weight:700; padding:6px 12px; border-radius:8px; cursor:pointer;">
+                        <button type="button" id="btn-skip-speaking-intro" style="background:#ffffff; border:1px solid #cbd5e1; color:#475569; font-size:0.78rem; font-weight:700; padding:6px 12px; border-radius:8px; cursor:pointer; max-width:100%;">
                             Continuar sin micrófono
                         </button>
+                    </div>
+                    <div id="mic-test-playback-wrap" style="display:none; padding-top:8px; border-top:1px dashed rgba(2,132,199,0.2);">
+                        <div style="font-size:0.76rem; font-weight:700; color:#047857; margin-bottom:4px;">
+                            <i class="fa-solid fa-circle-check"></i> Prueba grabada — reproduce para confirmar que tu voz se escucha clara:
+                        </div>
+                        <audio id="mic-test-playback" controls style="width:100%; height:36px;"></audio>
                     </div>
                 </div>
 
@@ -1439,7 +1590,7 @@
                         <div style="width: 38px; height: 38px; border-radius: 10px; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; margin-top: 2px;">
                             <i class="fa-solid fa-graduation-cap"></i>
                         </div>
-                        <div style="flex: 1;">
+                        <div style="flex: 1; min-width: 0;">
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
                                 <span style="background: #ecfdf5; color: #047857; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; text-transform: uppercase;">Waiver de Evaluación</span>
                                 <strong style="color: #0f172a; font-size: 0.95rem;">¿Empiezas desde cero o tienes nivel 0 de inglés?</strong>
@@ -1552,7 +1703,7 @@
                         </div>
                     </div>
 
-                    <div style="display:flex; gap:12px;">
+                    <div class="survey-actions-row">
                         <button type="button" class="btn btn-secondary" onclick="switchScreen('screen-welcome')">
                             <i class="fa-solid fa-arrow-left"></i> Volver
                         </button>
@@ -1595,6 +1746,23 @@
                         <i class="fa-solid fa-user-shield instruction-icon"></i>
                         <div id="instruction-item-3">
                             <strong>Diagnóstico Individual:</strong> Responde de forma honesta. Este examen ubicará tu nivel real para que no comiences con contenidos demasiado básicos ni excesivamente frustrantes.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="instructions-mic-box" class="notice-box" style="flex-direction:column; align-items:stretch; gap:10px; margin-bottom:18px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                        <div style="font-size:0.84rem; font-weight:700; color:#0f172a;">
+                            <i class="fa-solid fa-microphone" style="color:#0284c7; margin-right:6px;"></i>
+                            Verificación de micrófono (Speaking): <span id="inst-mic-status" style="color:#475569;">Sin probar aún</span>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn-audio-test" id="btn-mic-test-inst" style="margin:0;">
+                                <i class="fa-solid fa-microphone"></i> Probar Micrófono
+                            </button>
+                            <button type="button" id="btn-skip-speaking-inst" style="background:#ffffff; border:1px solid #cbd5e1; color:#475569; font-size:0.76rem; font-weight:700; padding:6px 12px; border-radius:999px; cursor:pointer;">
+                                Omitir Speaking
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -1650,8 +1818,8 @@
 
                 <!-- Reading Passage Box (Hidden if not reading) -->
                 <div class="reading-passage-box" id="reading-passage-box" style="display: none;">
-                    <div class="passage-title" id="reading-passage-title"><i class="fa-solid fa-file-lines"></i> Maintenance Memo</div>
-                    <div class="passage-text" id="reading-passage-text">Plant reading text goes here...</div>
+                    <div class="passage-title" id="reading-passage-title"><i class="fa-solid fa-file-lines"></i> Reading Notice / Message</div>
+                    <div class="passage-text" id="reading-passage-text">Reading passage goes here...</div>
                 </div>
 
                 <!-- Speaking Recording Panel (Hidden unless speaking) -->
@@ -1672,19 +1840,26 @@
 
                     <div style="font-size:0.76rem; color:#64748b; background:#ffffff; border:1px dashed #cbd5e1; border-radius:10px; padding:8px 12px; margin-bottom:14px;">
                         <i class="fa-solid fa-circle-info" style="color:#db2777;"></i>
-                        Evaluación local (Ruta A): mide <strong>inteligibilidad, fluidez básica y producción oral</strong> (no pronunciación fonética fina). Máximo 2 intentos.
+                        Evaluación local (Ruta A): mide <strong>inteligibilidad, fluidez básica y producción oral</strong> (no pronunciación fonética fina). Máximo 2 intentos por ítem.
                     </div>
 
-                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <div class="speaking-controls-row">
                         <button type="button" class="btn-rec" id="btn-speaking-record">
                             <i class="fa-solid fa-microphone" id="speaking-rec-icon"></i>
                             <span id="speaking-rec-label">Grabar Respuesta</span>
                         </button>
-                        <span id="speaking-rec-timer" style="font-family:var(--font-mono); font-size:0.9rem; font-weight:800; color:#0f172a;">00:00</span>
-                        <button type="button" id="btn-skip-speaking-inline" style="margin-left:auto; background:#ffffff; border:1px solid #cbd5e1; color:#475569; padding:8px 12px; border-radius:10px; font-size:0.8rem; font-weight:700; cursor:pointer;">
+                        <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:120px;">
+                            <span id="speaking-rec-timer" style="font-family:var(--font-mono); font-size:0.9rem; font-weight:800; color:#0f172a;">00:00</span>
+                            <div class="mic-meter-bg" id="speaking-live-meter" aria-label="Nivel de voz al grabar">
+                                <div class="mic-meter-fill" id="speaking-live-meter-bar"></div>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-skip-speaking-inline" class="speaking-skip-btn">
                             <i class="fa-solid fa-microphone-slash"></i> Continuar sin micrófono
                         </button>
                     </div>
+
+                    <div id="speaking-rec-status" class="speaking-rec-status" role="status" aria-live="polite"></div>
 
                     <div id="speaking-playback-wrap" style="display:none; margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0;">
                         <div style="font-size:0.78rem; font-weight:700; color:#059669; margin-bottom:6px;">
@@ -1727,10 +1902,10 @@
 
                 <!-- Quiz Navigation Actions -->
                 <div class="quiz-actions-row">
-                    <button type="button" class="btn btn-secondary" id="btn-quiz-prev" style="width:auto; min-width:120px;" disabled>
+                    <button type="button" class="btn btn-secondary" id="btn-quiz-prev" disabled>
                         <i class="fa-solid fa-arrow-left"></i> Anterior
                     </button>
-                    <button type="button" class="btn btn-primary" id="btn-quiz-next" style="width:auto; min-width:180px;" disabled>
+                    <button type="button" class="btn btn-primary" id="btn-quiz-next" disabled>
                         <span>Siguiente</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
@@ -1842,7 +2017,7 @@
                     <div class="rec-tag"><i class="fa-solid fa-compass"></i> Ruta Curricular Recomendada</div>
                     <div class="rec-title" id="res-rec-title">Nivel B1 (Threshold) — MCER Tracks</div>
                     <div class="rec-desc" id="res-rec-desc">
-                        Cuentas con bases sólidas para comprender instrucciones de planta, resolución de problemas técnicos y comunicación fluida en inglés estándar. Tu cohorte iniciará directamente en la Unidad 09.
+                        Cuentas con bases sólidas para comprender conversaciones cotidianas, textos profesionales y comunicación clara en inglés estándar.
                     </div>
                     <div id="res-interleaving-rule-box" style="margin-top:12px; padding:10px 14px; background:rgba(14,165,233,0.08); border-left:4px solid #0284c7; border-radius:8px; font-size:0.83rem; font-weight:700; color:#0369a1; text-align:left; display:flex; align-items:center; gap:8px;">
                         <i class="fa-solid fa-sliders"></i> <span id="res-interleaving-rule-text">Regla de Entrelazado Curricular</span>
@@ -1880,7 +2055,7 @@
                 <a href="/privacy" target="_blank" rel="noopener" style="color:#0284c7; font-weight:600; text-decoration:underline;">Privacy Policy</a>
                 <a href="/terms" target="_blank" rel="noopener" style="color:#0284c7; font-weight:600; text-decoration:underline;">Terms of Service</a>
             </div>
-            <p style="margin-top:6px; font-size:0.76rem; color:#64748b;">Diseñado como diagnóstico orientativo y complemento curricular de inglés técnico (MCER A1–B2).</p>
+            <p style="margin-top:6px; font-size:0.76rem; color:#64748b;">Diseñado como diagnóstico orientativo y complemento curricular de inglés general MCER (A1–B2).</p>
         </footer>
 
     </main>
@@ -1936,7 +2111,7 @@
                         </div>
                         <div>
                             <label for="custom-google-email" id="lbl-modal-email" style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Correo Institucional:</label>
-                            <div style="display: flex; gap: 6px;">
+                            <div class="modal-email-row">
                                 <input type="email" id="custom-google-email" placeholder="usuario@tecnm.mx" style="flex: 1; padding: 9px 12px; font-size: 0.88rem; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-family: inherit;">
                                 <button type="button" onclick="submitCustomGoogleAccount()" style="background: #0284c7; color: #ffffff; border: none; padding: 9px 16px; border-radius: 8px; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background 0.2s;" onmouseover="this.style.background='#0369a1'" onmouseout="this.style.background='#0284c7'" id="btn-custom-google-submit">
                                     Continuar
@@ -1969,7 +2144,7 @@
     <script src="content/gemini_service.js?v=6.3.0" defer></script>
     <script src="content/career_tracks.js?v=2.1.0" defer></script>
     <script src="content/stemos_tts.js?v=2.2.0" defer></script>
-    <script src="content/placement_test.js?v=3.0.0" defer></script>
+    <script src="content/placement_test.js?v=3.1.0" defer></script>
     <script>
         // ── Bilingual Language Engine (ES / EN) ──
         let currentLang = (function() {
@@ -1982,7 +2157,7 @@
                 topBarSubtitle: 'Placement Test · Nivelación 30–45m',
                 lblAudioTest: 'Probar Audio',
                 welcomeBadgeText: 'RapidCheck · Examen de Colocación 30–45 Min (5 Competencias)',
-                welcomeSubtitleText: 'Evaluación diagnóstica estandarizada de 30–45 minutos calibrada bajo el Marco Común Europeo (MCER/CEFR A1–B2) que integra Gramática, Listening, Reading, Speaking y Writing 100% locales.',
+                welcomeSubtitleText: 'Evaluación diagnóstica estandarizada de inglés general (30–45 minutos) calibrada bajo el Marco Común Europeo (MCER/CEFR A1–B2) que integra Gramática, Listening, Reading, Speaking y Writing 100% locales.',
                 diagNoticeBadge: 'Diagnóstico Integral 5 Habilidades',
                 diagNoticeTitle: 'Diagnóstico Inicial RapidCheck (Ruta A Local)',
                 diagNoticeDesc: 'Esta sesión combina 26 reactivos objetivos (Gramática, Listening, Reading), 4 ítems de Speaking (2 lectura en voz alta + 2 respuestas breves) y 2 de Writing (1 corto + 1 medio) evaluados localmente con IA y regla de techo productivo.',
@@ -2143,10 +2318,16 @@
             speakingSkipped: false,
             activeRecorder: null,
             activeRecStream: null,
+            persistentMicStream: null,
             activeRecRecognition: null,
             recTimerInterval: null,
             recStartedAt: 0,
             isRecordingSpeaking: false,
+            isStartingRecording: false,
+            speechRecDisabled: false,
+            micTestedOk: false,
+            micTestObjectUrl: '',
+            speakingAnalyserCleanup: null,
             isSubmitting: false,
             timeRemainingSeconds: 40 * 60, // 40 minutes (30-45 min window)
             timerInterval: null,
@@ -2331,36 +2512,93 @@
         // ── Microphone Test & Continue Without Microphone (Fase 4) ──
         let micTestTimer = null;
         let micTestStream = null;
-        const btnMicTest = document.getElementById('btn-mic-test');
-        if (btnMicTest) {
-            btnMicTest.addEventListener('click', async () => {
-                const statusEl = document.getElementById('mic-test-status');
-                const barEl = document.getElementById('mic-level-bar');
-                if (micTestTimer) {
-                    clearInterval(micTestTimer);
-                    micTestTimer = null;
+        let micTestRecorder = null;
+        let micTestRunning = false;
+
+        function updateInstructionsMicStatus(text, color) {
+            const instEl = document.getElementById('inst-mic-status');
+            if (instEl) {
+                instEl.textContent = text;
+                if (color) instEl.style.color = color;
+            }
+        }
+
+        async function runMicrophoneSelfTest(targetStatusId) {
+            const statusEl = document.getElementById('mic-test-status');
+            const barEl = document.getElementById('mic-level-bar');
+            const instStatusEl = document.getElementById('inst-mic-status');
+            const playbackWrap = document.getElementById('mic-test-playback-wrap');
+            const playbackAudio = document.getElementById('mic-test-playback');
+            const setStatus = (msg, color) => {
+                if (statusEl) {
+                    statusEl.textContent = msg;
+                    if (color) statusEl.style.color = color;
                 }
-                if (micTestStream) {
-                    micTestStream.getTracks().forEach(t => t.stop());
-                    micTestStream = null;
+                if (instStatusEl) {
+                    instStatusEl.textContent = msg;
+                    if (color) instStatusEl.style.color = color;
                 }
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    if (statusEl) statusEl.textContent = 'Navegador sin micrófono';
-                    return;
+                if (targetStatusId) {
+                    const custom = document.getElementById(targetStatusId);
+                    if (custom) {
+                        custom.textContent = msg;
+                        if (color) custom.style.color = color;
+                    }
                 }
-                try {
-                    if (statusEl) statusEl.textContent = 'Escuchando 4s...';
-                    micTestStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    const ctx = new AudioCtx();
+            };
+
+            if (micTestRunning) return;
+            if (micTestTimer) {
+                clearInterval(micTestTimer);
+                micTestTimer = null;
+            }
+            if (micTestRecorder && micTestRecorder.state !== 'inactive') {
+                try { micTestRecorder.stop(); } catch (_) {}
+            }
+            if (micTestStream) {
+                micTestStream.getTracks().forEach(t => t.stop());
+                micTestStream = null;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+                setStatus('Navegador sin soporte de micrófono/grabación', '#d97706');
+                return;
+            }
+
+            micTestRunning = true;
+            try {
+                setStatus('Grabando prueba (3s)... habla en inglés', '#0284c7');
+                micTestStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = AudioCtx ? new AudioCtx() : null;
+                let analyser = null;
+                let dataArr = null;
+                if (ctx) {
                     const src = ctx.createMediaStreamSource(micTestStream);
-                    const analyser = ctx.createAnalyser();
+                    analyser = ctx.createAnalyser();
                     analyser.fftSize = 256;
                     src.connect(analyser);
-                    const dataArr = new Uint8Array(analyser.frequencyBinCount);
-                    let peak = 0;
-                    const started = Date.now();
-                    micTestTimer = setInterval(() => {
+                    dataArr = new Uint8Array(analyser.frequencyBinCount);
+                }
+
+                const recChunks = [];
+                micTestRecorder = createCompatibleMediaRecorder(micTestStream);
+                micTestRecorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+                };
+
+                const recDone = new Promise((resolve) => {
+                    micTestRecorder.onstop = () => {
+                        const blob = new Blob(recChunks, { type: micTestRecorder.mimeType || 'audio/webm' });
+                        resolve(blob);
+                    };
+                    micTestRecorder.onerror = () => resolve(new Blob(recChunks));
+                });
+
+                micTestRecorder.start(250);
+                let peak = 0;
+                const started = Date.now();
+                micTestTimer = setInterval(async () => {
+                    if (analyser && dataArr) {
                         analyser.getByteTimeDomainData(dataArr);
                         let sum = 0;
                         for (let i = 0; i < dataArr.length; i++) {
@@ -2370,39 +2608,76 @@
                         const rms = Math.min(100, Math.round(Math.sqrt(sum / dataArr.length) * 320));
                         if (rms > peak) peak = rms;
                         if (barEl) barEl.style.width = `${Math.max(8, rms)}%`;
-                        if (Date.now() - started > 4000) {
-                            clearInterval(micTestTimer);
-                            micTestTimer = null;
-                            if (micTestStream) {
-                                micTestStream.getTracks().forEach(t => t.stop());
-                                micTestStream = null;
-                            }
+                    }
+                    if (Date.now() - started >= 3000) {
+                        clearInterval(micTestTimer);
+                        micTestTimer = null;
+                        if (micTestRecorder && micTestRecorder.state !== 'inactive') {
+                            try { micTestRecorder.stop(); } catch (_) {}
+                        }
+                        const testBlob = await recDone;
+                        if (micTestStream) {
+                            micTestStream.getTracks().forEach(t => t.stop());
+                            micTestStream = null;
+                        }
+                        if (ctx) {
                             try { ctx.close(); } catch (_) {}
-                            if (statusEl) {
-                                statusEl.textContent = peak > 4 ? 'Micrófono OK' : 'Señal baja — verifica permiso';
-                                statusEl.style.color = peak > 4 ? '#059669' : '#d97706';
-                            }
+                        }
+                        micTestRunning = false;
+
+                        if (testBlob && testBlob.size > 0) {
+                            state.micTestedOk = true;
                             state.speakingSkipped = false;
                             state.student.audioCheck = 'yes';
+                            document.querySelectorAll('#toggle-audio-check .toggle-btn').forEach(b => {
+                                b.classList.toggle('active', b.dataset.val === 'yes');
+                            });
+                            if (state.micTestObjectUrl) {
+                                try { URL.revokeObjectURL(state.micTestObjectUrl); } catch (_) {}
+                            }
+                            state.micTestObjectUrl = URL.createObjectURL(testBlob);
+                            if (playbackAudio && playbackWrap) {
+                                playbackAudio.src = state.micTestObjectUrl;
+                                playbackWrap.style.display = 'block';
+                            }
+                            setStatus(
+                                peak > 3 ? '✓ Micrófono OK (audio grabado listo)' : '✓ Grabador OK (señal baja, habla más cerca)',
+                                peak > 3 ? '#059669' : '#0284c7'
+                            );
+                        } else {
+                            setStatus('No se capturó audio — revisa tu micrófono', '#d97706');
                         }
-                    }, 80);
-                } catch (_) {
-                    if (statusEl) {
-                        statusEl.textContent = 'Sin permiso de micrófono';
-                        statusEl.style.color = '#d97706';
                     }
+                }, 80);
+            } catch (_) {
+                micTestRunning = false;
+                if (micTestStream) {
+                    micTestStream.getTracks().forEach(t => t.stop());
+                    micTestStream = null;
                 }
-            });
+                setStatus('Sin permiso de micrófono', '#d97706');
+            }
+        }
+
+        const btnMicTest = document.getElementById('btn-mic-test');
+        if (btnMicTest) {
+            btnMicTest.addEventListener('click', () => runMicrophoneSelfTest());
+        }
+        const btnMicTestInst = document.getElementById('btn-mic-test-inst');
+        if (btnMicTestInst) {
+            btnMicTestInst.addEventListener('click', () => runMicrophoneSelfTest('inst-mic-status'));
         }
 
         function activateNoMicrophoneMode(advanceScreen) {
             state.speakingSkipped = true;
             state.student.audioCheck = 'no';
+            releaseSpeakingStream();
             const statusEl = document.getElementById('mic-test-status');
             if (statusEl) {
                 statusEl.textContent = 'Modo sin micrófono activo';
                 statusEl.style.color = '#0284c7';
             }
+            updateInstructionsMicStatus('Omitido (modo sin micrófono activo)', '#0284c7');
             document.querySelectorAll('#toggle-audio-check .toggle-btn').forEach(b => {
                 b.classList.toggle('active', b.dataset.val === 'no');
             });
@@ -2414,6 +2689,10 @@
         const btnSkipIntro = document.getElementById('btn-skip-speaking-intro');
         if (btnSkipIntro) {
             btnSkipIntro.addEventListener('click', () => activateNoMicrophoneMode(true));
+        }
+        const btnSkipInst = document.getElementById('btn-skip-speaking-inst');
+        if (btnSkipInst) {
+            btnSkipInst.addEventListener('click', () => activateNoMicrophoneMode(false));
         }
 
         // Helper to ensure Firebase SDK and Auth are loaded
@@ -2824,6 +3103,14 @@
                 btn.classList.add('active');
                 state.student.audioCheck = btn.dataset.val;
                 state.speakingSkipped = (btn.dataset.val === 'no');
+                if (state.speakingSkipped) {
+                    updateInstructionsMicStatus('Omitido (modo sin micrófono activo)', '#0284c7');
+                } else {
+                    updateInstructionsMicStatus(
+                        state.micTestedOk ? '✓ Micrófono verificado' : 'Micrófono habilitado (recomendado probar)',
+                        state.micTestedOk ? '#059669' : '#475569'
+                    );
+                }
             });
         });
 
@@ -2915,20 +3202,129 @@
             return String(text || '').trim().split(/\s+/).filter(Boolean).length;
         }
 
+        function setSpeakingRecStatus(msg, variant) {
+            const el = document.getElementById('speaking-rec-status');
+            if (!el) return;
+            el.className = 'speaking-rec-status' + (variant ? (' ' + variant) : '');
+            el.textContent = msg || '';
+        }
+
+        function createCompatibleMediaRecorder(stream) {
+            const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+            for (const m of mimeCandidates) {
+                try {
+                    if (typeof MediaRecorder.isTypeSupported !== 'function' || MediaRecorder.isTypeSupported(m)) {
+                        return new MediaRecorder(stream, { mimeType: m });
+                    }
+                } catch (_) {
+                    // Try next candidate
+                }
+            }
+            return new MediaRecorder(stream);
+        }
+
+        function stopSpeakingLiveMeter() {
+            if (typeof state.speakingAnalyserCleanup === 'function') {
+                try { state.speakingAnalyserCleanup(); } catch (_) {}
+                state.speakingAnalyserCleanup = null;
+            }
+            const meterBar = document.getElementById('speaking-live-meter-bar');
+            if (meterBar) meterBar.style.width = '0%';
+        }
+
+        function startSpeakingLiveMeter(stream) {
+            stopSpeakingLiveMeter();
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx || !stream) return;
+            try {
+                const ctx = new AudioCtx();
+                const src = ctx.createMediaStreamSource(stream);
+                const analyser = ctx.createAnalyser();
+                analyser.fftSize = 256;
+                src.connect(analyser);
+                const dataArr = new Uint8Array(analyser.frequencyBinCount);
+                const meterBar = document.getElementById('speaking-live-meter-bar');
+                const timer = setInterval(() => {
+                    if (!state.isRecordingSpeaking) return;
+                    analyser.getByteTimeDomainData(dataArr);
+                    let sum = 0;
+                    for (let i = 0; i < dataArr.length; i++) {
+                        const v = (dataArr[i] - 128) / 128;
+                        sum += v * v;
+                    }
+                    const rms = Math.min(100, Math.round(Math.sqrt(sum / dataArr.length) * 320));
+                    if (meterBar) meterBar.style.width = `${Math.max(8, rms)}%`;
+                }, 80);
+                state.speakingAnalyserCleanup = () => {
+                    clearInterval(timer);
+                    try { src.disconnect(); } catch (_) {}
+                    try { ctx.close(); } catch (_) {}
+                };
+            } catch (_) {}
+        }
+
+        async function acquireSpeakingStream() {
+            const existing = state.persistentMicStream;
+            if (existing && typeof existing.getAudioTracks === 'function') {
+                const liveTracks = existing.getAudioTracks().filter(t => t.readyState === 'live' && t.enabled);
+                if (liveTracks.length > 0) {
+                    state.activeRecStream = existing;
+                    return existing;
+                }
+                existing.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+            }
+            state.persistentMicStream = null;
+            state.activeRecStream = null;
+
+            let stream = null;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+                });
+            } catch (_) {
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            }
+            state.persistentMicStream = stream;
+            state.activeRecStream = stream;
+            return stream;
+        }
+
+        function releaseSpeakingStream() {
+            stopSpeakingLiveMeter();
+            if (state.persistentMicStream) {
+                try { state.persistentMicStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+                state.persistentMicStream = null;
+            }
+            if (state.activeRecStream) {
+                try { state.activeRecStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+                state.activeRecStream = null;
+            }
+        }
+
         function stopActiveSpeakingRecording() {
             if (state.recTimerInterval) {
                 clearInterval(state.recTimerInterval);
                 state.recTimerInterval = null;
             }
+            stopSpeakingLiveMeter();
             if (state.activeRecRecognition) {
-                try { state.activeRecRecognition.stop(); } catch (_) {}
+                try {
+                    if (typeof state.activeRecRecognition.abort === 'function') state.activeRecRecognition.abort();
+                    else state.activeRecRecognition.stop();
+                } catch (_) {}
                 state.activeRecRecognition = null;
             }
             if (state.activeRecorder && state.activeRecorder.state !== 'inactive') {
                 try { state.activeRecorder.stop(); } catch (_) {}
             }
             state.isRecordingSpeaking = false;
+            state.isStartingRecording = false;
         }
+
+        window.addEventListener('beforeunload', () => {
+            stopActiveSpeakingRecording();
+            releaseSpeakingStream();
+        });
 
         function updateQuizNextButtonState(q, index) {
             const btnNext = document.getElementById('btn-quiz-next');
@@ -2996,6 +3392,7 @@
         if (btnSkipInline) {
             btnSkipInline.addEventListener('click', () => {
                 stopActiveSpeakingRecording();
+                releaseSpeakingStream();
                 state.speakingSkipped = true;
                 state.student.audioCheck = 'no';
                 const questions = state.activeQuestions || [];
@@ -3019,37 +3416,45 @@
                 const q = questions[state.currentIndex];
                 if (!q || q.section !== 'speaking') return;
 
-                const existing = state.speakingResponses[q.id] || { attempts: 0 };
                 if (state.isRecordingSpeaking) {
                     stopActiveSpeakingRecording();
                     return;
                 }
-                if (existing.attempts >= (q.maxAttempts || 2)) {
+                if (state.isStartingRecording) {
+                    return;
+                }
+
+                const itemId = q.id;
+                const itemObj = q;
+                const existing = state.speakingResponses[itemId] || { attempts: 0 };
+                if (existing.attempts >= (itemObj.maxAttempts || 2)) {
+                    setSpeakingRecStatus('Ya alcanzaste el límite de 2 intentos para este ítem.', 'error');
                     return;
                 }
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-                    const previewEl = document.getElementById('speaking-transcript-preview');
-                    if (previewEl) previewEl.textContent = 'Tu navegador no soporta grabación directa; usa "Continuar sin micrófono".';
+                    setSpeakingRecStatus('Tu navegador no soporta grabación directa; usa "Continuar sin micrófono".', 'error');
                     return;
                 }
 
+                const playbackAudioEl = document.getElementById('speaking-playback-audio');
+                if (playbackAudioEl) {
+                    try { playbackAudioEl.pause(); } catch (_) {}
+                }
+
+                state.isStartingRecording = true;
+                setSpeakingRecStatus('Preparando micrófono...', '');
+
                 try {
-                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    state.activeRecStream = stream;
-                    const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', ''];
-                    let selectedMime = '';
-                    for (const m of mimeCandidates) {
-                        if (!m || (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m))) {
-                            selectedMime = m;
-                            break;
-                        }
-                    }
-                    const recorder = selectedMime ? new MediaRecorder(stream, { mimeType: selectedMime }) : new MediaRecorder(stream);
+                    const stream = await acquireSpeakingStream();
+                    const recorder = createCompatibleMediaRecorder(stream);
                     state.activeRecorder = recorder;
                     const chunks = [];
                     let browserTranscript = '';
+                    let stoppedByError = false;
 
-                    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    // Only attach Web Speech API on non-mobile desktop browsers where it doesn't contend with MediaRecorder
+                    const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+                    const SR = (!isMobileUa && !state.speechRecDisabled) ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
                     if (SR) {
                         try {
                             const recog = new SR();
@@ -3063,46 +3468,97 @@
                                     }
                                 }
                             };
-                            recog.onerror = () => {};
+                            recog.onerror = () => {
+                                state.speechRecDisabled = true;
+                            };
                             recog.start();
                             state.activeRecRecognition = recog;
-                        } catch (_) {}
+                        } catch (_) {
+                            state.speechRecDisabled = true;
+                        }
                     }
 
                     recorder.ondataavailable = (ev) => {
                         if (ev.data && ev.data.size > 0) chunks.push(ev.data);
                     };
 
+                    recorder.onerror = () => {
+                        stoppedByError = true;
+                        if (state.recTimerInterval) {
+                            clearInterval(state.recTimerInterval);
+                            state.recTimerInterval = null;
+                        }
+                        stopSpeakingLiveMeter();
+                        state.activeRecorder = null;
+                        state.isRecordingSpeaking = false;
+                        state.isStartingRecording = false;
+                        releaseSpeakingStream();
+                        setSpeakingRecStatus('Ocurrió un error con el micrófono. Presiona "Grabar Respuesta" para reintentar.', 'error');
+                        const curQ = (state.activeQuestions || [])[state.currentIndex];
+                        if (curQ && curQ.id === itemId) renderQuestion(state.currentIndex);
+                    };
+
                     recorder.onstop = () => {
+                        if (state.recTimerInterval) {
+                            clearInterval(state.recTimerInterval);
+                            state.recTimerInterval = null;
+                        }
+                        stopSpeakingLiveMeter();
+                        if (state.activeRecRecognition) {
+                            try {
+                                if (typeof state.activeRecRecognition.abort === 'function') state.activeRecRecognition.abort();
+                                else state.activeRecRecognition.stop();
+                            } catch (_) {}
+                            state.activeRecRecognition = null;
+                        }
+                        const recMime = recorder.mimeType || 'audio/webm';
+                        state.activeRecorder = null;
+                        state.isRecordingSpeaking = false;
+                        state.isStartingRecording = false;
+
+                        if (stoppedByError) return;
+
                         const durSec = Math.max(1, Math.round((Date.now() - state.recStartedAt) / 100) / 10);
-                        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
-                        if (existing.audioUrl) {
-                            try { URL.revokeObjectURL(existing.audioUrl); } catch (_) {}
+                        const blob = new Blob(chunks, { type: recMime });
+                        if (!blob || blob.size === 0) {
+                            releaseSpeakingStream();
+                            setSpeakingRecStatus('No se captó audio suficiente. Habla más cerca del micrófono e inténtalo de nuevo.', 'error');
+                            const curQ = (state.activeQuestions || [])[state.currentIndex];
+                            if (curQ && curQ.id === itemId) renderQuestion(state.currentIndex);
+                            return;
+                        }
+
+                        const prevEntry = state.speakingResponses[itemId] || { attempts: 0 };
+                        if (prevEntry.audioUrl) {
+                            try { URL.revokeObjectURL(prevEntry.audioUrl); } catch (_) {}
                         }
                         const audioUrl = URL.createObjectURL(blob);
-                        const newAttempts = (existing.attempts || 0) + 1;
-                        state.speakingResponses[q.id] = {
-                            item: q,
+                        const newAttempts = (prevEntry.attempts || 0) + 1;
+                        state.speakingResponses[itemId] = {
+                            item: itemObj,
                             attempts: newAttempts,
                             audioBlob: blob,
                             audioUrl: audioUrl,
-                            mimeType: recorder.mimeType || 'audio/webm',
+                            mimeType: recMime,
                             durationSec: durSec,
                             browserTranscript: browserTranscript.trim()
                         };
-                        if (state.activeRecStream) {
-                            state.activeRecStream.getTracks().forEach(t => t.stop());
-                            state.activeRecStream = null;
+                        setSpeakingRecStatus(`✓ Grabación #${newAttempts} guardada (${durSec}s). Puedes avanzar o reintentar si te quedan intentos.`, 'ok');
+
+                        const curQ = (state.activeQuestions || [])[state.currentIndex];
+                        if (curQ && curQ.id === itemId) {
+                            renderQuestion(state.currentIndex);
                         }
-                        state.isRecordingSpeaking = false;
-                        renderQuestion(state.currentIndex);
                     };
 
                     state.isRecordingSpeaking = true;
+                    state.isStartingRecording = false;
                     state.recStartedAt = Date.now();
                     btnRecSpeaking.classList.add('recording');
                     document.getElementById('speaking-rec-icon').className = 'fa-solid fa-stop';
                     document.getElementById('speaking-rec-label').textContent = 'Detener Grabación';
+                    setSpeakingRecStatus('Grabando... habla claro en inglés y presiona "Detener Grabación" al terminar.', '');
+                    startSpeakingLiveMeter(stream);
 
                     const timerEl = document.getElementById('speaking-rec-timer');
                     state.recTimerInterval = setInterval(() => {
@@ -3111,20 +3567,34 @@
                         if (sec >= 45) stopActiveSpeakingRecording();
                     }, 250);
 
-                    recorder.start();
-                } catch (_) {
-                    const previewEl = document.getElementById('speaking-transcript-preview');
-                    if (previewEl) previewEl.textContent = 'No se obtuvo permiso de micrófono. Puedes usar "Continuar sin micrófono".';
+                    recorder.start(250);
+                } catch (err) {
+                    state.activeRecorder = null;
+                    state.isRecordingSpeaking = false;
+                    state.isStartingRecording = false;
+                    releaseSpeakingStream();
+                    const errName = (err && err.name) ? err.name : '';
+                    const msg = (errName === 'NotAllowedError' || errName === 'PermissionDeniedError')
+                        ? 'Permiso de micrófono denegado. Habilita el micrófono en tu navegador o usa "Continuar sin micrófono".'
+                        : 'No se pudo iniciar el micrófono (' + (errName || 'error') + '). Reintenta o usa "Continuar sin micrófono".';
+                    setSpeakingRecStatus(msg, 'error');
                 }
             });
         }
 
         // ── Render Question ──
         function renderQuestion(index) {
+            if (state.isRecordingSpeaking) {
+                stopActiveSpeakingRecording();
+            }
             state.currentIndex = index;
             const questions = state.activeQuestions || window.STEMOS_PLACEMENT_TEST.questions;
             const q = questions[index];
             if (!q) return;
+
+            if (q.section !== 'speaking') {
+                releaseSpeakingStream();
+            }
 
             // Progress Bar & Meta
             document.getElementById('quiz-current-num').textContent = index + 1;
@@ -3245,14 +3715,29 @@
                 const playbackWrap = document.getElementById('speaking-playback-wrap');
                 const playbackAudio = document.getElementById('speaking-playback-audio');
                 const previewEl = document.getElementById('speaking-transcript-preview');
+                if (playbackAudio) {
+                    try { playbackAudio.pause(); } catch (_) {}
+                }
                 if (rec && rec.audioUrl) {
                     playbackWrap.style.display = 'block';
                     playbackAudio.src = rec.audioUrl;
                     previewEl.textContent = rec.browserTranscript
                         ? `Vista previa local: "${rec.browserTranscript}"`
                         : `Grabación lista (${rec.durationSec}s). Se transcribirá localmente al finalizar.`;
+                    setSpeakingRecStatus(
+                        attempts >= maxAtt
+                            ? `✓ Grabación lista (${attempts}/${maxAtt} intentos usados). Presiona Siguiente.`
+                            : `✓ Grabación #${attempts} lista. Puedes avanzar o volver a grabar (máx. ${maxAtt}).`,
+                        'ok'
+                    );
                 } else {
                     playbackWrap.style.display = 'none';
+                    if (playbackAudio) playbackAudio.removeAttribute('src');
+                    if (!state.speakingSkipped) {
+                        setSpeakingRecStatus('Presiona "Grabar Respuesta", habla en inglés y detén la grabación al terminar.', '');
+                    } else {
+                        setSpeakingRecStatus('Modo sin micrófono activo. Puedes avanzar al siguiente reactivo.', '');
+                    }
                 }
             } else if (q.section === 'writing' && writingBox) {
                 writingBox.style.display = 'block';
@@ -3439,6 +3924,7 @@
             if (state.isSubmitting) return;
             state.isSubmitting = true;
             stopActiveSpeakingRecording();
+            releaseSpeakingStream();
             if (state.timerInterval) clearInterval(state.timerInterval);
             if (window.speechSynthesis) window.speechSynthesis.cancel();
 
@@ -3654,7 +4140,7 @@
                     const safeImp = String(wd.improvementsES || '').replace(/</g, '&lt;');
                     cards.push(`
                         <div class="feedback-detail-card">
-                            <div style="display:flex; justify-content:space-between; font-weight:800; color:#0f172a; margin-bottom:4px;">
+                            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-weight:800; color:#0f172a; margin-bottom:4px;">
                                 <span><i class="fa-solid fa-pen-nib" style="color:#d97706;"></i> Writing ${i + 1}: ${String(wd.promptTitle || wd.levelTarget || '').replace(/</g, '&lt;')}</span>
                                 <span>${wd.totalScore ?? 0}/100 (${wd.cefrLevel || 'A1'})${wd.provisional ? ' · Provisional' : ''}</span>
                             </div>
@@ -3672,7 +4158,7 @@
                         : (sd.wpm ? `${sd.wpm} WPM` : '');
                     cards.push(`
                         <div class="feedback-detail-card">
-                            <div style="display:flex; justify-content:space-between; font-weight:800; color:#0f172a; margin-bottom:4px;">
+                            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-weight:800; color:#0f172a; margin-bottom:4px;">
                                 <span><i class="fa-solid fa-microphone" style="color:#db2777;"></i> Speaking ${i + 1}: ${String(sd.promptTitle || sd.mode || '').replace(/</g, '&lt;')}</span>
                                 <span>${sd.totalScore !== null && sd.totalScore !== undefined ? `${sd.totalScore}/100` : 'Provisional'}</span>
                             </div>
@@ -3707,6 +4193,8 @@
         // ── Retake Handler ──
         document.getElementById('btn-retake-test').addEventListener('click', () => {
             if (confirm('¿Deseas reiniciar la evaluación diagnóstica? Tus respuestas anteriores se reiniciarán.')) {
+                stopActiveSpeakingRecording();
+                releaseSpeakingStream();
                 state.timeRemainingSeconds = 40 * 60;
                 state.answers = new Array(26).fill(null);
                 state.speakingResponses = {};

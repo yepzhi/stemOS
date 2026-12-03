@@ -244,6 +244,11 @@ async function loadWorker() {
     const gJs = fs.readFileSync(path.join(ROOT, 'content/gemini_service.js'), 'utf8');
 
     assert(pHtml.includes('id="btn-mic-test"'), 'Missing mic test button');
+    assert(pHtml.includes('id="btn-mic-test-inst"'), 'Missing instructions mic test button');
+    assert(pHtml.includes('id="speaking-rec-status"'), 'Missing visible speaking recording status');
+    assert(pHtml.includes('acquireSpeakingStream') && pHtml.includes('releaseSpeakingStream'), 'Missing persistent mic stream lifecycle helpers');
+    assert(!pHtml.includes('min-width:180px'), 'Quiz next button must not have inline min-width:180px overriding mobile CSS');
+    assert(pHtml.includes('.audio-player-card {'), 'Missing responsive .audio-player-card rule');
     assert(pHtml.includes('id="btn-skip-speaking-intro"'), 'Missing skip mic intro button');
     assert(pHtml.includes('id="btn-skip-speaking-inline"'), 'Missing skip mic inline button');
     assert(pHtml.includes('id="speaking-panel"'), 'Missing speaking panel');
@@ -260,6 +265,35 @@ async function loadWorker() {
     assert(aHtml.includes('Writing (%),Speaking (%),Alcance Diagnostico'), 'admin.html CSV export missing Writing/Speaking');
     assert(fbJs.includes('sanitizePlacementPayloadForStorage'), 'firebase_adapter.js must sanitize audio blobs');
     assert(gJs.includes('evaluatePlacementWriting') && gJs.includes('evaluatePlacementSpeaking'), 'gemini_service.js missing placement evaluators');
+  });
+
+  await test('4.11 Audio Listening completo (19 MP3s) y contenido inglés general MCER (sin jerga industrial pesada)', () => {
+    const pSrc = fs.readFileSync(path.join(ROOT, 'content/placement_test.js'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const listeningItems = [
+      ...placement.questions.filter(q => q.section === 'listening'),
+      ...Object.values(placement.reactiveBank.listening).flat()
+    ];
+    assert.strictEqual(listeningItems.length, 18, 'Expected 18 listening items (10 base + 8 bank)');
+
+    const audioIds = ['pt-test-audio', ...listeningItems.map(i => i.id)];
+    for (const id of audioIds) {
+      const mp3Path = path.join(ROOT, 'content/audio', `${id}.mp3`);
+      assert(fs.existsSync(mp3Path), `Missing MP3 asset: ${id}.mp3`);
+      assert(fs.statSync(mp3Path).size > 10 * 1024, `MP3 asset too small: ${id}.mp3`);
+      assert(pSrc.includes(`'${id}': '/content/audio/${id}.mp3`), `Missing PLACEMENT_AUDIO_FILES entry for ${id}`);
+      assert(swSrc.includes(`/content/audio/${id}.mp3`), `Missing SW cache entry for ${id}.mp3`);
+    }
+
+    const allTextBlob = JSON.stringify({
+      q: placement.questions,
+      rb: placement.reactiveBank,
+      sp: placement.speakingPrompts,
+      wr: placement.writingPrompts
+    });
+    const bannedIndustrial = /(clamp cylinder|carbide broach|bearing spalling|datamatrix|usmca|reflow soldering|osha 1910|hydraulic press|autoclave|torque wrench|bunny suit|neoprene gloves|cpk|iso class one|micro-cracking|silicon wafers)/i;
+    const match = allTextBlob.match(bannedIndustrial);
+    assert(!match, `Found heavy industrial jargon in General English Placement Test: ${match && match[0]}`);
   });
 
   await test('4.10 Calibración real local: Qwen (127.0.0.1:11434) JSON A1-B2 + ASR faster-whisper CPU (127.0.0.1:8015)', async () => {

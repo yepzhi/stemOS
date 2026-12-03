@@ -3,8 +3,8 @@
  * Full offline PWA caching for 4 Portals (Student, Admin, Teacher, Register), 25 Career Paths (60h), Interleaved Curricula, XP HUD, and 3D World Map.
  */
 
-const SW_VERSION = '7.0.5';
-const CACHE_NAME = 'stemos-lxp-v7.0.5-production';
+const SW_VERSION = '7.0.6';
+const CACHE_NAME = 'stemos-lxp-v7.0.6-production';
 // Historical compatibility: v6.0.0-academic-portals, v6.1.0-firebase-sync, v6.2.0-piper-neural, v6.3.0-campus-diadema-offline, v6.3.1-sso-mobile-fixes, v6.8.2-hero-leveling-pathway, v6.8.3-offline-resilient-icons, v6.8.4-csp-resilient, v6.8.5-mcer-offline-sync, v6.8.6-mcer-batch-offline, v6.9.4-bust
 
 const ASSETS_TO_CACHE = [
@@ -68,6 +68,14 @@ const ASSETS_TO_CACHE = [
   '/content/audio/pt-l08.mp3',
   '/content/audio/pt-l09.mp3',
   '/content/audio/pt-l10.mp3',
+  '/content/audio/rb-l-a1-01.mp3',
+  '/content/audio/rb-l-a1-02.mp3',
+  '/content/audio/rb-l-a2-01.mp3',
+  '/content/audio/rb-l-a2-02.mp3',
+  '/content/audio/rb-l-b1-01.mp3',
+  '/content/audio/rb-l-b1-02.mp3',
+  '/content/audio/rb-l-b2-01.mp3',
+  '/content/audio/rb-l-b2-02.mp3',
   // MCER A1 Audio Assets (74 files)
   '/content/audio/mcer/a1-u1-d1.mp3',
   '/content/audio/mcer/a1-u1-d2.mp3',
