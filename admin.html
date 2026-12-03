@@ -1822,6 +1822,11 @@
                     <span>Faculty &amp; Teachers</span>
                     <span class="nav-badge-pill" id="badge-teacher-count">8</span>
                 </a>
+                <a href="#certificates" class="nav-item" id="nav-certificates">
+                    <i class="fa-solid fa-certificate"></i>
+                    <span>Certificados Placement</span>
+                    <span class="nav-badge-pill" id="badge-cert-requests-count" style="background:rgba(16,185,129,0.2); color:#34d399;">0</span>
+                </a>
 
                 <span class="sidebar-section-label" style="margin-top:14px;">Institutional Architecture</span>
                 <a href="#institutions" class="nav-item" id="nav-institutions">
@@ -2602,6 +2607,41 @@
                 </div>
 
                 <!-- ══════════════════════════════════════════════════════════
+                     VIEW: CERTIFICADOS PLACEMENT (#certificates — Fase 5)
+                     ══════════════════════════════════════════════════════════ -->
+                <div id="view-certificates" class="portal-view">
+                    <div class="glass-card" style="padding:22px; margin-bottom:20px; border:1px solid rgba(16,185,129,0.35); background:linear-gradient(135deg, rgba(6,78,59,0.22) 0%, rgba(15,23,42,0.85) 100%);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                            <div>
+                                <div style="display:inline-flex; align-items:center; gap:6px; font-size:0.74rem; font-weight:800; color:#34d399; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">
+                                    <i class="fa-solid fa-shield-halved"></i> Emisión Autorizada · Usuario Master
+                                </div>
+                                <h3 style="margin:0; font-size:1.25rem; font-weight:800; color:#ffffff;">Solicitudes de Certificados del Placement Test</h3>
+                                <p style="margin:4px 0 0; font-size:0.84rem; color:#cbd5e1;" id="admin-cert-master-notice">
+                                    Autorizador activo: <strong>yepzhi@gmail.com</strong> (Master). Cada emisión firma criptográficamente el certificado verificable en <code>stemos.org/verify</code>.
+                                </p>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                <select id="admin-cert-filter-status" onchange="renderCertificatesView()" style="background:#0f172a; color:#f8fafc; border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:8px 12px; font-size:0.82rem; font-weight:700;">
+                                    <option value="all">Todas las solicitudes</option>
+                                    <option value="pendiente">Pendientes</option>
+                                    <option value="aprobado">Aprobadas</option>
+                                    <option value="rechazado">Rechazadas</option>
+                                </select>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="renderCertificatesView()">
+                                    <i class="fa-solid fa-rotate"></i> Actualizar
+                                </button>
+                            </div>
+                        </div>
+                        <div id="admin-cert-feedback" style="display:none; margin-top:12px; padding:10px 14px; border-radius:10px; font-size:0.84rem; font-weight:700;"></div>
+                    </div>
+
+                    <div id="admin-cert-requests-list" style="display:flex; flex-direction:column; gap:14px;">
+                        <!-- Renderizado dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════════════
                      VIEW: SETTINGS (#settings)
                      ══════════════════════════════════════════════════════════ -->
                 <div id="view-settings" class="portal-view">
@@ -3029,8 +3069,11 @@
     <script src="content/firebase_config.js?v=6.2.0" defer></script>
     <script src="content/firebase_adapter.js?v=6.1.0" defer></script>
     <script src="content/gemini_service.js?v=6.2.0" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js" integrity="sha384-HGmnkDZJy7mRkoARekrrj0VjEFSh9a0Z8qxGri/kTTAJkgR8hqD1lHsYSh3JdzRi" crossorigin="anonymous" defer></script>
     <script src="content/career_tracks.js?v=2.0.0" defer></script>
     <script src="content/career_paths.js?v=2.0.0" defer></script>
+    <script src="content/stemos_certificates.js?v=5.0.0" defer></script>
 
     <!-- Admin Portal Application Engine -->
     <script>
@@ -3238,7 +3281,7 @@
                 return;
             }
 
-            const validViews = ['dashboard', 'classes', 'teachers', 'institutions', 'periods', 'reports', 'settings'];
+            const validViews = ['dashboard', 'classes', 'teachers', 'certificates', 'institutions', 'periods', 'reports', 'settings'];
             const targetView = validViews.includes(hash) ? hash : 'dashboard';
             showView(targetView);
         }
@@ -3279,6 +3322,7 @@
                 dashboard: 'Command Center Dashboard',
                 classes: 'Classes & Cohort Groups',
                 teachers: 'Faculty & Docentes Roster',
+                certificates: 'Certificados Placement Test (Autorización Master)',
                 institutions: 'Institutions & Campuses',
                 periods: 'Academic Periods Calendar',
                 reports: 'Accreditation & Compliance Dossiers',
@@ -3298,6 +3342,197 @@
             if (viewId === 'institutions') renderInstitutionsView();
             if (viewId === 'periods') renderPeriodsView();
             if (viewId === 'reports') renderReportsView();
+            if (viewId === 'certificates') renderCertificatesView();
+        }
+
+        function showAdminCertFeedback(msg, isError) {
+            const box = document.getElementById('admin-cert-feedback');
+            if (!box) return;
+            box.style.display = 'block';
+            box.style.background = isError ? 'rgba(239,68,68,0.16)' : 'rgba(16,185,129,0.16)';
+            box.style.border = isError ? '1px solid rgba(239,68,68,0.45)' : '1px solid rgba(16,185,129,0.45)';
+            box.style.color = isError ? '#fecaca' : '#a7f3d0';
+            box.textContent = msg;
+        }
+
+        function canCurrentAdminApproveCerts() {
+            const email = String(state.auth && state.auth.email ? state.auth.email : '').trim().toLowerCase();
+            if (window.STEMOS_CERTIFICATES && window.STEMOS_CERTIFICATES.isMasterApprover(email)) return true;
+            const isLocalSandbox = ['localhost', '127.0.0.1'].includes(window.location.hostname) && state.auth && state.auth.isDemo;
+            return Boolean(isLocalSandbox);
+        }
+
+        async function updateAdminCertBadge() {
+            if (!window.STEMOS_CERTIFICATES) return;
+            try {
+                const pending = await window.STEMOS_CERTIFICATES.listCertificateRequests({ status: 'pendiente', includeAll: true });
+                const badge = document.getElementById('badge-cert-requests-count');
+                if (badge) badge.textContent = String(pending.length);
+            } catch (_) {}
+        }
+
+        async function renderCertificatesView() {
+            const listEl = document.getElementById('admin-cert-requests-list');
+            const noticeEl = document.getElementById('admin-cert-master-notice');
+            if (!listEl) return;
+            if (!window.STEMOS_CERTIFICATES) {
+                listEl.innerHTML = '<div class="glass-card" style="padding:20px; color:#94a3b8;">Cargando módulo de certificados...</div>';
+                return;
+            }
+
+            const currentEmail = String(state.auth && state.auth.email ? state.auth.email : '').trim().toLowerCase();
+            const isMaster = canCurrentAdminApproveCerts();
+            if (noticeEl) {
+                noticeEl.innerHTML = isMaster
+                    ? `Sesión Master verificada (<strong>${esc(currentEmail || 'yepzhi@gmail.com')}</strong>). Puedes autorizar, emitir y rechazar certificados Placement Test.`
+                    : `Sesión actual: <strong>${esc(currentEmail || 'sin correo')}</strong>. Por política vigente, solo el usuario Master (<strong>yepzhi@gmail.com</strong>) puede autorizar o rechazar la emisión.`;
+            }
+
+            const statusFilter = document.getElementById('admin-cert-filter-status')?.value || 'all';
+            const requests = await window.STEMOS_CERTIFICATES.listCertificateRequests({ status: statusFilter, includeAll: true });
+            updateAdminCertBadge();
+
+            if (!requests.length) {
+                listEl.innerHTML = `
+                    <div class="glass-card" style="padding:28px; text-align:center; color:#94a3b8;">
+                        <i class="fa-solid fa-certificate" style="font-size:2rem; color:#34d399; margin-bottom:10px;"></i>
+                        <div style="font-weight:700; color:#f8fafc;">No hay solicitudes de certificado en este filtro</div>
+                        <div style="font-size:0.82rem; margin-top:4px;">Cuando un estudiante solicite su certificado al finalizar el Placement Test aparecerá aquí.</div>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = requests.map(req => {
+                const sec = req.sectionScores || {};
+                const gPct = sec.grammar?.pct ?? 0;
+                const lPct = sec.listening?.pct ?? 0;
+                const rPct = sec.reading?.pct ?? 0;
+                const wPct = sec.writing?.pct ?? 0;
+                const sTxt = (sec.speaking?.skipped || sec.speaking?.pct === null || sec.speaking?.pct === undefined) ? 'Omitido' : `${sec.speaking.pct}%`;
+                const statusBadge = req.status === 'aprobado'
+                    ? '<span class="badge badge-emerald">APROBADO</span>'
+                    : (req.status === 'rechazado'
+                        ? '<span class="badge" style="background:rgba(239,68,68,0.18); color:#fca5a5; border:1px solid rgba(239,68,68,0.4);">RECHAZADO</span>'
+                        : '<span class="badge" style="background:rgba(245,158,11,0.18); color:#fcd34d; border:1px solid rgba(245,158,11,0.4);">PENDIENTE</span>');
+
+                return `
+                    <div class="glass-card" style="padding:18px 20px; border:1px solid rgba(255,255,255,0.1);">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+                            <div>
+                                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                    <span style="font-weight:800; font-size:1.05rem; color:#ffffff;">${esc(req.studentName)}</span>
+                                    ${statusBadge}
+                                    <span class="badge badge-sky">MCER ${esc(req.cefrLevel)} (${esc(req.totalScore)}/100)</span>
+                                </div>
+                                <div style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">
+                                    Folio: <strong style="color:#34d399; font-family:var(--font-mono);">${esc(req.folio)}</strong>
+                                    &bull; Correo: ${esc(req.studentEmail || 'Sin correo')}
+                                    &bull; Clase: ${esc(req.className || 'Independent Study Cohort')}
+                                    &bull; Fecha examen: ${esc(req.examDate || '-')}
+                                </div>
+                            </div>
+                            <div style="font-size:0.76rem; color:#64748b;">
+                                Solicitado: ${esc(window.STEMOS_CERTIFICATES.formatDisplayDate(req.requestedAt))}
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:8px; margin-bottom:14px;">
+                            <div style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.06); border-radius:8px; padding:8px 10px;">
+                                <div style="font-size:0.68rem; color:#94a3b8; text-transform:uppercase;">Grammar</div>
+                                <div style="font-weight:800; color:#34d399;">${esc(gPct)}%</div>
+                            </div>
+                            <div style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.06); border-radius:8px; padding:8px 10px;">
+                                <div style="font-size:0.68rem; color:#94a3b8; text-transform:uppercase;">Listening</div>
+                                <div style="font-weight:800; color:#34d399;">${esc(lPct)}%</div>
+                            </div>
+                            <div style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.06); border-radius:8px; padding:8px 10px;">
+                                <div style="font-size:0.68rem; color:#94a3b8; text-transform:uppercase;">Reading</div>
+                                <div style="font-weight:800; color:#34d399;">${esc(rPct)}%</div>
+                            </div>
+                            <div style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.06); border-radius:8px; padding:8px 10px;">
+                                <div style="font-size:0.68rem; color:#94a3b8; text-transform:uppercase;">Writing</div>
+                                <div style="font-weight:800; color:#fbbf24;">${esc(wPct)}%</div>
+                            </div>
+                            <div style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.06); border-radius:8px; padding:8px 10px;">
+                                <div style="font-size:0.68rem; color:#94a3b8; text-transform:uppercase;">Speaking</div>
+                                <div style="font-weight:800; color:#fbbf24;">${esc(sTxt)}</div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+                            <div style="flex:1; min-width:220px;">
+                                ${req.status === 'pendiente' && isMaster ? `
+                                    <input type="text" id="admin-cert-note-${esc(req.folio)}" placeholder="Nota de autorización o motivo de rechazo (opcional)" style="width:100%; background:#0f172a; color:#f8fafc; border:1px solid rgba(255,255,255,0.14); border-radius:8px; padding:7px 10px; font-size:0.8rem;">
+                                ` : (req.reviewNote ? `<span style="font-size:0.78rem; color:#cbd5e1;">Nota: ${esc(req.reviewNote)}</span>` : '')}
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                ${req.status === 'pendiente' ? `
+                                    <button type="button" class="btn btn-sm" style="background:#059669; color:#ffffff; border:none;" ${isMaster ? '' : 'disabled'} onclick="handleAdminApproveCert('${esc(req.folio)}')">
+                                        <i class="fa-solid fa-check"></i> Autorizar y Emitir
+                                    </button>
+                                    <button type="button" class="btn btn-sm" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.4);" ${isMaster ? '' : 'disabled'} onclick="handleAdminRejectCert('${esc(req.folio)}')">
+                                        <i class="fa-solid fa-xmark"></i> Rechazar
+                                    </button>
+                                ` : ''}
+                                ${req.status === 'aprobado' ? `
+                                    <button type="button" class="btn btn-sm" style="background:#059669; color:#ffffff; border:none;" onclick="handleAdminDownloadCert('${esc(req.folio)}')">
+                                        <i class="fa-solid fa-file-pdf"></i> Descargar PDF
+                                    </button>
+                                    <a href="${esc(req.certificate?.verificationUrl || 'https://stemos.org/verify')}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+                                        <i class="fa-solid fa-shield-check"></i> Verificar en /verify
+                                    </a>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function handleAdminApproveCert(folio) {
+            if (!window.STEMOS_CERTIFICATES) return;
+            const note = document.getElementById('admin-cert-note-' + folio)?.value.trim() || '';
+            const approverEmail = (state.auth && state.auth.email) || 'yepzhi@gmail.com';
+            try {
+                const res = await window.STEMOS_CERTIFICATES.approveCertificateRequest(folio, {
+                    approverEmail: approverEmail,
+                    approverName: (state.auth && state.auth.name) || 'Alberto Yépiz',
+                    note: note || 'Certificado autorizado y firmado por usuario Master'
+                });
+                showAdminCertFeedback(`Certificado ${res.request.folio} autorizado y firmado correctamente.`, false);
+                await renderCertificatesView();
+            } catch (err) {
+                showAdminCertFeedback(err && err.message ? err.message : 'No se pudo autorizar el certificado.', true);
+            }
+        }
+
+        async function handleAdminRejectCert(folio) {
+            if (!window.STEMOS_CERTIFICATES) return;
+            const note = document.getElementById('admin-cert-note-' + folio)?.value.trim() || 'Solicitud rechazada por revisión administrativa.';
+            const approverEmail = (state.auth && state.auth.email) || 'yepzhi@gmail.com';
+            try {
+                const res = await window.STEMOS_CERTIFICATES.rejectCertificateRequest(folio, {
+                    approverEmail: approverEmail,
+                    approverName: (state.auth && state.auth.name) || 'Alberto Yépiz',
+                    note: note
+                });
+                showAdminCertFeedback(`Solicitud ${res.request.folio} marcada como rechazada.`, false);
+                await renderCertificatesView();
+            } catch (err) {
+                showAdminCertFeedback(err && err.message ? err.message : 'No se pudo rechazar la solicitud.', true);
+            }
+        }
+
+        async function handleAdminDownloadCert(folio) {
+            if (!window.STEMOS_CERTIFICATES) return;
+            try {
+                const req = await window.STEMOS_CERTIFICATES.getCertificateRequestByFolio(folio);
+                if (!req || !req.certificate) throw new Error('Certificado no disponible todavía.');
+                await window.STEMOS_CERTIFICATES.downloadPlacementCertificatePDF(req);
+            } catch (err) {
+                showAdminCertFeedback(err && err.message ? err.message : 'Error generando PDF.', true);
+            }
         }
 
         function toggleSidebar(open) {
@@ -4538,6 +4773,7 @@
             // Listen to Hash Changes
             window.addEventListener('hashchange', handleRouting);
             handleRouting();
+            updateAdminCertBadge();
 
             // Dynamic Mini PC & Cloud Firestore Concurrency Telemetry
             if (typeof window.STEMOS_AI !== 'undefined' && typeof window.STEMOS_AI.getStatus === 'function') {

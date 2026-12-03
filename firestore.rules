@@ -34,8 +34,14 @@ service cloud.firestore {
       return request.auth.token.get('role', '');
     }
 
+    function isMaster() {
+      return isAuthenticated() &&
+             request.auth.token.get('email', '') == 'yepzhi@gmail.com' &&
+             request.auth.token.get('email_verified', false) == true;
+    }
+
     function isAdmin() {
-      return isAuthenticated() && (getUserRole() == 'admin' || request.auth.token.get('admin', false) == true);
+      return isAuthenticated() && (isMaster() || getUserRole() == 'admin' || request.auth.token.get('admin', false) == true);
     }
 
     function isTeacher() {
@@ -260,6 +266,27 @@ service cloud.firestore {
              (!('metadata' in data) || (data.metadata is map && data.metadata.size() <= 20));
     }
 
+    // Domain Validator: Placement Test Certificate Request (Fase 5)
+    function isValidCertificateRequestCreate(data) {
+      return data.keys().size() <= 35 &&
+             !data.keys().hasAny(['certificate', 'reviewedBy', 'reviewedByName', 'reviewedAt']) &&
+             data.get('status', '') == 'pendiente' &&
+             'folio' in data && data.folio is string && data.folio.size() >= 4 && data.folio.size() <= 80 &&
+             'studentName' in data && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 160 &&
+             'cefrLevel' in data && data.cefrLevel is string && data.cefrLevel in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] &&
+             'sectionScores' in data && data.sectionScores is map && data.sectionScores.size() <= 10 &&
+             'examDate' in data && data.examDate is string && data.examDate.size() >= 4 && data.examDate.size() <= 64 &&
+             'requestedAt' in data && isValidOptionalTimestampOrIso(data, 'requestedAt') &&
+             (!('studentUid' in data) || data.studentUid == '' || data.studentUid == request.auth.uid) &&
+             isValidOptionalStringBound(data, 'studentEmail', 160) &&
+             isValidOptionalStringBound(data, 'matricula', 64) &&
+             isValidOptionalStringBound(data, 'institutionId', 128) &&
+             isValidOptionalStringBound(data, 'classId', 128) &&
+             isValidOptionalStringBound(data, 'className', 160) &&
+             isValidOptionalStringBound(data, 'assignedTeacherId', 128) &&
+             isValidOptionalStringBound(data, 'assignedApproverEmail', 160);
+    }
+
     // Public / Curricular Catalogs (Read-only for all, write for admin)
     match /careers/{careerId} {
       allow read: if true;
@@ -291,6 +318,35 @@ service cloud.firestore {
                        isValidDiagnosticPassport(request.resource.data);
       allow update: if isAdmin() && isValidDiagnosticPassport(request.resource.data);
       allow delete: if isAdmin();
+    }
+
+    // Placement Test Certificate Requests (Fase 5)
+    match /certificate_requests/{requestId} {
+      allow create: if isAuthenticated() &&
+                       isValidCertificateRequestCreate(request.resource.data);
+      allow read: if isMaster() ||
+                     isAdmin() ||
+                     (isAuthenticated() && (
+                       resource.data.get('studentUid', '') == request.auth.uid ||
+                       (request.auth.token.get('email', '') != '' &&
+                        resource.data.get('studentEmail', '') == request.auth.token.get('email', ''))
+                     )) ||
+                     (isTeacher() && 'institutionId' in resource.data && belongsToInstitution(resource.data.institutionId));
+      allow update: if isMaster() ||
+                       (isAuthenticated() &&
+                        resource.data.get('status', '') == 'rechazado' &&
+                        request.resource.data.get('status', '') == 'pendiente' &&
+                        (resource.data.get('studentUid', '') == request.auth.uid ||
+                         (request.auth.token.get('email', '') != '' &&
+                          resource.data.get('studentEmail', '') == request.auth.token.get('email', ''))) &&
+                        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['certificate', 'reviewedBy', 'reviewedByName', 'reviewedAt', 'folio', 'studentUid']));
+      allow delete: if isMaster() || isAdmin();
+    }
+
+    // Public Verifiable Certificate Ledger (read-only by exact folio for /verify)
+    match /issued_certificates/{folio} {
+      allow read: if true;
+      allow create, update, delete: if isMaster() || isAdmin();
     }
 
     match /users/{userId} {

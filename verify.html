@@ -755,19 +755,80 @@
             await verifyCredentialParams({ folio: input });
         }
 
+        async function lookupIssuedPlacementByFolio(folio) {
+            const cleanFolio = String(folio || '').trim().toUpperCase();
+            if (!cleanFolio) return null;
+            try {
+                const localRaw = localStorage.getItem('stemos_issued_cert_' + cleanFolio);
+                if (localRaw) {
+                    const localCert = JSON.parse(localRaw);
+                    if (localCert && localCert.proofValue) {
+                        return {
+                            type: 'placement',
+                            folio: localCert.folio,
+                            student: localCert.studentName,
+                            level: localCert.cefrLevel,
+                            score: String(localCert.totalScore ?? 0),
+                            date: localCert.examDate || '',
+                            issued: localCert.issuedOn || '',
+                            approver: localCert.approvedBy || 'yepzhi@gmail.com',
+                            skills: localCert.skillsCompact || '',
+                            alg: localCert.alg || 'webcert-sha256',
+                            sig: localCert.proofValue
+                        };
+                    }
+                }
+            } catch (_) {}
+
+            try {
+                const fsUrl = `https://firestore.googleapis.com/v1/projects/stemos-org/databases/(default)/documents/issued_certificates/${encodeURIComponent(cleanFolio)}`;
+                const fsRes = await fetch(fsUrl);
+                if (fsRes.ok) {
+                    const fsDoc = await fsRes.json();
+                    const f = fsDoc && fsDoc.fields ? fsDoc.fields : null;
+                    if (f && f.proofValue && f.proofValue.stringValue) {
+                        const getStr = (k) => (f[k] && f[k].stringValue) ? f[k].stringValue : '';
+                        const getNum = (k) => (f[k] && (f[k].integerValue || f[k].doubleValue)) ? String(f[k].integerValue || f[k].doubleValue) : '0';
+                        return {
+                            type: getStr('type') || 'placement',
+                            folio: getStr('folio') || cleanFolio,
+                            student: getStr('studentName'),
+                            level: getStr('cefrLevel'),
+                            score: getNum('totalScore'),
+                            date: getStr('examDate'),
+                            issued: getStr('issuedOn'),
+                            approver: getStr('approvedBy') || 'yepzhi@gmail.com',
+                            skills: getStr('skillsCompact'),
+                            alg: getStr('alg') || 'webcert-sha256',
+                            sig: getStr('proofValue')
+                        };
+                    }
+                }
+            } catch (_) {}
+            return null;
+        }
+
         async function verifyCredentialParams(params) {
             showLoading();
             try {
+                let queryPayload = Object.assign({}, params);
+                if (queryPayload.folio && !queryPayload.sig && !queryPayload.signature && !queryPayload.proofValue) {
+                    const resolved = await lookupIssuedPlacementByFolio(queryPayload.folio);
+                    if (resolved) {
+                        queryPayload = resolved;
+                    }
+                }
+
                 const res = await fetch('/api/credentials/verify', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(params)
+                    body: JSON.stringify(queryPayload)
                 });
                 const data = await res.json();
                 if (res.ok && data.valid) {
                     renderValidCard(data);
                 } else {
-                    renderInvalidCard(data.error || 'La firma criptográfica no coincide o el folio no existe en el registro.', data.folio || params.folio);
+                    renderInvalidCard(data.error || 'La firma criptográfica no coincide o el folio no existe en el registro.', data.folio || queryPayload.folio);
                 }
             } catch (err) {
                 renderInvalidCard('No se pudo establecer conexión con el nodo de verificación criptográfica. La verificación requiere respuesta firmada del servidor.', err && err.message ? err.message : '');
@@ -830,6 +891,7 @@
             const container = document.getElementById('result-container');
             container.style.display = 'block';
 
+            const isPlacement = data.type === 'placement';
             const name = data.recipientName || 'Estudiante stemOS';
             const matricula = data.matricula || '2026-STEM';
             const level = (data.cefrLevel || 'B2').toUpperCase();
@@ -839,18 +901,54 @@
             const dateStr = data.issuedOn ? new Date(data.issuedOn).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' }) : new Date().toLocaleDateString('es-MX');
             const proofVal = data.proofValue || data.sig || (rawJson && rawJson.proof && rawJson.proof.proofValue) || 'ed25519-verified-signature';
             const jsonText = rawJson ? JSON.stringify(rawJson, null, 2) : JSON.stringify(data, null, 2);
+            const verifyLink = data.verificationUrl || `${window.location.origin}/verify?folio=${encodeURIComponent(folio)}`;
+
+            const sec = data.sectionScores || {};
+            const skillsHtml = isPlacement && sec ? `
+                <div style="margin-bottom:18px;">
+                    <div style="font-size:0.74rem; font-weight:700; color:#94a3b8; text-transform:uppercase; margin-bottom:8px;">
+                        <i class="fa-solid fa-chart-simple"></i> Puntajes de las 5 Competencias Evaluadas
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px;">
+                        <div style="background:rgba(11,19,41,0.65); border:1px solid rgba(16,185,129,0.22); border-radius:10px; padding:10px;">
+                            <div class="cert-field-label">Grammar</div>
+                            <div class="cert-field-val" style="color:#34d399;">${escHtml(sec.grammar?.pct ?? 0)}%</div>
+                        </div>
+                        <div style="background:rgba(11,19,41,0.65); border:1px solid rgba(16,185,129,0.22); border-radius:10px; padding:10px;">
+                            <div class="cert-field-label">Listening</div>
+                            <div class="cert-field-val" style="color:#34d399;">${escHtml(sec.listening?.pct ?? 0)}%</div>
+                        </div>
+                        <div style="background:rgba(11,19,41,0.65); border:1px solid rgba(16,185,129,0.22); border-radius:10px; padding:10px;">
+                            <div class="cert-field-label">Reading</div>
+                            <div class="cert-field-val" style="color:#34d399;">${escHtml(sec.reading?.pct ?? 0)}%</div>
+                        </div>
+                        <div style="background:rgba(11,19,41,0.65); border:1px solid rgba(245,158,11,0.25); border-radius:10px; padding:10px;">
+                            <div class="cert-field-label">Writing</div>
+                            <div class="cert-field-val" style="color:#fbbf24;">${escHtml(sec.writing?.pct ?? 0)}%</div>
+                        </div>
+                        <div style="background:rgba(11,19,41,0.65); border:1px solid rgba(245,158,11,0.25); border-radius:10px; padding:10px;">
+                            <div class="cert-field-label">Speaking</div>
+                            <div class="cert-field-val" style="color:#fbbf24;">${(sec.speaking?.skipped || sec.speaking?.pct === null || sec.speaking?.pct === undefined) ? 'Omitido' : escHtml(sec.speaking.pct) + '%'}</div>
+                        </div>
+                    </div>
+                </div>
+            ` : '';
 
             container.innerHTML = `
                 <div class="certificate-card">
                     <div class="cert-header">
                         <div>
                             <div class="cert-status-badge">
-                                <i class="fa-solid fa-circle-check"></i> Firma Criptográfica Verificada (W3C Open Badges 3.0)
+                                <i class="fa-solid fa-circle-check"></i> ${isPlacement ? 'Certificado Placement Test Verificado (W3C OB 3.0)' : 'Firma Criptográfica Verificada (W3C Open Badges 3.0)'}
                             </div>
                             <h2 class="cert-student-name" style="margin-top:12px;">${escHtml(name)}</h2>
                             <div class="cert-student-sub">
-                                <span><i class="fa-solid fa-id-card"></i> Matrícula: <strong>${escHtml(matricula)}</strong></span>
-                                <span><i class="fa-solid fa-graduation-cap"></i> ${escHtml(career)}</span>
+                                ${isPlacement
+                                    ? `<span><i class="fa-solid fa-award"></i> Puntaje Global: <strong>${escHtml(data.totalScore ?? 0)} / 100</strong></span>
+                                       <span><i class="fa-solid fa-user-shield"></i> Autorizado por: <strong>${escHtml(data.approvedBy || 'yepzhi@gmail.com')}</strong></span>`
+                                    : `<span><i class="fa-solid fa-id-card"></i> Matrícula: <strong>${escHtml(matricula)}</strong></span>
+                                       <span><i class="fa-solid fa-graduation-cap"></i> ${escHtml(career)}</span>`
+                                }
                             </div>
                         </div>
                         <div class="cert-level-stamp">
@@ -861,8 +959,8 @@
 
                     <div class="cert-grid">
                         <div>
-                            <div class="cert-field-label">Horas de Práctica</div>
-                            <div class="cert-field-val">${escHtml(hours)}.0 Horas Curriculares</div>
+                            <div class="cert-field-label">${isPlacement ? 'Fecha del Examen' : 'Horas de Práctica'}</div>
+                            <div class="cert-field-val">${isPlacement ? escHtml(data.examDate || dateStr) : `${escHtml(hours)}.0 Horas Curriculares`}</div>
                         </div>
                         <div>
                             <div class="cert-field-label">Estándar Técnico</div>
@@ -878,8 +976,10 @@
                         </div>
                     </div>
 
+                    ${skillsHtml}
+
                     <div style="margin-bottom:8px; font-size:0.75rem; font-weight:700; color:#94a3b8; text-transform:uppercase;">
-                        <i class="fa-solid fa-fingerprint"></i> Prueba Criptográfica de Integridad (Ed25519 / HMAC-SHA256)
+                        <i class="fa-solid fa-fingerprint"></i> Prueba Criptográfica de Integridad (${escHtml(data.cryptosuite || 'Ed25519 / HMAC-SHA256')})
                     </div>
                     <div class="cert-proof-box">
                         ${escHtml(proofVal)}
@@ -905,7 +1005,7 @@
             const preEl = document.getElementById('raw-json-pre');
             if (preEl) preEl.textContent = jsonText;
             const copyBtn = document.getElementById('btn-copy-verify-link');
-            if (copyBtn) copyBtn.addEventListener('click', () => copyVerificationLink(folio));
+            if (copyBtn) copyBtn.addEventListener('click', () => copyVerificationLink(folio, verifyLink));
             const toggleBtn = document.getElementById('btn-toggle-raw-json');
             if (toggleBtn) toggleBtn.addEventListener('click', toggleRawJson);
             const printBtn = document.getElementById('btn-print-cert');
@@ -927,8 +1027,8 @@
             `;
         }
 
-        function copyVerificationLink(folio) {
-            const url = `${window.location.origin}/verify?folio=${encodeURIComponent(folio)}`;
+        function copyVerificationLink(folio, fullUrl) {
+            const url = fullUrl || `${window.location.origin}/verify?folio=${encodeURIComponent(folio)}`;
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(url);
                 const btn = document.activeElement;

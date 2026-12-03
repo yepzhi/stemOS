@@ -227,3 +227,32 @@ Aprobada por el dueño el 2 dic 2026. Implementar el diseño propuesto por Antig
 - **Duración total: 30–45 minutos**, examen corto. Corregir primero el bug de contrato (assignedLevel/totalScore vs level/score/summary).
 - Verificación con pruebas, **commit y push a `main` para desplegar a producción** (Cloudflare), y verificación en vivo en `https://stemos.org`.
 
+---
+
+# Fase 5: Certificados del Placement Test (Solicitud, Autorización Master, Firma Criptográfica y Plantilla stemOS)
+
+Aprobada por el dueño el 3 dic 2026. Implementa el flujo completo de emisión de certificados verificables al concluir el Placement Test, con despliegue directo a producción en `https://stemos.org`:
+
+1. **Botón "Solicitar certificado" y estado en tiempo real (`placement.html` + Firestore)**:
+   - Al terminar el Placement Test (`#screen-results`), el estudiante cuenta con el botón **Solicitar certificado**.
+   - La solicitud registra en Firestore (`certificate_requests/{folio}`) y en caché local los datos reales del resultado: folio del examen, nombre del estudiante, correo/matrícula, institución/clase inscrita, nivel MCER obtenido, puntajes de las 5 competencias (Grammar, Listening, Reading, Writing, Speaking), fecha del examen y estado (`pendiente` / `aprobado` / `rechazado`).
+   - El estudiante visualiza el estado actualizado de su solicitud en la misma pantalla de resultados (y al retomar su folio), pudiendo descargar su PDF oficial en cuanto quede aprobada o volver a solicitar si fue rechazada.
+   - La solicitud se canaliza al maestro/administrador de la clase o administrador general. Por el momento, el único usuario autorizado para aprobar o rechazar la emisión es el dueño **`yepzhi@gmail.com`** (usuario **Master** de la plataforma), con bandejas integradas en `admin.html` y `teacher.html`.
+
+2. **Lógica Webcert portada con firma criptográfica y verificación (`content/stemos_certificates.js` + `worker.js`)**:
+   - Auditado el entorno local: no existe un repositorio standalone llamado `webcert`; las fuentes encontradas en la mini PC son `/home/yepzhi/projects/SocialApp/webcert.html` (versión base PDF-lib) y `/home/yepzhi/projects/yepzhiweb/hub/webcert.html` + `workers/webcert-api/index.js` (versión completa con firma criptográfica SHA-256/HMAC, QR y metadatos W3C Open Badges 3.0).
+   - Se porta la lógica criptográfica y de generación PDF client-side (`pdf-lib` + `qrcode`) a `content/stemos_certificates.js` y al Edge Worker (`worker.js` en `/api/credentials/sign` y `/api/credentials/verify`), soportando firma HMAC-SHA256 cuando existe secreto en el servidor y firma determinista `webcert-sha256` verificable de extremo a extremo.
+
+3. **Eliminación total del QR secundario (`mailto:`) y verificación única en `stemos.org/verify`**:
+   - Se elimina por completo el QR secundario que generaba correos electrónicos (`mailto:`).
+   - Cada certificado incluye un **único código QR** y enlace verificable que apunta exclusivamente a `https://stemos.org/verify` (`verify.html`), donde se valida la autenticidad criptográfica del folio, estudiante, nivel MCER, las 5 competencias, fecha y autorizador.
+
+4. **Nueva plantilla PDF oficial con identidad visual stemOS (sin azules, sin plantilla Richmond)**:
+   - Plantilla vectorial generada desde cero con `pdf-lib` en formato horizontal Letter (`792 × 612 pt`), usando la paleta oficial stemOS **sin colores azules**: verde esmeralda profundo (`#064e3b` / `#059669`), acentos ámbar/oro (`#d97706` / `#f59e0b`), obsidiana (`#111827`) y papel marfil (`#fcfdfc`).
+   - Incluye nombre del estudiante, nivel MCER, puntaje global y desglose de 5 competencias, fecha del examen y de emisión, folio verificable, firma autorizada (`Alberto Yépiz · Usuario Master stemOS`) y el único QR hacia `https://stemos.org/verify`.
+
+5. **Despliegue y verificación en vivo**:
+   - Suite de regresión dedicada (`scripts/test_placement_certificates.cjs`) + suites existentes.
+   - Commit en español y `git push origin main` para desplegar vía Cloudflare, con verificación en vivo sobre `https://stemos.org`.
+
+

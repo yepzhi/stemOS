@@ -1494,6 +1494,11 @@
                     <span>Teacher LAB</span>
                     <span class="nav-badge-pill" style="background:rgba(20,184,166,0.22); color:#2dd4bf;">PDF</span>
                 </a>
+                <a href="#certificates" class="nav-item" id="nav-certificates">
+                    <i class="fa-solid fa-certificate"></i>
+                    <span>Certificados Placement</span>
+                    <span class="nav-badge-pill" id="badge-teacher-cert-count" style="background:rgba(16,185,129,0.22); color:#34d399;">0</span>
+                </a>
                 <a href="javascript:void(0)" onclick="openCreateGroupModal()" class="nav-item">
                     <i class="fa-solid fa-plus-circle"></i>
                     <span>New Group / Class</span>
@@ -2136,6 +2141,39 @@
                     </div>
                 </div>
 
+                <!-- ══════════════════════════════════════════════════════════
+                     VIEW: CERTIFICADOS PLACEMENT (#certificates — Fase 5)
+                     ══════════════════════════════════════════════════════════ -->
+                <div id="view-certificates" class="portal-view">
+                    <div class="tlab-card" style="margin-bottom:18px; border:1px solid rgba(16,185,129,0.35);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                            <div>
+                                <div style="font-size:0.74rem; font-weight:800; color:#34d399; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">
+                                    <i class="fa-solid fa-certificate"></i> Solicitudes de Certificados · Placement Test
+                                </div>
+                                <h3 style="margin:0; font-size:1.18rem; color:#ffffff;">Emisión y Validación de Certificados</h3>
+                                <p style="margin:4px 0 0; font-size:0.83rem; color:#cbd5e1;" id="teacher-cert-master-notice">
+                                    Autorizador Master vigente: <strong>yepzhi@gmail.com</strong>.
+                                </p>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                <select id="teacher-cert-filter-status" onchange="renderTeacherCertificatesView()" style="background:#0f172a; color:#f8fafc; border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:8px 12px; font-size:0.82rem; font-weight:700;">
+                                    <option value="all">Todas</option>
+                                    <option value="pendiente">Pendientes</option>
+                                    <option value="aprobado">Aprobadas</option>
+                                    <option value="rechazado">Rechazadas</option>
+                                </select>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="renderTeacherCertificatesView()">
+                                    <i class="fa-solid fa-rotate"></i> Actualizar
+                                </button>
+                            </div>
+                        </div>
+                        <div id="teacher-cert-feedback" style="display:none; margin-top:12px; padding:10px 14px; border-radius:10px; font-size:0.84rem; font-weight:700;"></div>
+                    </div>
+
+                    <div id="teacher-cert-requests-list" style="display:flex; flex-direction:column; gap:14px;"></div>
+                </div>
+
                 <!-- Portal Footer -->
                 <footer style="margin-top: 36px; padding: 20px 0 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: #94a3b8; flex-wrap: wrap; gap: 12px;">
                     <div style="display: flex; align-items: center; gap: 10px;">
@@ -2764,8 +2802,11 @@
     <script src="content/stemos_lazy_loader.js?v=1.0.0" defer></script>
     <script src="content/esp_lesson_designs.js?v=2026.11" defer></script>
     <script src="content/stemos_curriculum_config.js?v=2026.11" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js" integrity="sha384-HGmnkDZJy7mRkoARekrrj0VjEFSh9a0Z8qxGri/kTTAJkgR8hqD1lHsYSh3JdzRi" crossorigin="anonymous" defer></script>
     <script src="content/stemos_slides.js?v=2026.11" defer></script>
     <script src="content/stemos_teacher_lab.js?v=1.0.0" defer></script>
+    <script src="content/stemos_certificates.js?v=5.0.0" defer></script>
 
     <!-- Teacher Portal Application Logic -->
     <script>
@@ -2929,6 +2970,11 @@
                 return;
             }
 
+            if (hash === 'certificates') {
+                showView('certificates');
+                return;
+            }
+
             if (hash === 'login') {
                 showView('login');
                 return;
@@ -2957,12 +3003,16 @@
 
             const navClasses = document.getElementById('nav-my-classes');
             const navLab = document.getElementById('nav-teacher-lab');
-            if (navClasses) navClasses.classList.toggle('is-active', viewId !== 'teacher-lab');
+            const navCerts = document.getElementById('nav-certificates');
+            if (navClasses) navClasses.classList.toggle('is-active', viewId !== 'teacher-lab' && viewId !== 'certificates');
             if (navLab) navLab.classList.toggle('is-active', viewId === 'teacher-lab');
+            if (navCerts) navCerts.classList.toggle('is-active', viewId === 'certificates');
 
             const heading = document.getElementById('teacher-view-heading');
             if (heading) {
-                heading.textContent = viewId === 'teacher-lab' ? 'Teacher LAB · Generador de Clases desde PDF' : 'My Assigned Classes';
+                heading.textContent = viewId === 'teacher-lab'
+                    ? 'Teacher LAB · Generador de Clases desde PDF'
+                    : (viewId === 'certificates' ? 'Certificados Placement Test' : 'My Assigned Classes');
             }
 
             if (window.innerWidth <= 860) toggleSidebar(false);
@@ -2970,6 +3020,168 @@
             if (viewId === 'my-classes') renderMyClassesView();
             if (viewId === 'class-detail') renderClassDetailView();
             if (viewId === 'teacher-lab') initTeacherLabView();
+            if (viewId === 'certificates') renderTeacherCertificatesView();
+        }
+
+        function showTeacherCertFeedback(msg, isError) {
+            const box = document.getElementById('teacher-cert-feedback');
+            if (!box) return;
+            box.style.display = 'block';
+            box.style.background = isError ? 'rgba(239,68,68,0.16)' : 'rgba(16,185,129,0.16)';
+            box.style.border = isError ? '1px solid rgba(239,68,68,0.45)' : '1px solid rgba(16,185,129,0.45)';
+            box.style.color = isError ? '#fecaca' : '#a7f3d0';
+            box.textContent = msg;
+        }
+
+        function canTeacherApproveCerts() {
+            const email = String(state.auth && state.auth.email ? state.auth.email : '').trim().toLowerCase();
+            if (window.STEMOS_CERTIFICATES && window.STEMOS_CERTIFICATES.isMasterApprover(email)) return true;
+            const isLocalSandbox = ['localhost', '127.0.0.1'].includes(window.location.hostname) && state.auth;
+            return Boolean(isLocalSandbox);
+        }
+
+        async function updateTeacherCertBadge() {
+            if (!window.STEMOS_CERTIFICATES) return;
+            try {
+                const isMaster = canTeacherApproveCerts();
+                const classIds = (state.classes || []).map(c => c.id);
+                const pending = await window.STEMOS_CERTIFICATES.listCertificateRequests({
+                    status: 'pendiente',
+                    classIds: classIds,
+                    includeAll: isMaster
+                });
+                const badge = document.getElementById('badge-teacher-cert-count');
+                if (badge) badge.textContent = String(pending.length);
+            } catch (_) {}
+        }
+
+        async function renderTeacherCertificatesView() {
+            const listEl = document.getElementById('teacher-cert-requests-list');
+            const noticeEl = document.getElementById('teacher-cert-master-notice');
+            if (!listEl) return;
+            if (!window.STEMOS_CERTIFICATES) {
+                listEl.innerHTML = '<div class="tlab-card" style="color:#94a3b8;">Cargando módulo de certificados...</div>';
+                return;
+            }
+
+            const email = String(state.auth && state.auth.email ? state.auth.email : '').trim().toLowerCase();
+            const isMaster = canTeacherApproveCerts();
+            if (noticeEl) {
+                noticeEl.innerHTML = isMaster
+                    ? `Autorizador Master activo (<strong>${esc(email || 'yepzhi@gmail.com')}</strong>). Puedes aprobar y emitir certificados.`
+                    : `Sesión docente (${esc(email || 'docente')}). Las solicitudes de tus alumnos se muestran para seguimiento; la autorización final vigente corresponde al usuario Master <strong>yepzhi@gmail.com</strong>.`;
+            }
+
+            const statusFilter = document.getElementById('teacher-cert-filter-status')?.value || 'all';
+            const classIds = (state.classes || []).map(c => c.id);
+            const requests = await window.STEMOS_CERTIFICATES.listCertificateRequests({
+                status: statusFilter,
+                classIds: classIds,
+                includeAll: isMaster
+            });
+            updateTeacherCertBadge();
+
+            if (!requests.length) {
+                listEl.innerHTML = '<div class="tlab-card" style="text-align:center; color:#94a3b8;">No hay solicitudes de certificado registradas para este filtro.</div>';
+                return;
+            }
+
+            listEl.innerHTML = requests.map(req => {
+                const sec = req.sectionScores || {};
+                const sTxt = (sec.speaking?.skipped || sec.speaking?.pct === null || sec.speaking?.pct === undefined) ? 'Omitido' : `${sec.speaking.pct}%`;
+                const badgeStyle = req.status === 'aprobado'
+                    ? 'background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.4);'
+                    : (req.status === 'rechazado'
+                        ? 'background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.4);'
+                        : 'background:rgba(245,158,11,0.2); color:#fcd34d; border:1px solid rgba(245,158,11,0.4);');
+                return `
+                    <div class="tlab-card">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                            <div>
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                    <strong style="color:#ffffff; font-size:1rem;">${esc(req.studentName)}</strong>
+                                    <span style="padding:3px 9px; border-radius:999px; font-size:0.72rem; font-weight:800; ${badgeStyle}">${esc(String(req.status || 'pendiente').toUpperCase())}</span>
+                                    <span style="padding:3px 9px; border-radius:999px; font-size:0.72rem; font-weight:800; background:rgba(56,189,248,0.16); color:#38bdf8;">MCER ${esc(req.cefrLevel)} · ${esc(req.totalScore)}/100</span>
+                                </div>
+                                <div style="font-size:0.79rem; color:#94a3b8; margin-top:4px;">
+                                    Folio: <strong style="color:#34d399; font-family:var(--font-mono);">${esc(req.folio)}</strong> · Clase: ${esc(req.className || 'Independent Study Cohort')} · Fecha: ${esc(req.examDate || '-')}
+                                </div>
+                            </div>
+                            <div style="font-size:0.75rem; color:#64748b;">
+                                G:${esc(sec.grammar?.pct ?? 0)}% · L:${esc(sec.listening?.pct ?? 0)}% · R:${esc(sec.reading?.pct ?? 0)}% · W:${esc(sec.writing?.pct ?? 0)}% · S:${esc(sTxt)}
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
+                            <div style="flex:1; min-width:200px;">
+                                ${req.status === 'pendiente' && isMaster ? `
+                                    <input type="text" id="teacher-cert-note-${esc(req.folio)}" placeholder="Nota de autorización o rechazo (opcional)" style="width:100%; background:#0f172a; color:#f8fafc; border:1px solid rgba(255,255,255,0.14); border-radius:8px; padding:7px 10px; font-size:0.8rem;">
+                                ` : (req.reviewNote ? `<span style="font-size:0.78rem; color:#cbd5e1;">Nota: ${esc(req.reviewNote)}</span>` : '')}
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                ${req.status === 'pendiente' ? `
+                                    <button type="button" class="btn btn-sm" style="background:#059669; color:#fff; border:none;" ${isMaster ? '' : 'disabled'} onclick="handleTeacherApproveCert('${esc(req.folio)}')">
+                                        <i class="fa-solid fa-check"></i> Autorizar y Emitir
+                                    </button>
+                                    <button type="button" class="btn btn-sm" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.4);" ${isMaster ? '' : 'disabled'} onclick="handleTeacherRejectCert('${esc(req.folio)}')">
+                                        <i class="fa-solid fa-xmark"></i> Rechazar
+                                    </button>
+                                ` : ''}
+                                ${req.status === 'aprobado' ? `
+                                    <button type="button" class="btn btn-sm" style="background:#059669; color:#fff; border:none;" onclick="handleTeacherDownloadCert('${esc(req.folio)}')">
+                                        <i class="fa-solid fa-file-pdf"></i> Descargar PDF
+                                    </button>
+                                    <a href="${esc(req.certificate?.verificationUrl || 'https://stemos.org/verify')}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+                                        <i class="fa-solid fa-shield-check"></i> Verificar en /verify
+                                    </a>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function handleTeacherApproveCert(folio) {
+            if (!window.STEMOS_CERTIFICATES) return;
+            const note = document.getElementById('teacher-cert-note-' + folio)?.value.trim() || '';
+            try {
+                const res = await window.STEMOS_CERTIFICATES.approveCertificateRequest(folio, {
+                    approverEmail: (state.auth && state.auth.email) || 'yepzhi@gmail.com',
+                    approverName: (state.auth && state.auth.name) || 'Alberto Yépiz',
+                    note: note || 'Certificado autorizado y firmado por usuario Master'
+                });
+                showTeacherCertFeedback(`Certificado ${res.request.folio} autorizado y emitido.`, false);
+                await renderTeacherCertificatesView();
+            } catch (err) {
+                showTeacherCertFeedback(err && err.message ? err.message : 'No se pudo autorizar el certificado.', true);
+            }
+        }
+
+        async function handleTeacherRejectCert(folio) {
+            if (!window.STEMOS_CERTIFICATES) return;
+            const note = document.getElementById('teacher-cert-note-' + folio)?.value.trim() || 'Solicitud rechazada.';
+            try {
+                const res = await window.STEMOS_CERTIFICATES.rejectCertificateRequest(folio, {
+                    approverEmail: (state.auth && state.auth.email) || 'yepzhi@gmail.com',
+                    approverName: (state.auth && state.auth.name) || 'Alberto Yépiz',
+                    note: note
+                });
+                showTeacherCertFeedback(`Solicitud ${res.request.folio} rechazada.`, false);
+                await renderTeacherCertificatesView();
+            } catch (err) {
+                showTeacherCertFeedback(err && err.message ? err.message : 'Error al rechazar solicitud.', true);
+            }
+        }
+
+        async function handleTeacherDownloadCert(folio) {
+            if (!window.STEMOS_CERTIFICATES) return;
+            try {
+                const req = await window.STEMOS_CERTIFICATES.getCertificateRequestByFolio(folio);
+                if (!req || !req.certificate) throw new Error('Certificado aún no emitido.');
+                await window.STEMOS_CERTIFICATES.downloadPlacementCertificatePDF(req);
+            } catch (err) {
+                showTeacherCertFeedback(err && err.message ? err.message : 'Error generando PDF.', true);
+            }
         }
 
         function toggleSidebar(open) {
@@ -4779,6 +4991,7 @@
             initState();
             window.addEventListener('hashchange', handleRouting);
             handleRouting();
+            updateTeacherCertBadge();
 
             // Initialize Campus Federation
             try {

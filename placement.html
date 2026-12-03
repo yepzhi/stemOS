@@ -2025,11 +2025,47 @@
                 </div>
 
                 <!-- Student Folio Card -->
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:12px 16px; margin-bottom:24px; font-size:0.82rem; color:var(--text-dim); display:flex; justify-content:space-around; flex-wrap:wrap; gap:8px;">
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:12px 16px; margin-bottom:18px; font-size:0.82rem; color:var(--text-dim); display:flex; justify-content:space-around; flex-wrap:wrap; gap:8px;">
                     <div>Estudiante: <strong style="color:var(--text-main);" id="res-student-name">Estudiante stemOS</strong></div>
                     <div>Carrera / Programa: <strong style="color:var(--text-main);" id="res-career-val">Ingeniería Mecatrónica</strong></div>
                     <div>Folio: <strong style="color:var(--primary); font-family:var(--font-mono);" id="res-folio-val">STEMOS-MCER-DEMO</strong></div>
                     <div>Fecha: <strong style="color:var(--text-main);" id="res-date-val">Ciclo 2026</strong></div>
+                </div>
+
+                <!-- Solicitud y Estado de Certificado Placement Test (Fase 5) -->
+                <div id="placement-cert-request-card" style="background:linear-gradient(135deg, #ecfdf5 0%, #fffbeb 100%); border:1.5px solid #a7f3d0; border-radius:18px; padding:20px; margin-bottom:22px; text-align:left;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div style="width:40px; height:40px; border-radius:12px; background:#064e3b; color:#f59e0b; display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
+                                <i class="fa-solid fa-certificate"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight:800; font-size:0.98rem; color:#064e3b;">Certificado Oficial del Placement Test</div>
+                                <div style="font-size:0.78rem; color:#065f46;">Acreditación verificable con firma criptográfica en <code>stemos.org/verify</code></div>
+                            </div>
+                        </div>
+                        <span id="placement-cert-status-badge" style="display:none; padding:5px 12px; border-radius:999px; font-size:0.75rem; font-weight:800; letter-spacing:0.3px;"></span>
+                    </div>
+
+                    <div id="placement-cert-status-panel" style="font-size:0.85rem; color:#374151; line-height:1.5; margin-bottom:14px;">
+                        Solicita la emisión de tu certificado. Tu solicitud llegará para autorización del administrador Master (<strong>yepzhi@gmail.com</strong>) o docente titular asignado.
+                    </div>
+
+                    <div id="placement-cert-actions" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                        <button type="button" class="btn" id="btn-request-placement-cert" style="background:linear-gradient(135deg, #064e3b 0%, #059669 100%); color:#ffffff; border:none; padding:12px 20px; border-radius:12px; font-weight:800; font-size:0.9rem; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(5,150,105,0.28);">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Solicitar certificado</span>
+                        </button>
+                        <button type="button" class="btn" id="btn-refresh-placement-cert" style="display:none; background:#ffffff; color:#064e3b; border:1px solid #a7f3d0; padding:10px 14px; border-radius:10px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+                            <i class="fa-solid fa-rotate"></i> Actualizar estado
+                        </button>
+                        <button type="button" class="btn" id="btn-download-placement-cert" style="display:none; background:#059669; color:#ffffff; border:none; padding:12px 18px; border-radius:12px; font-weight:800; font-size:0.88rem; cursor:pointer; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-file-pdf"></i> Descargar Certificado PDF
+                        </button>
+                        <a id="link-verify-placement-cert" href="https://stemos.org/verify" target="_blank" rel="noopener" style="display:none; background:#fffbeb; color:#b45309; border:1px solid #fcd34d; padding:10px 14px; border-radius:10px; font-weight:700; font-size:0.82rem; text-decoration:none; align-items:center; gap:6px;">
+                            <i class="fa-solid fa-shield-check"></i> Verificar en stemos.org/verify
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Actions -->
@@ -2143,8 +2179,11 @@
     <script src="content/firebase_adapter.js?v=6.2.0" defer></script>
     <script src="content/gemini_service.js?v=6.3.0" defer></script>
     <script src="content/career_tracks.js?v=2.1.0" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js" integrity="sha384-HGmnkDZJy7mRkoARekrrj0VjEFSh9a0Z8qxGri/kTTAJkgR8hqD1lHsYSh3JdzRi" crossorigin="anonymous" defer></script>
     <script src="content/stemos_tts.js?v=2.2.0" defer></script>
     <script src="content/placement_test.js?v=3.1.0" defer></script>
+    <script src="content/stemos_certificates.js?v=5.0.0" defer></script>
     <script>
         // ── Bilingual Language Engine (ES / EN) ──
         let currentLang = (function() {
@@ -4188,7 +4227,185 @@
             if (careerValEl) careerValEl.textContent = fullCareerDisplay;
             document.getElementById('res-folio-val').textContent = state.student.folio || 'STEMOS-MCER-VALID';
             document.getElementById('res-date-val').textContent = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            if (typeof refreshPlacementCertificateUI === 'function') {
+                refreshPlacementCertificateUI(state.student.folio);
+            }
         }
+
+        // ── Fase 5: Solicitud y Estado de Certificado en Resultados ──
+        let certUnsubscribe = null;
+        let currentCertRequestRecord = null;
+
+        function escCertHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderPlacementCertificateStatus(req) {
+            currentCertRequestRecord = req || null;
+            const badge = document.getElementById('placement-cert-status-badge');
+            const panel = document.getElementById('placement-cert-status-panel');
+            const btnReq = document.getElementById('btn-request-placement-cert');
+            const btnRef = document.getElementById('btn-refresh-placement-cert');
+            const btnDl = document.getElementById('btn-download-placement-cert');
+            const linkVer = document.getElementById('link-verify-placement-cert');
+            if (!badge || !panel || !btnReq) return;
+
+            if (!req) {
+                badge.style.display = 'none';
+                panel.innerHTML = 'Solicita la emisión de tu certificado. Tu solicitud quedará registrada con estado <strong>pendiente</strong> para autorización del administrador Master (<strong>yepzhi@gmail.com</strong>) o maestro de tu clase.';
+                btnReq.style.display = 'inline-flex';
+                btnReq.disabled = false;
+                btnReq.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>Solicitar certificado</span>';
+                if (btnRef) btnRef.style.display = 'none';
+                if (btnDl) btnDl.style.display = 'none';
+                if (linkVer) linkVer.style.display = 'none';
+                return;
+            }
+
+            badge.style.display = 'inline-flex';
+            if (btnRef) btnRef.style.display = 'inline-flex';
+
+            if (req.status === 'aprobado') {
+                badge.style.background = '#d1fae5';
+                badge.style.color = '#065f46';
+                badge.style.border = '1px solid #34d399';
+                badge.textContent = 'APROBADO Y EMITIDO';
+                const issuedDate = window.STEMOS_CERTIFICATES ? window.STEMOS_CERTIFICATES.formatDisplayDate(req.reviewedAt || req.certificate?.issuedOn) : (req.reviewedAt || '');
+                panel.innerHTML = `
+                    <div style="color:#064e3b; font-weight:700; margin-bottom:4px;"><i class="fa-solid fa-circle-check" style="color:#059669;"></i> Certificado autorizado por ${escCertHtml(req.reviewedByName || 'Alberto Yépiz')} (${escCertHtml(req.reviewedBy || 'yepzhi@gmail.com')})</div>
+                    <div style="font-size:0.8rem; color:#065f46;">Folio: <strong style="font-family:var(--font-mono);">${escCertHtml(req.folio)}</strong> · Nivel MCER: <strong>${escCertHtml(req.cefrLevel)}</strong> (${escCertHtml(req.totalScore)}/100) · Emitido: ${escCertHtml(issuedDate)}</div>
+                `;
+                btnReq.style.display = 'none';
+                if (btnDl) btnDl.style.display = 'inline-flex';
+                if (linkVer && req.certificate && req.certificate.verificationUrl) {
+                    linkVer.href = req.certificate.verificationUrl;
+                    linkVer.style.display = 'inline-flex';
+                }
+            } else if (req.status === 'rechazado') {
+                badge.style.background = '#fee2e2';
+                badge.style.color = '#991b1b';
+                badge.style.border = '1px solid #fca5a5';
+                badge.textContent = 'RECHAZADO';
+                panel.innerHTML = `
+                    <div style="color:#991b1b; font-weight:700; margin-bottom:4px;"><i class="fa-solid fa-circle-xmark"></i> Tu solicitud de certificado fue rechazada</div>
+                    <div style="font-size:0.8rem; color:#7f1d1d;">Motivo: ${escCertHtml(req.reviewNote || 'Verifica tus datos académicos con tu coordinador.')}</div>
+                `;
+                btnReq.style.display = 'inline-flex';
+                btnReq.disabled = false;
+                btnReq.innerHTML = '<i class="fa-solid fa-rotate-right"></i><span>Volver a solicitar certificado</span>';
+                if (btnDl) btnDl.style.display = 'none';
+                if (linkVer) linkVer.style.display = 'none';
+            } else {
+                badge.style.background = '#fef3c7';
+                badge.style.color = '#92400e';
+                badge.style.border = '1px solid #fcd34d';
+                badge.textContent = 'PENDIENTE DE AUTORIZACIÓN';
+                const reqDate = window.STEMOS_CERTIFICATES ? window.STEMOS_CERTIFICATES.formatDisplayDate(req.requestedAt) : (req.requestedAt || '');
+                panel.innerHTML = `
+                    <div style="color:#92400e; font-weight:700; margin-bottom:4px;"><i class="fa-solid fa-clock"></i> Solicitud enviada y en revisión</div>
+                    <div style="font-size:0.8rem; color:#78350f;">Folio: <strong style="font-family:var(--font-mono);">${escCertHtml(req.folio)}</strong> · Nivel: <strong>${escCertHtml(req.cefrLevel)}</strong> · Autorizador asignado: <strong>${escCertHtml(req.assignedApproverEmail || 'yepzhi@gmail.com')}</strong> · Solicitado: ${escCertHtml(reqDate)}</div>
+                `;
+                btnReq.style.display = 'none';
+                if (btnDl) btnDl.style.display = 'none';
+                if (linkVer) linkVer.style.display = 'none';
+            }
+        }
+
+        async function refreshPlacementCertificateUI(folio) {
+            if (!folio || !window.STEMOS_CERTIFICATES) {
+                renderPlacementCertificateStatus(null);
+                return;
+            }
+            if (typeof certUnsubscribe === 'function') {
+                try { certUnsubscribe(); } catch (_) {}
+                certUnsubscribe = null;
+            }
+            const existing = await window.STEMOS_CERTIFICATES.getCertificateRequestByFolio(folio);
+            renderPlacementCertificateStatus(existing);
+            certUnsubscribe = window.STEMOS_CERTIFICATES.subscribeCertificateRequest(folio, function (updated) {
+                renderPlacementCertificateStatus(updated);
+            });
+        }
+
+        (function initPlacementCertHandlers() {
+            const btnReq = document.getElementById('btn-request-placement-cert');
+            const btnRef = document.getElementById('btn-refresh-placement-cert');
+            const btnDl = document.getElementById('btn-download-placement-cert');
+
+            if (btnReq) {
+                btnReq.addEventListener('click', async () => {
+                    if (!window.STEMOS_CERTIFICATES || !state.evaluationResult || !state.student) return;
+                    const folio = state.student.folio;
+                    const fullName = `${state.student.firstName || ''} ${state.student.lastName || ''}`.trim();
+                    if (!folio || !fullName) return;
+
+                    btnReq.disabled = true;
+                    btnReq.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Enviando solicitud...</span>';
+                    try {
+                        const res = state.evaluationResult;
+                        const lvl = res.assignedLevel || res.level || 'A1';
+                        const totalScore = res.totalScore ?? res.score ?? res.percentage ?? 0;
+                        const result = await window.STEMOS_CERTIFICATES.createCertificateRequest({
+                            folio: folio,
+                            studentName: fullName,
+                            studentEmail: state.student.email || '',
+                            matricula: state.student.matricula || '',
+                            careerName: state.student.career || '',
+                            institutionId: (state.student.institution === 'UTyP' || state.student.institution === 'UPMXL') ? 'upbc-mexicali' : (state.student.institution || 'tecnm-saltillo'),
+                            cefrLevel: lvl,
+                            totalScore: totalScore,
+                            sectionScores: res.sectionScores || {},
+                            examDate: new Date().toISOString().slice(0, 10)
+                        });
+                        renderPlacementCertificateStatus(result.request);
+                        if (typeof certUnsubscribe !== 'function') {
+                            certUnsubscribe = window.STEMOS_CERTIFICATES.subscribeCertificateRequest(folio, renderPlacementCertificateStatus);
+                        }
+                    } catch (err) {
+                        btnReq.disabled = false;
+                        btnReq.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>Solicitar certificado</span>';
+                        const panel = document.getElementById('placement-cert-status-panel');
+                        if (panel) {
+                            panel.innerHTML = `<span style="color:#b91c1c; font-weight:700;">Error al enviar solicitud: ${escCertHtml(err && err.message ? err.message : 'Intenta nuevamente.')}</span>`;
+                        }
+                    }
+                });
+            }
+
+            if (btnRef) {
+                btnRef.addEventListener('click', async () => {
+                    if (!state.student || !state.student.folio) return;
+                    btnRef.disabled = true;
+                    await refreshPlacementCertificateUI(state.student.folio);
+                    btnRef.disabled = false;
+                });
+            }
+
+            if (btnDl) {
+                btnDl.addEventListener('click', async () => {
+                    if (!currentCertRequestRecord || !window.STEMOS_CERTIFICATES) return;
+                    btnDl.disabled = true;
+                    const prev = btnDl.innerHTML;
+                    btnDl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generando PDF...';
+                    try {
+                        await window.STEMOS_CERTIFICATES.downloadPlacementCertificatePDF(currentCertRequestRecord);
+                    } catch (err) {
+                        const panel = document.getElementById('placement-cert-status-panel');
+                        if (panel) {
+                            panel.innerHTML += `<div style="color:#b91c1c; font-size:0.8rem; margin-top:6px;">Error al generar PDF: ${escCertHtml(err && err.message ? err.message : err)}</div>`;
+                        }
+                    } finally {
+                        btnDl.disabled = false;
+                        btnDl.innerHTML = prev;
+                    }
+                });
+            }
+        })();
 
         // ── Retake Handler ──
         document.getElementById('btn-retake-test').addEventListener('click', () => {

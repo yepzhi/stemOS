@@ -38,6 +38,10 @@ const ADMIN_EMAIL_ALLOWLIST = new Set([
   'admin@stemos.org'
 ]);
 
+const MASTER_APPROVER_EMAILS = new Set([
+  'yepzhi@gmail.com'
+]);
+
 const TEACHER_EMAIL_ALLOWLIST = new Set([
   'r.hernandez@saltillo.tecnm.mx',
   'e.vazquez@saltillo.tecnm.mx',
@@ -872,6 +876,7 @@ async function handleVerifyRole(request, env, origin, clientIp) {
       uid,
       email,
       role: 'admin',
+      isMaster: MASTER_APPROVER_EMAILS.has(email),
       institutionId: matchedInst ? matchedInst.institutionId : 'tecnm-saltillo',
       institutionName: matchedInst ? matchedInst.institutionName : 'TecNM Campus Saltillo',
       verifiedAt: new Date().toISOString()
@@ -891,6 +896,7 @@ async function handleVerifyRole(request, env, origin, clientIp) {
     uid,
     email,
     role: isExplicitAdmin ? 'admin' : 'teacher',
+    isMaster: MASTER_APPROVER_EMAILS.has(email),
     institutionId: matchedInst ? matchedInst.institutionId : 'tecnm-saltillo',
     institutionName: matchedInst ? matchedInst.institutionName : 'TecNM Campus Saltillo',
     verifiedAt: new Date().toISOString()
@@ -898,9 +904,55 @@ async function handleVerifyRole(request, env, origin, clientIp) {
 }
 
 /**
- * Phase 91: W3C Open Badges 3.0 Cryptographic Signing & Verification
+ * Phase 91 & Fase 5: W3C Open Badges 3.0 & Placement Certificate Cryptographic Signing & Verification
  * (/api/credentials/sign, /api/credentials/verify)
  */
+function encodeCompactSkills(sectionScores) {
+  if (!sectionScores || typeof sectionScores !== 'object') return 'g0-l0-r0-w0-sNA';
+  const getPct = (key) => {
+    const s = sectionScores[key];
+    if (!s) return key === 'speaking' ? 'NA' : '0';
+    if (key === 'speaking' && (s.skipped || s.pct === null || s.pct === undefined)) return 'NA';
+    const val = Number(s.pct ?? s.score ?? 0);
+    return Number.isFinite(val) ? String(Math.max(0, Math.min(100, Math.round(val)))) : (key === 'speaking' ? 'NA' : '0');
+  };
+  return `g${getPct('grammar')}-l${getPct('listening')}-r${getPct('reading')}-w${getPct('writing')}-s${getPct('speaking')}`;
+}
+
+function parseCompactSkills(skillsStr) {
+  const m = String(skillsStr || '').trim().match(/^g(\d+)-l(\d+)-r(\d+)-w(\d+)-s(\d+|NA)$/i);
+  if (!m) return null;
+  const spSkipped = m[5].toUpperCase() === 'NA';
+  return {
+    grammar: { pct: Number(m[1]) },
+    listening: { pct: Number(m[2]) },
+    reading: { pct: Number(m[3]) },
+    writing: { pct: Number(m[4]) },
+    speaking: { pct: spSkipped ? null : Number(m[5]), skipped: spSkipped }
+  };
+}
+
+function buildPlacementCanonicalPayload({ folio, student, level, score, examDate, issuedOn, approver, skills }) {
+  const normFolio = String(folio || '').trim().toUpperCase();
+  const normStudent = String(student || '').trim().replace(/\s+/g, ' ');
+  const normLevel = String(level || 'A1').trim().toUpperCase();
+  const normScore = String(Math.round(Number(score) || 0));
+  const normDate = String(examDate || '').trim();
+  const normIssued = String(issuedOn || '').trim();
+  const normApprover = String(approver || 'yepzhi@gmail.com').trim().toLowerCase();
+  const normSkills = String(skills || 'g0-l0-r0-w0-sNA').trim();
+  return `STEMOS-PLACEMENT-CERT-V1|STANDARD:W3C-OB3|ISSUER:STEMOS.ORG|FOLIO:${normFolio}|STUDENT:${normStudent}|LEVEL:${normLevel}|SCORE:${normScore}|DATE:${normDate}|ISSUED:${normIssued}|APPROVER:${normApprover}|SKILLS:${normSkills}`;
+}
+
+function isMasterApproverEmail(email, env) {
+  const clean = String(email || '').trim().toLowerCase();
+  if (!clean) return false;
+  if (MASTER_APPROVER_EMAILS.has(clean)) return true;
+  const extra = (env && env.CERT_MASTER_EMAILS ? String(env.CERT_MASTER_EMAILS) : '')
+    .toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+  return extra.includes(clean);
+}
+
 async function handleSignCredential(request, env, origin, clientIp) {
   if (request.method !== 'POST') {
     return jsonResponse({ error: 'Method not allowed' }, 405, origin);
@@ -915,16 +967,139 @@ async function handleSignCredential(request, env, origin, clientIp) {
     return jsonResponse({ error: 'Authentication required to sign credentials' }, 401, origin);
   }
 
-  const signingSecret = env.CREDENTIAL_SIGNING_SECRET || env.WEBCERT_SERVER_SECRET;
-  if (!signingSecret) {
-    return jsonResponse({ error: 'Credential signing service is not configured' }, 503, origin);
-  }
-
   let body;
   try {
     body = await request.json();
   } catch (_) {
     return jsonResponse({ error: 'Invalid JSON body' }, 400, origin);
+  }
+
+  const signingSecret = env.CREDENTIAL_SIGNING_SECRET || env.WEBCERT_SERVER_SECRET;
+
+  // Fase 5: Placement Test Certificate Signing (Master Approver Only)
+  if (body && body.type === 'placement') {
+    const tokenEmail = String(verifiedToken.email || '').trim().toLowerCase();
+    if (verifiedToken.email_verified !== true || !isMasterApproverEmail(tokenEmail, env)) {
+      return jsonResponse({
+        error: 'Solo el usuario Master (yepzhi@gmail.com) está autorizado para emitir certificados actualmente.'
+      }, 403, origin);
+    }
+
+    const folio = String(body.folio || '').trim().toUpperCase().slice(0, 64);
+    const studentName = String(body.studentName || body.recipientName || '').trim().slice(0, 140);
+    const cefrLevel = String(body.cefrLevel || body.level || 'A1').trim().toUpperCase().slice(0, 10);
+    const totalScore = Math.max(0, Math.min(100, Math.round(Number(body.totalScore ?? body.score ?? 0) || 0)));
+    const examDate = String(body.examDate || body.date || new Date().toISOString().slice(0, 10)).trim().slice(0, 40);
+    const issuedOn = String(body.issuedOn || new Date().toISOString()).trim().slice(0, 64);
+    const approver = tokenEmail;
+    const approverName = String(body.approvedByName || verifiedToken.name || 'Alberto Yépiz').trim().slice(0, 120);
+    const skillsCompact = String(body.skills || encodeCompactSkills(body.sectionScores)).trim().slice(0, 48);
+    const sectionScores = body.sectionScores || parseCompactSkills(skillsCompact);
+
+    if (!folio || !studentName) {
+      return jsonResponse({ error: 'folio y studentName son obligatorios para emitir el certificado.' }, 400, origin);
+    }
+
+    const canonicalPayload = buildPlacementCanonicalPayload({
+      folio,
+      student: studentName,
+      level: cefrLevel,
+      score: totalScore,
+      examDate,
+      issuedOn,
+      approver,
+      skills: skillsCompact
+    });
+    const payloadHash = await sha256Hex(canonicalPayload);
+
+    let alg = 'webcert-sha256';
+    let cryptosuite = 'stemos-webcert-sha256-2026';
+    let proofValue = await sha256Hex(`${canonicalPayload}|DOMAIN:STEMOS-W3C-OB3-2026`);
+    if (signingSecret) {
+      alg = 'hmac-sha256';
+      cryptosuite = 'stemos-hmac-sha256-2026';
+      proofValue = await hmacSha256Hex(signingSecret, canonicalPayload);
+    }
+
+    const verifyParams = new URLSearchParams({
+      type: 'placement',
+      folio,
+      student: studentName,
+      level: cefrLevel,
+      score: String(totalScore),
+      date: examDate,
+      issued: issuedOn,
+      approver,
+      skills: skillsCompact,
+      alg,
+      sig: proofValue
+    });
+    const verificationUrl = `https://stemos.org/verify?${verifyParams.toString()}`;
+
+    const credential = {
+      '@context': [
+        'https://www.w3.org/ns/credentials/v2',
+        'https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json'
+      ],
+      id: verificationUrl,
+      type: ['VerifiableCredential', 'OpenBadgeCredential', 'PlacementCertificate'],
+      folio,
+      issuer: {
+        id: 'https://stemos.org/issuer',
+        type: ['Profile'],
+        name: 'stemOS · Plataforma de Inglés Técnico e Industrial',
+        url: 'https://stemos.org'
+      },
+      validFrom: issuedOn,
+      name: `stemOS Placement Test Certificate · CEFR ${cefrLevel}`,
+      credentialSubject: {
+        id: `urn:stemos:placement:${encodeURIComponent(folio)}`,
+        type: ['AchievementSubject'],
+        name: studentName,
+        folio,
+        cefrLevel,
+        totalScore,
+        examDate,
+        sectionScores,
+        approvedBy: approver,
+        approvedByName: approverName,
+        achievement: {
+          id: `https://stemos.org/achievements/placement-${cefrLevel.toLowerCase()}`,
+          type: ['Achievement'],
+          name: `stemOS Placement Test — Nivel MCER ${cefrLevel} (${totalScore}/100)`,
+          description: `Evaluación diagnóstica de 5 competencias lingüísticas (Grammar, Listening, Reading, Writing, Speaking) alineada al Marco Común Europeo de Referencia (${cefrLevel}).`,
+          criteria: {
+            narrative: 'Acreditación emitida tras validación de resultados y autorización expresa del Master de la plataforma stemOS.'
+          }
+        }
+      },
+      proof: {
+        type: 'DataIntegrityProof',
+        cryptosuite,
+        alg,
+        created: issuedOn,
+        verificationMethod: 'https://stemos.org/issuer#key-1',
+        proofPurpose: 'assertionMethod',
+        payloadHash,
+        proofValue
+      }
+    };
+
+    return jsonResponse({
+      verified: true,
+      type: 'placement',
+      folio,
+      payloadHash,
+      proofValue,
+      alg,
+      cryptosuite,
+      verificationUrl,
+      credential
+    }, 200, origin);
+  }
+
+  if (!signingSecret) {
+    return jsonResponse({ error: 'Credential signing service is not configured' }, 503, origin);
   }
 
   const recipientName = String(body.recipientName || body.name || 'STEM Scholar').trim().slice(0, 120);
@@ -1011,6 +1186,120 @@ async function handleVerifyCredential(request, env, origin) {
   const subj = cred.credentialSubject || {};
   const proof = cred.proof || {};
   const achievement = subj.achievement || {};
+
+  const isPlacementCert =
+    params.type === 'placement' ||
+    (Array.isArray(cred.type) && cred.type.includes('PlacementCertificate')) ||
+    params.alg === 'webcert-sha256' ||
+    (params.alg === 'hmac-sha256' && Boolean(params.student || params.skills || subj.sectionScores));
+
+  if (isPlacementCert) {
+    const folio = String(params.folio || cred.folio || subj.folio || '').trim().toUpperCase();
+    const student = String(params.student || params.recipientName || params.name || subj.name || '').trim();
+    const level = String(params.level || params.cefrLevel || subj.cefrLevel || '').trim().toUpperCase();
+    const score = Number(params.score ?? params.totalScore ?? subj.totalScore ?? 0);
+    const examDate = String(params.date || params.examDate || subj.examDate || '').trim();
+    const issuedOn = String(params.issued || params.issuedOn || cred.validFrom || proof.created || '').trim();
+    const approver = String(params.approver || params.approvedBy || subj.approvedBy || 'yepzhi@gmail.com').trim().toLowerCase();
+    const skillsCompact = String(params.skills || (subj.sectionScores ? encodeCompactSkills(subj.sectionScores) : '')).trim();
+    const alg = String(params.alg || proof.alg || (String(proof.cryptosuite || '').includes('webcert') ? 'webcert-sha256' : 'hmac-sha256')).trim().toLowerCase();
+    const sig = String(params.sig || params.proofValue || proof.proofValue || '').trim();
+
+    if (!folio || !student || !level || !issuedOn || !sig) {
+      return jsonResponse({
+        valid: false,
+        type: 'placement',
+        folio: folio || null,
+        issuer: 'https://stemos.org/issuer',
+        error: 'Faltan parámetros obligatorios (folio, student, level, issued, sig) para verificar el certificado.'
+      }, 400, origin);
+    }
+
+    const canonicalPayload = buildPlacementCanonicalPayload({
+      folio,
+      student,
+      level,
+      score,
+      examDate,
+      issuedOn,
+      approver,
+      skills: skillsCompact
+    });
+
+    let valid = false;
+    let cryptosuite = 'stemos-webcert-sha256-2026';
+    if (alg === 'hmac-sha256') {
+      const signingSecret = env.CREDENTIAL_SIGNING_SECRET || env.WEBCERT_SERVER_SECRET;
+      if (!signingSecret) {
+        return jsonResponse({
+          valid: false,
+          type: 'placement',
+          folio,
+          issuer: 'https://stemos.org/issuer',
+          error: 'Credential verification service is not configured'
+        }, 503, origin);
+      }
+      cryptosuite = 'stemos-hmac-sha256-2026';
+      const expectedSig = await hmacSha256Hex(signingSecret, canonicalPayload);
+      valid = timingSafeEqualHex(expectedSig, sig);
+    } else if (alg === 'webcert-sha256') {
+      const expectedSig = await sha256Hex(`${canonicalPayload}|DOMAIN:STEMOS-W3C-OB3-2026`);
+      valid = timingSafeEqualHex(expectedSig, sig);
+    } else {
+      return jsonResponse({
+        valid: false,
+        type: 'placement',
+        folio,
+        issuer: 'https://stemos.org/issuer',
+        error: 'Algoritmo de firma criptográfica no soportado.'
+      }, 400, origin);
+    }
+
+    if (!valid) {
+      return jsonResponse({
+        valid: false,
+        type: 'placement',
+        folio,
+        issuer: 'https://stemos.org/issuer',
+        error: 'Firma criptográfica inválida o datos del certificado alterados.'
+      }, 400, origin);
+    }
+
+    const parsedSkills = subj.sectionScores || parseCompactSkills(skillsCompact);
+    const verifyParams = new URLSearchParams({
+      type: 'placement',
+      folio,
+      student,
+      level,
+      score: String(Math.round(score)),
+      date: examDate,
+      issued: issuedOn,
+      approver,
+      skills: skillsCompact,
+      alg,
+      sig
+    });
+
+    return jsonResponse({
+      valid: true,
+      type: 'placement',
+      folio,
+      recipientName: student,
+      cefrLevel: level,
+      totalScore: Math.round(score),
+      examDate,
+      issuedOn,
+      approvedBy: approver,
+      sectionScores: parsedSkills,
+      skillsCompact,
+      alg,
+      cryptosuite,
+      proofValue: sig,
+      verificationUrl: `https://stemos.org/verify?${verifyParams.toString()}`,
+      issuer: 'https://stemos.org/issuer',
+      standard: 'W3C Verifiable Credentials 2.0 / Open Badges 3.0'
+    }, 200, origin);
+  }
 
   const folio = String(params.folio || cred.folio || cred.id || '').replace(/^urn:uuid:stemos-credential-/, '').replace(/^https?:\/\/stemos\.org\/api\/credentials\/verify\?folio=/, '').trim();
   const recipientName = String(params.name || params.recipientName || subj.name || '').trim();
@@ -1775,7 +2064,7 @@ export default {
         status: 'ok',
         service: 'stemos-edge-worker',
         version: '7.0.0-production',
-        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'Fase4-Placement'],
+        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'Fase4-Placement', 'Fase5-Certificados'],
         placementLocalOnly: true,
         billingGuard: 'active',
         pricingMxn: { quarterly: STEMOS_PLANS.quarterly.minMxn, annual: STEMOS_PLANS.annual.minMxn }
