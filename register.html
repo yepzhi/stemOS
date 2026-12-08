@@ -202,7 +202,7 @@
             align-items: center;
             background: #0f172a;
             border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 9999px;
+            border-radius: 8px;
             padding: 2px 4px;
             gap: 2px;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
@@ -215,7 +215,7 @@
             font-size: 0.72rem;
             font-weight: 700;
             padding: 4px 8px !important;
-            border-radius: 9999px;
+            border-radius: 6px;
             cursor: pointer;
             transition: all 0.2s ease;
             font-family: inherit;
@@ -264,7 +264,7 @@
             color: var(--fg-secondary);
             background: #f1f5f9;
             padding: 6px 14px;
-            border-radius: 999px;
+            border-radius: 8px;
             border: 1px solid var(--border-glass);
             display: flex;
             align-items: center;
@@ -302,14 +302,14 @@
 
         .progress-segments {
             display: grid;
-            grid-template-columns: repeat(7, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 8px;
             margin-bottom: 10px;
         }
 
         .progress-segment {
             height: 6px;
-            border-radius: 999px;
+            border-radius: 4px;
             background: #e2e8f0;
             position: relative;
             overflow: hidden;
@@ -398,7 +398,7 @@
             color: var(--sky-600);
             background: rgba(14, 165, 233, 0.1);
             padding: 4px 12px;
-            border-radius: 999px;
+            border-radius: 6px;
             border: 1px solid rgba(14, 165, 233, 0.25);
             margin-bottom: 16px;
             text-transform: uppercase;
@@ -634,7 +634,7 @@
 
         .careers-scroll-container::-webkit-scrollbar-thumb {
             background: #cbd5e1;
-            border-radius: 999px;
+            border-radius: 4px;
         }
 
         .career-item-card {
@@ -1419,7 +1419,7 @@
                         <input type="password" id="inp-password" class="text-input" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:6px;">
-                        <span class="input-hint" style="margin:0;"><i class="fa-solid fa-envelope-circle-check"></i> Enviaremos un enlace opcional de verificación sin bloquear tu acceso.</span>
+                        <span class="input-hint" id="hint-password" style="margin:0;"><i class="fa-solid fa-envelope-circle-check"></i> Enviaremos un enlace opcional de verificación sin bloquear tu acceso.</span>
                         <button type="button" id="btn-forgot-password" onclick="handleForgotPassword()" style="background:none; border:none; color:#0284c7; font-size:0.8rem; font-weight:700; cursor:pointer; padding:4px 0; text-decoration:underline;">¿Olvidaste tu contraseña?</button>
                     </div>
                 </div>
@@ -1478,7 +1478,7 @@
                 <div class="input-group">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
                         <label class="input-label" id="lbl-campus" for="inp-campus" style="margin:0;">Institución donde estudias (Opcional)</label>
-                        <button type="button" id="btn-independent-student" onclick="selectIndependentStudentContext()" style="min-height:36px; padding:4px 12px; border-radius:999px; border:1px solid #0284c7; background:#f0f9ff; color:#0284c7; font-size:0.78rem; font-weight:700; cursor:pointer;">
+                        <button type="button" id="btn-independent-student" onclick="selectIndependentStudentContext()" style="min-height:36px; padding:4px 12px; border-radius:8px; border:1px solid #0284c7; background:#f0f9ff; color:#0284c7; font-size:0.78rem; font-weight:700; cursor:pointer;">
                             <i class="fa-solid fa-user-check"></i> Soy Estudiante Independiente
                         </button>
                     </div>
@@ -1594,8 +1594,6 @@
                 <div id="tsu-specialty-picker">
                     <span id="lbl-tsu-specialty-title"></span>
                     <div id="tsu-specialty-pills"></div>
-                </div>
-                    </div>
                 </div>
 
                 <div class="search-filter-bar">
@@ -1829,7 +1827,7 @@
             <!-- Footer Version Info -->
             <footer style="margin-top: 28px; padding-top: 16px; border-top: 1px solid rgba(226, 232, 240, 0.6); display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 0.75rem; color: #64748b; flex-wrap: wrap;">
                 <span>© 2026 stemOS &bull; All rights reserved.</span>
-                <span class="stemos-version-badge" style="display:inline-flex; align-items:center; gap:6px; font-size:0.75rem; font-family:'JetBrains Mono',monospace; color:#38bdf8; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); padding:2px 8px; border-radius:999px; font-weight:700;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#22c55e;"></span>v1.1.7</span>
+                <span class="stemos-version-badge" style="display:inline-flex; align-items:center; gap:6px; font-size:0.75rem; font-family:'JetBrains Mono',monospace; color:#38bdf8; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); padding:2px 8px; border-radius:6px; font-weight:700;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#22c55e;"></span>v1.1.7</span>
                 <span>&bull;</span>
                 <a href="/privacy" target="_blank" rel="noopener" style="color:#0284c7; font-weight:600; text-decoration:underline;">Privacy Policy</a>
                 <a href="/terms" target="_blank" rel="noopener" style="color:#0284c7; font-weight:600; text-decoration:underline;">Terms of Service</a>
@@ -1953,7 +1951,7 @@
                 stages: {
                     1: "STUDENT IDENTITY",
                     2: "ACADEMIC SUBSYSTEM",
-                    3: "ENGINEERING CAREER TRACK",
+                    3: "STARTING POINT & CREDENTIAL",
                     4: "ACADEMIC STAGE",
                     5: "REGIONAL INDUSTRIAL HUB",
                     6: "CLASS ENROLLMENT CODE",
@@ -1964,16 +1962,20 @@
                     title: "What is your full name and student email?",
                     subtitle: "Register to get your personalized path depending on your career and engineering specialization.",
                     sso_badge: "Fast 1-Click Access",
-                    sso_btn: "Inicia sesión con tu cuenta Google",
+                    sso_btn: "Sign in with Google",
                     sso_hint: "",
                     or_divider: "OR ENTER DETAILS MANUALLY",
                     lbl_name: 'Full Name <span class="req">*</span>',
                     hint_name: '<i class="fa-solid fa-circle-info"></i> Enter your legal first and last names as registered with your university.',
                     lbl_email: 'Institutional or Academic Email <span class="req">*</span>',
                     hint_email: '<i class="fa-solid fa-shield-halved"></i> Used for cohort progress synchronization and W3C Open Badges 3.0 verifiable credentials.',
+                    lbl_password: "Password to save your cloud progress (Optional with Google)",
+                    ph_password: "Minimum 6 characters",
+                    hint_password: '<i class="fa-solid fa-envelope-circle-check"></i> We send an optional verification link without blocking your access.',
+                    forgot_password: "Forgot password?",
                     lbl_matricula: "Student ID / Enrollment Number (Optional)",
-                    ph_name: "e.g. Nombre(s) y Apellidos",
-                    ph_email: "e.g. matricula@institucion.edu.mx"
+                    ph_name: "e.g. First and Last Name",
+                    ph_email: "e.g. id@university.edu"
                 },
                 step2: {
                     tag: '<i class="fa-solid fa-building-columns"></i> Question 02',
@@ -1984,9 +1986,11 @@
                     hint_campus: '<i class="fa-solid fa-circle-info"></i> Informative selection to contextualize your study path; does not imply official institutional affiliation.'
                 },
                 step3: {
-                    tag: '<i class="fa-solid fa-compass-drafting"></i> Question 03',
-                    title: "What is your degree program & career track?",
-                    subtitle: "Select your career and modality. Your academic transcript adapts dynamically to your engineering specialization and elective tracks.",
+                    tag: '<i class="fa-solid fa-shield-halved"></i> Step 3 of 3',
+                    title: "Your account is ready! Choose how to start",
+                    subtitle: "Review your student credential and choose your starting point. You can switch tracks or take the placement test anytime.",
+                    btn_placement: '<i class="fa-solid fa-bolt" aria-hidden="true"></i> Take quick diagnostic (15 min)',
+                    btn_a1: '<i class="fa-solid fa-play" aria-hidden="true"></i> Start from A1 (Beginner)',
                     lbl_modality: "Academic Level:",
                     pill_lic: "Engineering / Bachelor's (Professional)",
                     pill_tsu: "Associate Degree / TSU (2026 Intake)",
@@ -2038,7 +2042,7 @@
                 stages: {
                     1: "IDENTIDAD ESTUDIANTIL",
                     2: "SUBSISTEMA ACADÉMICO",
-                    3: "CARRERA DE INGENIERÍA",
+                    3: "PUNTO DE PARTIDA Y CREDENCIAL",
                     4: "ETAPA ACADÉMICA",
                     5: "HUB INDUSTRIAL REGIONAL",
                     6: "CÓDIGO DE CLASE",
@@ -2056,6 +2060,10 @@
                     hint_name: '<i class="fa-solid fa-circle-info"></i> Ingresa tus nombres y apellidos oficiales registrados en tu universidad.',
                     lbl_email: 'Correo Institucional o Académico <span class="req">*</span>',
                     hint_email: '<i class="fa-solid fa-shield-halved"></i> Utilizado para sincronización de progreso y emisión de credenciales verificables Open Badges 3.0.',
+                    lbl_password: "Contraseña para guardar tu progreso en la nube (Opcional si usas Google)",
+                    ph_password: "Mínimo 6 caracteres",
+                    hint_password: '<i class="fa-solid fa-envelope-circle-check"></i> Enviaremos un enlace opcional de verificación sin bloquear tu acceso.',
+                    forgot_password: "¿Olvidaste tu contraseña?",
                     lbl_matricula: "Matrícula / Número de Control (Opcional)",
                     ph_name: "ej. Nombre(s) y Apellidos",
                     ph_email: "ej. matricula@institucion.edu.mx"
@@ -2069,9 +2077,11 @@
                     hint_campus: '<i class="fa-solid fa-circle-info"></i> Selección informativa para contextualizar tu ruta de estudio; no implica afiliación oficial con la institución seleccionada.'
                 },
                 step3: {
-                    tag: '<i class="fa-solid fa-compass-drafting"></i> Pregunta 03',
-                    title: "¿Cuál es tu programa educativo y carrera?",
-                    subtitle: "Selecciona tu carrera y modalidad. Tu historial académico se adapta dinámicamente a tu especialidad de ingeniería y materias optativas.",
+                    tag: '<i class="fa-solid fa-shield-halved"></i> Paso 3 de 3',
+                    title: "¡Tu cuenta está lista! Elige cómo empezar",
+                    subtitle: "Revisa tu credencial estudiantil y selecciona tu punto de partida. Puedes cambiar tu carrera o hacer el diagnóstico en cualquier momento.",
+                    btn_placement: '<i class="fa-solid fa-bolt" aria-hidden="true"></i> Haz tu diagnóstico rápido (15 min)',
+                    btn_a1: '<i class="fa-solid fa-play" aria-hidden="true"></i> Empieza desde A1 (Principiante)',
                     lbl_modality: "Nivel Académico:",
                     pill_lic: "Ingeniería / Licenciatura (Profesional)",
                     pill_tsu: "Técnico Superior Universitario (TSU - Convocatoria 2026)",
@@ -2158,6 +2168,10 @@
             setHtml('hint-fullname', t.step1.hint_name);
             setHtml('lbl-email', t.step1.lbl_email);
             setHtml('hint-email', t.step1.hint_email);
+            setText('lbl-password', t.step1.lbl_password);
+            setAttr('inp-password', 'placeholder', t.step1.ph_password);
+            setHtml('hint-password', t.step1.hint_password);
+            setText('btn-forgot-password', t.step1.forgot_password);
             setText('lbl-matricula', t.step1.lbl_matricula);
             setAttr('inp-fullname', 'placeholder', t.step1.ph_name);
             setAttr('inp-email', 'placeholder', t.step1.ph_email);
@@ -2174,6 +2188,8 @@
             setHtml('tag-step-3', t.step3.tag);
             setText('title-step-3', t.step3.title);
             setText('subtitle-step-3', t.step3.subtitle);
+            setHtml('btn-start-placement-step3', t.step3.btn_placement);
+            setHtml('btn-start-a1-step3', t.step3.btn_a1);
             setText('lbl-degree-modality', t.step3.lbl_modality);
             setText('lbl-pill-lic', t.step3.pill_lic);
             setText('lbl-pill-tsu', t.step3.pill_tsu);
@@ -2221,7 +2237,7 @@
             const btnNext = document.getElementById('btn-next');
             const hint = document.getElementById('enter-key-hint');
             if (btnNext && hint) {
-                if (currentStep === 7) {
+                if (currentStep === 3) {
                     btnNext.innerHTML = t.launch_btn;
                     hint.innerHTML = t.enter_hint_launch;
                 } else {

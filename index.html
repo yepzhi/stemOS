@@ -39,7 +39,7 @@
       align-items: center;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 9999px;
+      border-radius: 8px;
       padding: 2px 4px;
       gap: 2px;
       margin-left: 10px;
@@ -51,7 +51,7 @@
       font-size: 0.72rem;
       font-weight: 700;
       padding: 4px 8px;
-      border-radius: 9999px;
+      border-radius: 6px;
       cursor: pointer;
       transition: all 0.2s ease;
       font-family: inherit;
@@ -94,7 +94,7 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: #38bdf8;
       padding: 4px 12px;
-      border-radius: 9999px;
+      border-radius: 6px;
       font-size: 0.75rem;
       font-weight: 800;
       letter-spacing: 0.05em;
@@ -199,7 +199,7 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       padding: 4px 10px;
-      border-radius: 9999px;
+      border-radius: 6px;
       background: rgba(14, 165, 233, 0.16);
       color: #38bdf8;
       border: 1px solid rgba(56, 189, 248, 0.3);
@@ -502,7 +502,7 @@
       background: rgba(16, 185, 129, 0.15);
       border: 1px solid rgba(16, 185, 129, 0.4);
       padding: 3px 10px;
-      border-radius: 9999px;
+      border-radius: 6px;
       width: fit-content;
       margin-bottom: 12px;
     }
@@ -537,7 +537,7 @@
       font-weight: 800;
       letter-spacing: 0.05em;
       padding: 4px 16px;
-      border-radius: 9999px;
+      border-radius: 8px;
       white-space: nowrap;
       box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4);
     }
@@ -551,7 +551,7 @@
       background: rgba(56, 189, 248, 0.12);
       border: 1px solid rgba(56, 189, 248, 0.3);
       padding: 3px 10px;
-      border-radius: 9999px;
+      border-radius: 6px;
       width: fit-content;
       margin-bottom: 12px;
     }
@@ -565,7 +565,7 @@
       background: rgba(245, 158, 11, 0.12);
       border: 1px solid rgba(245, 158, 11, 0.3);
       padding: 3px 10px;
-      border-radius: 9999px;
+      border-radius: 6px;
       width: fit-content;
       margin-bottom: 12px;
     }
@@ -724,7 +724,7 @@
       background: rgba(14, 165, 233, 0.15);
       border: 1px solid rgba(56, 189, 248, 0.3);
       padding: 4px 12px;
-      border-radius: 9999px;
+      border-radius: 6px;
       margin-bottom: 12px;
     }
     .pricing-hub-title {
@@ -1015,6 +1015,24 @@
       50%, 100% { transform: translateX(360%) skewX(-20deg); }
     }
 
+    .supaste-nav {
+      background: rgba(6, 20, 62, 0.88) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(56, 189, 248, 0.24) !important;
+      border-radius: 12px !important;
+      margin-top: 10px;
+    }
+    .supaste-nav::before,
+    .supaste-nav::after {
+      display: none !important;
+    }
+    .hero-pathway-badge,
+    .std-spec-pill,
+    .btn-signup-pill {
+      border-radius: 8px !important;
+    }
+
     @media (max-width: 768px) {
       .nav-btn-zoom-header {
         display: none !important;
@@ -1058,34 +1076,13 @@
         flex-shrink: 0 !important;
       }
       .nav-placement-pill {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 4px !important;
-        background: rgba(245, 158, 11, 0.14) !important;
-        border: 1px solid rgba(245, 158, 11, 0.45) !important;
-        color: #f59e0b !important;
-        padding: 6px 10px !important;
-        border-radius: 9999px !important;
-        font-size: 0.76rem !important;
-        font-weight: 800 !important;
-        text-decoration: none !important;
-        min-height: 44px !important;
-        min-width: 44px !important;
-        height: auto !important;
-        box-sizing: border-box !important;
-        flex-shrink: 0 !important;
-        transition: all 0.2s ease !important;
-      }
-      .nav-placement-pill:active {
-        transform: scale(0.96) !important;
-        background: rgba(245, 158, 11, 0.25) !important;
+        display: none !important;
       }
       .lang-switch-capsule {
         padding: 2px 4px !important;
         background: rgba(255, 255, 255, 0.08) !important;
         border: 1px solid rgba(56, 189, 248, 0.3) !important;
-        border-radius: 9999px !important;
+        border-radius: 8px !important;
         display: inline-flex !important;
         align-items: center !important;
         gap: 2px !important;
@@ -1100,7 +1097,7 @@
         font-size: 0.78rem !important;
         font-weight: 800 !important;
         color: #94a3b8 !important;
-        border-radius: 9999px !important;
+        border-radius: 6px !important;
         line-height: 1 !important;
         min-height: 38px !important;
         border: none !important;
@@ -1129,7 +1126,7 @@
         white-space: nowrap !important;
         flex-shrink: 0 !important;
         margin: 0 0 0 4px !important;
-        border-radius: 9999px !important;
+        border-radius: 8px !important;
       }
       .btn-signup-pill span.shiny-text {
         font-size: 0.72rem !important;
@@ -1381,7 +1378,7 @@
       padding: 7px 14px !important;
       font-size: 0.78rem !important;
       font-weight: 700 !important;
-      border-radius: 999px !important;
+      border-radius: 8px !important;
       white-space: nowrap !important;
       transition: all 0.2s ease !important;
     }
@@ -1396,7 +1393,7 @@
       backdrop-filter: blur(16px) !important;
       -webkit-backdrop-filter: blur(16px) !important;
       padding: 8px 22px !important;
-      border-radius: 999px !important;
+      border-radius: 10px !important;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
       margin: 0 auto 50px auto !important;
       max-width: 100% !important;
@@ -1677,7 +1674,7 @@
       background: rgba(56, 189, 248, 0.15) !important;
       border: 1px solid rgba(56, 189, 248, 0.35) !important;
       padding: 5px 12px !important;
-      border-radius: 999px !important;
+      border-radius: 8px !important;
       font-size: 0.8rem !important;
       font-weight: 700 !important;
       color: #38bdf8 !important;
@@ -1719,7 +1716,7 @@
       background: rgba(4, 14, 45, 0.85) !important;
       border: 1px solid rgba(56, 189, 248, 0.35) !important;
       padding: 5px !important;
-      border-radius: 999px !important;
+      border-radius: 10px !important;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25) !important;
     }
 
@@ -1727,7 +1724,7 @@
       border: 1px solid transparent !important;
       background: transparent !important;
       padding: 9px 18px !important;
-      border-radius: 999px !important;
+      border-radius: 8px !important;
       font-size: 0.85rem !important;
       font-weight: 800 !important;
       color: #cbd5e1 !important;
@@ -1756,6 +1753,24 @@
       border-color: rgba(255, 255, 255, 0.4) !important;
       color: #ffffff !important;
       box-shadow: 0 0 22px rgba(16, 185, 129, 0.5) !important;
+    }
+
+    .supaste-nav {
+      background: rgba(6, 20, 62, 0.88) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(56, 189, 248, 0.24) !important;
+      border-radius: 12px !important;
+      margin-top: 10px;
+    }
+    .supaste-nav::before,
+    .supaste-nav::after {
+      display: none !important;
+    }
+    .hero-pathway-badge,
+    .std-spec-pill,
+    .btn-signup-pill {
+      border-radius: 8px !important;
     }
 
     @media (max-width: 768px) {
@@ -1881,7 +1896,7 @@
       background: rgba(14, 165, 233, 0.12);
       border: 1px solid rgba(56, 189, 248, 0.3);
       padding: 5px 14px;
-      border-radius: 999px;
+      border-radius: 6px;
       margin-bottom: 12px;
     }
 
@@ -2244,7 +2259,7 @@
       align-items: center;
       gap: 7px;
       padding: 7px 14px;
-      border-radius: 999px;
+      border-radius: 8px;
       font-size: 0.78rem;
       font-weight: 700;
       color: #e2e8f0;
@@ -2447,7 +2462,7 @@
       align-items: center;
       gap: 8px;
       padding: 10px 18px;
-      border-radius: 999px;
+      border-radius: 10px;
       font-size: 0.9rem;
       font-weight: 600;
       color: #38bdf8;
@@ -3122,7 +3137,7 @@
 
       <!-- ── Direct Jump to Interactive Reality Gap Contrast Test ── -->
       <div class="industry-reality-anchor-callout" style="text-align:center; margin: 30px auto 45px auto;">
-        <a href="#reality-drill-widget" style="display:inline-flex; align-items:center; gap:10px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; padding:12px 28px; border-radius:999px; font-weight:700; font-size:0.92rem; text-decoration:none; transition:all 0.25s ease;" onmouseenter="this.style.background='rgba(56,189,248,0.22)'; this.style.transform='translateY(-2px)'" onmouseleave="this.style.background='rgba(56,189,248,0.12)'; this.style.transform='translateY(0)'">
+        <a href="#reality-drill-widget" style="display:inline-flex; align-items:center; gap:10px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; padding:12px 28px; border-radius:10px; font-weight:700; font-size:0.92rem; text-decoration:none; transition:all 0.25s ease;" onmouseenter="this.style.background='rgba(56,189,248,0.22)'; this.style.transform='translateY(-2px)'" onmouseleave="this.style.background='rgba(56,189,248,0.12)'; this.style.transform='translateY(0)'">
           <i class="fa-solid fa-bolt"></i> <span data-i18n="std_drill_anchor_jump">Explorar Puente Curricular Interactivo ↑</span>
         </a>
       </div>
@@ -3218,8 +3233,8 @@
             <div>
               <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-block-end:4px;">
                 <span style="background:#58cc02; color:#fff; font-weight:900; font-size:0.72rem; padding:2px 7px; border-radius:5px;">stemOS</span>
-                <span style="background:#dcfce7; color:#166534; border:1px solid #86efac; font-size:0.65rem; font-weight:800; padding:1px 6px; border-radius:999px;">POWER SHEET · 1 HOJA</span>
-                <span style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; font-size:0.65rem; font-weight:800; padding:1px 6px; border-radius:999px;">A1 · A1-C06 · 50 MIN</span>
+                <span style="background:#dcfce7; color:#166534; border:1px solid #86efac; font-size:0.65rem; font-weight:800; padding:1px 6px; border-radius:6px;">POWER SHEET · 1 HOJA</span>
+                <span style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; font-size:0.65rem; font-weight:800; padding:1px 6px; border-radius:6px;">A1 · A1-C06 · 50 MIN</span>
               </div>
               <div style="font-weight:900; font-size:0.95rem; color:#0f172a;" data-i18n="ps_mock_title">Addresses, Numbers, Places in Town &amp; Directions</div>
               <div style="font-size:0.72rem; color:#475569;" data-i18n="ps_mock_sub">Can-Do: Give street addresses &amp; guide someone cleanly in town or plant gates.</div>
@@ -3694,7 +3709,7 @@
       <div class="footer-brand-col">
         <div class="footer-logo" style="display:flex; align-items:center; gap:10px;">
           <span class="footer-brand-name" style="font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em;"><span class="brand-stem">stem</span><span class="brand-os">OS</span></span>
-          <span class="stemos-version-badge" id="stemos-version-btn" onclick="openVersionDiagnosticsModal()" title="stemOS LXP Core Engine v1.1.7 — Click for System Health" style="font-size:0.75rem; font-family:'JetBrains Mono',monospace; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); padding:2px 8px; border-radius:999px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#22c55e;"></span>v1.1.7</span>
+          <span class="stemos-version-badge" id="stemos-version-btn" onclick="openVersionDiagnosticsModal()" title="stemOS LXP Core Engine v1.1.7 — Click for System Health" style="font-size:0.75rem; font-family:'JetBrains Mono',monospace; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); padding:2px 8px; border-radius:6px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#22c55e;"></span>v1.1.7</span>
         </div>
         <p class="footer-desc" data-i18n="footer_brand_desc">Advanced English for Specific Purposes (ESP) platform built for semiconductor manufacturing, electromobility, aerospace, and high-precision strategic technologies.</p>
         <div class="footer-standards-chips">
@@ -3896,7 +3911,7 @@
             position: 'absolute',
             pointerEvents: 'none',
             zIndex: '0',
-            borderRadius: '9999px',
+            borderRadius: '4px',
           });
           if (isH) {
             Object.assign(beam.style, {
@@ -5105,7 +5120,7 @@
 
       // Check active student session and adapt navigation to direct platform access
       function updateNavForLoggedInUser(profileName) {
-        const signupBtns = document.querySelectorAll('.btn-signup-nav-primary, .btn-signup-pill');
+        const signupBtns = document.querySelectorAll('header .btn-signup-nav-primary, header .btn-signup-pill, .supaste-mobile-nav-panel .btn-signup-pill');
         signupBtns.forEach(btn => {
           btn.href = '/app?view=profile';
           btn.title = 'My Profile';
