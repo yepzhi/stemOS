@@ -3,8 +3,8 @@
  * Full offline PWA caching for 4 Portals (Student, Admin, Teacher, Register), 25 Career Paths (60h), Interleaved Curricula, XP HUD, and 3D World Map.
  */
 
-const SW_VERSION = '7.0.8';
-const CACHE_NAME = 'stemos-lxp-v7.0.8-production';
+const SW_VERSION = '7.0.9';
+const CACHE_NAME = 'stemos-lxp-v7.0.9-production';
 // Historical compatibility: v6.0.0-academic-portals, v6.1.0-firebase-sync, v6.2.0-piper-neural, v6.3.0-campus-diadema-offline, v6.3.1-sso-mobile-fixes, v6.8.2-hero-leveling-pathway, v6.8.3-offline-resilient-icons, v6.8.4-csp-resilient, v6.8.5-mcer-offline-sync, v6.8.6-mcer-batch-offline, v6.9.4-bust
 
 const ASSETS_TO_CACHE = [

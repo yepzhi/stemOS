@@ -2044,6 +2044,10 @@
       }
     }
 
+    .std-cluster-card {
+      scroll-margin-top: 88px;
+    }
+
     .promo-card:hover,
     .std-cluster-card:hover,
     .inst-career-card:hover,
@@ -2498,7 +2502,7 @@
     }
   </style>
 </head>
-<body class="supaste-theme">
+<body id="top" class="supaste-theme">
 <header class="supaste-nav-wrapper">
     <nav class="supaste-nav" id="supaste-nav" aria-label="Main Navigation">
       <div class="supaste-nav-left" style="display:flex; align-items:center;">
@@ -3040,7 +3044,7 @@
         <div class="standards-clusters-grid">
           
           <!-- Cluster 1: Semiconductors -->
-          <div class="std-cluster-card">
+          <div class="std-cluster-card" id="cluster-semiconductors">
             <div class="std-cluster-top">
               <div class="std-cluster-icon icon-cyan"><i class="fa-solid fa-microchip"></i></div>
               <span class="std-cluster-track-badge">Tracks 1, 2, 23 &amp; 30</span>
@@ -3055,7 +3059,7 @@
           </div>
 
           <!-- Cluster 2: OT/ICS Cybersecurity -->
-          <div class="std-cluster-card">
+          <div class="std-cluster-card" id="cluster-cybersecurity">
             <div class="std-cluster-top">
               <div class="std-cluster-icon icon-emerald"><i class="fa-solid fa-shield-halved"></i></div>
               <span class="std-cluster-track-badge">Tracks 4, 18 &amp; 20</span>
@@ -3070,7 +3074,7 @@
           </div>
 
           <!-- Cluster 3: Electromobility -->
-          <div class="std-cluster-card">
+          <div class="std-cluster-card" id="cluster-electromobility">
             <div class="std-cluster-top">
               <div class="std-cluster-icon icon-purple"><i class="fa-solid fa-car-battery"></i></div>
               <span class="std-cluster-track-badge">Tracks 11, 24 &amp; 27</span>
@@ -3085,7 +3089,7 @@
           </div>
 
           <!-- Cluster 4: Aerospace & Avionics -->
-          <div class="std-cluster-card">
+          <div class="std-cluster-card" id="cluster-aerospace">
             <div class="std-cluster-top">
               <div class="std-cluster-icon icon-amber"><i class="fa-solid fa-plane-up"></i></div>
               <span class="std-cluster-track-badge">Tracks 13, 21 &amp; 25</span>
@@ -3100,7 +3104,7 @@
           </div>
 
           <!-- Cluster 5: Process Safety & LOTO -->
-          <div class="std-cluster-card">
+          <div class="std-cluster-card" id="cluster-operations">
             <div class="std-cluster-top">
               <div class="std-cluster-icon icon-rose"><i class="fa-solid fa-lock"></i></div>
               <span class="std-cluster-track-badge">Tracks 3, 5, 8 &amp; 26</span>
@@ -3722,18 +3726,18 @@
       <div class="footer-links-col">
         <h4 class="footer-col-title" data-i18n="footer_title_esp">ESP Specializations</h4>
         <ul class="footer-links">
-          <li><a href="#group-technology">Semiconductors &amp; Microelectronics</a></li>
-          <li><a href="#group-technology">Cybersecurity &amp; Defense Networks</a></li>
-          <li><a href="#group-engineering">Electromobility &amp; Battery Engineering</a></li>
-          <li><a href="#group-engineering">Robotics &amp; Industrial Automation</a></li>
-          <li><a href="#group-career">Aviation &amp; Aeronautical English</a></li>
+          <li><a href="#cluster-semiconductors">Semiconductors &amp; Microelectronics</a></li>
+          <li><a href="#cluster-cybersecurity">Cybersecurity &amp; Defense Networks</a></li>
+          <li><a href="#cluster-electromobility">Electromobility &amp; Battery Engineering</a></li>
+          <li><a href="#cluster-operations">Robotics &amp; Industrial Automation</a></li>
+          <li><a href="#cluster-aerospace">Aviation &amp; Aeronautical English</a></li>
         </ul>
       </div>
       <div class="footer-links-col">
         <h4 class="footer-col-title" data-i18n="footer_title_platform">Platform</h4>
         <ul class="footer-links">
-          <li><a href="javascript:void(0)" onclick="window.scrollTo({top:0, behavior:'smooth'})" data-i18n="footer_link_top">Back to Top</a></li>
-          <li><a href="/index.html" data-i18n="footer_link_campus">Student Campus</a></li>
+          <li><a href="#top" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" data-i18n="footer_link_top">Back to Top</a></li>
+          <li><a href="/app" data-i18n="footer_link_campus">Student Campus</a></li>
           <li><a href="https://jovenesstem.com?ref=stemos" target="_blank" rel="noopener noreferrer" data-i18n="footer_link_jovenesstem">jóvenesSTEM® Foundations</a></li>
           <li><a href="/privacy" data-i18n="footer_privacy">Privacy Policy</a></li>
           <li><a href="/terms" data-i18n="footer_terms">Terms of Service</a></li>
