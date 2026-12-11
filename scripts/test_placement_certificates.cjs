@@ -228,7 +228,7 @@ async function test(name, fn) {
     assert(rulesSrc.includes('match /issued_certificates/{folio}'), 'Faltan reglas issued_certificates en firestore.rules');
 
     assert(swSrc.includes("'/content/stemos_certificates.js'"), 'Falta stemos_certificates.js en sw.js');
-    assert(/const SW_VERSION = '7\.0\.7';/.test(swSrc), 'sw.js debe actualizarse a 7.0.7');
+    assert(/const SW_VERSION = '7\.(?:0\.(?:[7-9]|\d{2})|[1-9]\d*\.\d+)';/.test(swSrc), 'sw.js debe ser >= 7.0.7');
     assert(instrSrc.includes('# Fase 5: Certificados del Placement Test'), 'Falta documentación Fase 5 en STEMOS_Audio_Mode_Instructions.md');
   });
 

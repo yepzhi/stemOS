@@ -10,6 +10,9 @@ service cloud.firestore {
     // - /career_paths/{careerId}: Deterministic 16-station paths (read-only public, write for admin)
     // - /placement_tests/{testId}: Diagnostic placement results (owner / same-institution teacher / admin read, authenticated create, admin update/delete)
     // - /diagnostic_passports/{passportId}: Accredited CEFR diagnostic passports (owner / same-institution teacher / admin read, owner create with schema validation, admin update/delete)
+    // - /cert_delegations/{delegateEmail}: Institutional certificate approver delegations (Master write-only, Master/Admin/self read)
+    // - /certificate_requests/{requestId}: Placement certificate requests (student/teacher/delegated approver/admin/Master read, Master or institution-scoped delegated approver review)
+    // - /issued_certificates/{folio}: Public verifiable certificate ledger (public read by folio, Master/Admin/delegated approver write)
     // - /users/{userId}: User profiles with RBAC role/admin field lockdown (owner / same-institution teacher / admin read)
     // - /institutions/{institutionId}: Multi-tenant institution metadata (institution members & admin read) & subcollections:
     //   - /placement_tests/{testId}: Institutional diagnostic records
@@ -57,6 +60,24 @@ service cloud.firestore {
              institutionId is string &&
              institutionId.size() > 0 &&
              (request.auth.token.get('institutionId', '') == institutionId || isAdmin());
+    }
+
+    function isDelegatedApproverForEmail(email, institutionId) {
+      let delegationPath = /databases/$(database)/documents/cert_delegations/$(email);
+      return exists(delegationPath) &&
+             get(delegationPath).data.get('active', false) == true &&
+             (
+               (institutionId is string && institutionId.size() > 0 &&
+                get(delegationPath).data.get('institutionId', '') == institutionId) ||
+               get(delegationPath).data.get('institutionId', '') == '*'
+             );
+    }
+
+    function isDelegatedApprover(institutionId) {
+      return isAuthenticated() &&
+             request.auth.token.get('email', '') is string &&
+             request.auth.token.get('email', '') != '' &&
+             isDelegatedApproverForEmail(request.auth.token.email.lower(), institutionId);
     }
 
     // Check if the authenticated teacher owns the parent class document
@@ -287,6 +308,72 @@ service cloud.firestore {
              isValidOptionalStringBound(data, 'assignedApproverEmail', 160);
     }
 
+    // Domain Validator: Institutional Certificate Delegation (Fase 6)
+    function isValidCertDelegation(data, delegateEmail) {
+      return data.keys().hasOnly([
+               'email', 'name', 'institutionId', 'institutionName',
+               'active', 'grantedBy', 'grantedAt', 'updatedAt'
+             ]) &&
+             delegateEmail == delegateEmail.lower() &&
+             'email' in data &&
+             data.email is string && data.email.size() > 0 && data.email.size() <= 160 &&
+             data.email.lower() == delegateEmail &&
+             'institutionId' in data &&
+             data.institutionId is string && data.institutionId.size() >= 1 && data.institutionId.size() <= 80 &&
+             'active' in data &&
+             data.active is bool &&
+             isValidOptionalStringBound(data, 'name', 160) &&
+             isValidOptionalStringBound(data, 'institutionName', 160) &&
+             isValidOptionalStringBound(data, 'grantedBy', 160) &&
+             isValidOptionalTimestampOrIso(data, 'grantedAt') &&
+             isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
+    // Domain Validator: Delegated Approver Review on Certificate Request (Fase 6)
+    function isValidCertificateRequestDelegatedReview(data, existing) {
+      return data.keys().size() <= 35 &&
+             existing.get('status', '') == 'pendiente' &&
+             data.get('status', '') in ['aprobado', 'rechazado'] &&
+             !data.diff(existing).affectedKeys().hasAny([
+               'studentUid', 'folio', 'studentName', 'cefrLevel',
+               'totalScore', 'examDate', 'institutionId', 'requestedAt'
+             ]) &&
+             isValidOptionalStringBound(data, 'studentEmail', 160) &&
+             (!('sectionScores' in data) || (data.sectionScores is map && data.sectionScores.size() <= 10)) &&
+             isValidOptionalStringBound(data, 'reviewedBy', 160) &&
+             isValidOptionalStringBound(data, 'reviewedByName', 160) &&
+             isValidOptionalTimestampOrIso(data, 'reviewedAt') &&
+             isValidOptionalStringBound(data, 'reviewNote', 1000) &&
+             isValidOptionalTimestampOrIso(data, 'updatedAt') &&
+             (!('certificate' in data) || (data.certificate is map && data.certificate.size() <= 30));
+    }
+
+    // Domain Validator: Public Issued Certificate Ledger (Fase 5/6)
+    function isValidIssuedCertificate(data, folio) {
+      return data.keys().size() <= 35 &&
+             'folio' in data &&
+             data.folio is string &&
+             data.folio == folio &&
+             data.folio.size() >= 4 &&
+             data.folio.size() <= 80 &&
+             isValidOptionalStringBound(data, 'type', 40) &&
+             isValidOptionalStringBound(data, 'studentName', 160) &&
+             (!('cefrLevel' in data) || (data.cefrLevel is string && data.cefrLevel in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'])) &&
+             (!('totalScore' in data) || (data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 1000)) &&
+             isValidOptionalStringBound(data, 'examDate', 64) &&
+             isValidOptionalTimestampOrIso(data, 'issuedOn') &&
+             isValidOptionalStringBound(data, 'approvedBy', 160) &&
+             isValidOptionalStringBound(data, 'approvedByName', 160) &&
+             isValidOptionalStringBound(data, 'institutionId', 128) &&
+             isValidOptionalStringBound(data, 'institutionName', 160) &&
+             (!('sectionScores' in data) || (data.sectionScores is map && data.sectionScores.size() <= 10)) &&
+             isValidOptionalStringBound(data, 'skillsCompact', 128) &&
+             isValidOptionalStringBound(data, 'alg', 64) &&
+             isValidOptionalStringBound(data, 'cryptosuite', 64) &&
+             isValidOptionalStringBound(data, 'proofValue', 512) &&
+             isValidOptionalStringBound(data, 'verificationUrl', 2000);
+    }
+
     // Public / Curricular Catalogs (Read-only for all, write for admin)
     match /careers/{careerId} {
       allow read: if true;
@@ -320,7 +407,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Placement Test Certificate Requests (Fase 5)
+    // Institutional Certificate Delegation Registry (Fase 6)
+    match /cert_delegations/{delegateEmail} {
+      allow read: if isMaster() ||
+                     isAdmin() ||
+                     (isAuthenticated() &&
+                      request.auth.token.get('email', '') is string &&
+                      request.auth.token.get('email', '') != '' &&
+                      request.auth.token.get('email', '').lower() == delegateEmail.lower());
+      allow create, update: if isMaster() &&
+                               isValidCertDelegation(request.resource.data, delegateEmail);
+      allow delete: if isMaster();
+    }
+
+    // Placement Test Certificate Requests (Fase 5/6)
     match /certificate_requests/{requestId} {
       allow create: if isAuthenticated() &&
                        isValidCertificateRequestCreate(request.resource.data);
@@ -331,8 +431,11 @@ service cloud.firestore {
                        (request.auth.token.get('email', '') != '' &&
                         resource.data.get('studentEmail', '') == request.auth.token.get('email', ''))
                      )) ||
-                     (isTeacher() && 'institutionId' in resource.data && belongsToInstitution(resource.data.institutionId));
+                     (isTeacher() && 'institutionId' in resource.data && belongsToInstitution(resource.data.institutionId)) ||
+                     isDelegatedApprover(resource.data.get('institutionId', ''));
       allow update: if isMaster() ||
+                       (isDelegatedApprover(resource.data.get('institutionId', '')) &&
+                        isValidCertificateRequestDelegatedReview(request.resource.data, resource.data)) ||
                        (isAuthenticated() &&
                         resource.data.get('status', '') == 'rechazado' &&
                         request.resource.data.get('status', '') == 'pendiente' &&
@@ -346,7 +449,16 @@ service cloud.firestore {
     // Public Verifiable Certificate Ledger (read-only by exact folio for /verify)
     match /issued_certificates/{folio} {
       allow read: if true;
-      allow create, update, delete: if isMaster() || isAdmin();
+      allow create: if (isMaster() ||
+                        isAdmin() ||
+                        isDelegatedApprover(request.resource.data.get('institutionId', ''))) &&
+                       isValidIssuedCertificate(request.resource.data, folio);
+      allow update: if (isMaster() ||
+                        isAdmin() ||
+                        (isDelegatedApprover(resource.data.get('institutionId', '')) &&
+                         request.resource.data.get('institutionId', '') == resource.data.get('institutionId', ''))) &&
+                       isValidIssuedCertificate(request.resource.data, folio);
+      allow delete: if isMaster() || isAdmin();
     }
 
     match /users/{userId} {

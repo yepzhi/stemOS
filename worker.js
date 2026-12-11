@@ -775,7 +775,10 @@ async function handleTtsProxy(request, env, origin, clientIp) {
       const upstreamRes = await fetch(ttsGateway, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(upstreamPayload)
+        body: JSON.stringify(upstreamPayload),
+        signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+          ? AbortSignal.timeout(2200)
+          : undefined
       });
       if (upstreamRes.ok) {
         const audioBuffer = await upstreamRes.arrayBuffer();
@@ -2063,8 +2066,8 @@ export default {
       return jsonResponse({
         status: 'ok',
         service: 'stemos-edge-worker',
-        version: '7.0.0-production',
-        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'Fase4-Placement', 'Fase5-Certificados'],
+        version: '7.1.0-production',
+        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'Fase4-Placement', 'Fase5-Certificados', 'Fase6-OfflineAudio-B2B'],
         placementLocalOnly: true,
         billingGuard: 'active',
         pricingMxn: { quarterly: STEMOS_PLANS.quarterly.minMxn, annual: STEMOS_PLANS.annual.minMxn }

@@ -413,7 +413,7 @@ async function test(name, fn) {
     assert(appHtml.includes('id="mcer-other-levels-panel" class="mcer-other-levels-panel" hidden'));
     assert(appShellCss.includes('.stemos-close-btn-red'));
     assert(appShellCss.includes('.stemos-audio-todo-box'));
-    assert(/const SW_VERSION = '7\.0\.(4|5|\d+)';/.test(swJs));
+    assert(/const SW_VERSION = '7\.(?:0\.(?:[4-9]|\d{2})|[1-9]\d*\.\d+)';/.test(swJs));
   });
 
   console.log(`\n🏁 RESULT: ${passed}/${total} MODO AUDIO, TEACHER LAB & FASE 3 TESTS PASSED`);

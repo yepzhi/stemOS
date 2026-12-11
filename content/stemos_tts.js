@@ -118,6 +118,7 @@
   };
 
   // Config & State
+  const OFFLINE_AUDIO_CACHE_NAME = 'stemos-audio-offline-v1';
   const audioBlobCache = new Map();
   let currentAudio = null;
   let persistentAudioEl = null;
@@ -127,6 +128,43 @@
   let isPiperActive = true;
   let activeSource = 'inline';
   let prosodyPauseTimer = null;
+  let lastResolvedSource = 'idle'; // 'static-mp3' | 'offline-cache' | 'neural-tts' | 'device-voice'
+
+  // Circuit Breaker para /api/tts (Mini PC): evita esperas si está apagada o inaccesible
+  const MINI_PC_TTS_CIRCUIT = {
+    openUntil: 0,
+    consecutiveFailures: 0,
+    cooldownMs: 60000,
+    timeoutMs: 2500
+  };
+
+  function isCircuitOpen() {
+    return Date.now() < MINI_PC_TTS_CIRCUIT.openUntil;
+  }
+
+  function tripTtsCircuit() {
+    MINI_PC_TTS_CIRCUIT.consecutiveFailures++;
+    MINI_PC_TTS_CIRCUIT.openUntil = Date.now() + MINI_PC_TTS_CIRCUIT.cooldownMs;
+  }
+
+  function resetTtsCircuit() {
+    MINI_PC_TTS_CIRCUIT.consecutiveFailures = 0;
+    MINI_PC_TTS_CIRCUIT.openUntil = 0;
+  }
+
+  function emitTtsSource(source, options) {
+    lastResolvedSource = source;
+    if (options && typeof options.onSource === 'function') {
+      try { options.onSource(source, { circuitOpen: isCircuitOpen() }); } catch (_) {}
+    }
+    if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+      try {
+        window.dispatchEvent(new CustomEvent('stemos:tts-source', {
+          detail: { source: source, circuitOpen: isCircuitOpen() }
+        }));
+      } catch (_) {}
+    }
+  }
 
   // Static pre-rendered cleanroom audio for instantaneous zero-latency playback (Piper Neural Lessac High)
   const STATIC_AUDIO_MAP = {
@@ -992,8 +1030,139 @@
     }
   }
 
+  function buildOfflineKey(text, lang = 'en-US') {
+    const cleaned = cleanText(text);
+    const natural = prepareNaturalSpeech(cleaned, lang) || cleaned;
+    return `${String(lang || 'en-US').toLowerCase()}_${normalizeKey(natural)}`;
+  }
+
+  function buildOfflineCacheUrl(text, lang = 'en-US') {
+    return `/api/tts-offline?k=${encodeURIComponent(buildOfflineKey(text, lang))}`;
+  }
+
+  async function matchOfflineCachedBlob(urlOrText, lang = 'en-US', isDirectUrl = false) {
+    if (typeof window === 'undefined' || !('caches' in window)) return null;
+    try {
+      const cache = await window.caches.open(OFFLINE_AUDIO_CACHE_NAME);
+      const targetUrl = isDirectUrl ? urlOrText : buildOfflineCacheUrl(urlOrText, lang);
+      let resp = await cache.match(targetUrl, { ignoreSearch: !isDirectUrl ? false : true });
+      if (!resp && isDirectUrl) {
+        resp = await window.caches.match(targetUrl, { ignoreSearch: true });
+      }
+      if (resp && resp.ok) {
+        const blob = await resp.blob();
+        if (blob && blob.size > 128) return blob;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  async function putOfflineCachedResponse(url, blob, contentType) {
+    if (typeof window === 'undefined' || !('caches' in window) || !blob || blob.size <= 128) return false;
+    try {
+      const cache = await window.caches.open(OFFLINE_AUDIO_CACHE_NAME);
+      const headers = new Headers({
+        'Content-Type': contentType || blob.type || 'audio/wav',
+        'X-StemOS-Offline': '1'
+      });
+      await cache.put(url, new Response(blob, { status: 200, headers }));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function fetchAudioForOffline(text, options = {}) {
+    const cleaned = cleanText(text);
+    if (!cleaned) return { ok: false, source: 'empty', bytes: 0 };
+    const lang = options.lang || 'en-US';
+    const profile = getVoiceProfile(lang);
+    const speed = options.speed || 1.0;
+    const voice = options.voice || profile.piperVoice;
+    const naturalText = prepareNaturalSpeech(cleaned, lang) || cleaned;
+
+    // 1. Static audio URL (works even if Mini PC is completely offline)
+    const staticUrl = getStaticAudioUrl(cleaned);
+    if (staticUrl) {
+      const cachedStatic = await matchOfflineCachedBlob(staticUrl, lang, true);
+      if (cachedStatic) {
+        return { ok: true, source: 'static-mp3', url: staticUrl, bytes: cachedStatic.size, cached: true };
+      }
+      if (typeof fetch === 'function') {
+        try {
+          const resp = await fetch(staticUrl);
+          if (resp && resp.ok) {
+            const blob = await resp.blob();
+            if (blob && blob.size > 128) {
+              await putOfflineCachedResponse(staticUrl, blob, resp.headers.get('content-type'));
+              return { ok: true, source: 'static-mp3', url: staticUrl, bytes: blob.size, cached: false };
+            }
+          }
+        } catch (_) {}
+      }
+      return { ok: false, source: 'static-error', url: staticUrl, bytes: 0 };
+    }
+
+    // 2. Check existing offline cache entry for synthesized speech
+    const offlineUrl = buildOfflineCacheUrl(cleaned, lang);
+    const existingOffline = await matchOfflineCachedBlob(cleaned, lang, false);
+    if (existingOffline) {
+      return { ok: true, source: 'offline-cache', url: offlineUrl, bytes: existingOffline.size, cached: true };
+    }
+
+    // 3. Respect circuit breaker & navigator.onLine
+    const isOnline = (typeof navigator === 'undefined') || navigator.onLine !== false;
+    if (!isPiperActive || !isOnline || isCircuitOpen() || typeof fetch !== 'function') {
+      return { ok: false, source: 'circuit-open', url: offlineUrl, bytes: 0 };
+    }
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeout = controller ? setTimeout(() => controller.abort(), MINI_PC_TTS_CIRCUIT.timeoutMs) : null;
+    try {
+      const response = await fetch(getMiniPCEndpoint(), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'audio/wav, audio/mpeg, audio/*'
+        },
+        body: JSON.stringify({
+          input: naturalText,
+          text: naturalText,
+          model: 'piper-neural',
+          voice: voice,
+          speed: speed,
+          lang: lang,
+          length_scale: profile.lengthScale,
+          noise_scale: profile.noiseScale,
+          noise_w: profile.noiseW,
+          sentence_silence: profile.sentenceSilence
+        }),
+        signal: controller ? controller.signal : undefined
+      });
+      if (timeout) clearTimeout(timeout);
+      if (response && response.ok) {
+        const ct = response.headers.get('content-type') || '';
+        if (ct.includes('audio') || ct.includes('octet-stream')) {
+          const blob = await response.blob();
+          if (blob && blob.size > 256) {
+            resetTtsCircuit();
+            await putOfflineCachedResponse(offlineUrl, blob, ct);
+            return { ok: true, source: 'neural-tts', url: offlineUrl, bytes: blob.size, cached: false };
+          }
+        }
+      }
+      if (response && (response.status === 502 || response.status === 503 || response.status === 504)) {
+        tripTtsCircuit();
+      }
+    } catch (_) {
+      if (timeout) clearTimeout(timeout);
+      tripTtsCircuit();
+    }
+    return { ok: false, source: 'unavailable', url: offlineUrl, bytes: 0 };
+  }
+
   /**
-   * Primary entry point: Piper Neural PRO TTS (es_MX-claude-high / en_US-lessac-high) with natural prosody
+   * Primary entry point: Cache Offline / Static MP3 -> Piper Neural PRO TTS -> Prosodic Web Speech
    */
   async function speak(text, options = {}) {
     const cleaned = cleanText(text);
@@ -1008,14 +1177,31 @@
     const voice = options.voice || profile.piperVoice;
     const naturalText = prepareNaturalSpeech(cleaned, lang) || cleaned;
 
-    // 1. Check Piper Neural High-Fidelity Static Pre-Rendered Audio (Highest Priority)
+    // 1. Check Piper Neural High-Fidelity Static Pre-Rendered Audio (Highest Priority, works offline via SW)
     const staticAudioUrl = getStaticAudioUrl(cleaned);
     if (staticAudioUrl) {
+      emitTtsSource('static-mp3', options);
       playAudioUrl(staticAudioUrl, sessionId, { ...options, lang, speed, rawText: naturalText });
       return;
     }
 
-    // 2. Check in-memory audio blob cache for instant replay
+    // 2. Check offline CacheStorage ('stemos-audio-offline-v1') for zero-network driving playback
+    const offlineBlob = await matchOfflineCachedBlob(cleaned, lang, false);
+    if (offlineBlob && sessionId === currentSessionId) {
+      emitTtsSource('offline-cache', options);
+      const offlinePlayUrl = URL.createObjectURL(offlineBlob);
+      playAudioUrl(offlinePlayUrl, sessionId, {
+        ...options,
+        lang,
+        speed,
+        rawText: naturalText,
+        ownsBlobUrl: true
+      });
+      return;
+    }
+    if (sessionId !== currentSessionId) return;
+
+    // 3. Check in-memory audio blob cache for instant replay
     const cacheKey = `${lang}_${voice}_${speed}_${naturalText}`;
     if (audioBlobCache.has(cacheKey)) {
       try {
@@ -1023,6 +1209,7 @@
         const playTarget = (typeof Blob !== 'undefined' && cachedBlob instanceof Blob)
           ? URL.createObjectURL(cachedBlob)
           : cachedBlob;
+        emitTtsSource('neural-tts', options);
         playAudioUrl(playTarget, sessionId, {
           ...options,
           lang,
@@ -1034,12 +1221,12 @@
       } catch (_) {}
     }
 
-    // 3. Attempt Piper Neural TTS from Mini PC / Cloudflare Edge Gateway (/api/tts)
-    if (isPiperActive && typeof fetch === 'function') {
+    // 4. Attempt Piper Neural TTS from Mini PC / Cloudflare Edge Gateway (/api/tts) only if circuit closed & online
+    const isOnline = (typeof navigator === 'undefined') || navigator.onLine !== false;
+    if (isPiperActive && isOnline && !isCircuitOpen() && typeof fetch === 'function') {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeout = controller ? setTimeout(() => controller.abort(), MINI_PC_TTS_CIRCUIT.timeoutMs) : null;
       try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3000);
-
         const endpoint = getMiniPCEndpoint();
         const response = await fetch(endpoint, {
           method: 'POST',
@@ -1059,18 +1246,23 @@
             noise_w: profile.noiseW,
             sentence_silence: profile.sentenceSilence
           }),
-          signal: controller.signal
+          signal: controller ? controller.signal : undefined
         });
 
-        clearTimeout(timeout);
+        if (timeout) clearTimeout(timeout);
 
         if (response.ok) {
           const contentType = response.headers.get('content-type') || '';
           if (contentType.includes('audio') || contentType.includes('octet-stream')) {
             const blob = await response.blob();
             if (blob && blob.size > 256) {
+              resetTtsCircuit();
               if (sessionId !== currentSessionId) return; // Stale session
               audioBlobCache.set(cacheKey, blob);
+              if (options.persistOffline) {
+                putOfflineCachedResponse(buildOfflineCacheUrl(cleaned, lang), blob, contentType);
+              }
+              emitTtsSource('neural-tts', options);
               const audioUrl = URL.createObjectURL(blob);
               playAudioUrl(audioUrl, sessionId, {
                 ...options,
@@ -1082,38 +1274,50 @@
               return;
             }
           }
+          // Non-audio response (e.g. JSON { offline: true }) -> trip circuit
+          tripTtsCircuit();
+        } else if (response.status === 502 || response.status === 503 || response.status === 504) {
+          tripTtsCircuit();
         }
       } catch (err) {
-        // Fall through to progressive edge stream or prosodic Web Speech
+        if (timeout) clearTimeout(timeout);
+        tripTtsCircuit();
       }
     }
 
-    // 3b. Progressive High-Fidelity Neural / Piper Audio Stream (only if Edge stream returns audio; fallback handled in onerror)
-    if (typeof Audio !== 'undefined' && naturalText.length < 480) {
+    // 4b. Progressive stream only when Mini PC circuit is closed and online
+    if (typeof Audio !== 'undefined' && isOnline && !isCircuitOpen() && naturalText.length < 480) {
       try {
         const edgeStreamUrl = `/api/tts?text=${encodeURIComponent(naturalText)}&lang=${encodeURIComponent(lang)}&voice=${encodeURIComponent(voice)}&speed=${encodeURIComponent(speed)}&length_scale=${encodeURIComponent(profile.lengthScale)}&sentence_silence=${encodeURIComponent(profile.sentenceSilence)}`;
+        emitTtsSource('neural-tts', options);
         playAudioUrl(edgeStreamUrl, sessionId, { ...options, lang, speed, rawText: naturalText });
         return;
       } catch (_) {}
     }
 
-    // 4. Fallback to Natural Neural Web Speech API with prosody & pauses
+    // 5. Instant fallback to Natural Neural Web Speech API with prosody & pauses
     if (sessionId === currentSessionId) {
+      emitTtsSource('device-voice', options);
       speakSystemDefault(naturalText, { ...options, lang, speed, sessionId });
     }
   }
 
   async function prefetch(text, options = {}) {
     const cleaned = cleanText(text);
-    if (!cleaned || typeof fetch !== 'function' || !isPiperActive) return false;
+    const isOnline = (typeof navigator === 'undefined') || navigator.onLine !== false;
+    if (!cleaned || typeof fetch !== 'function' || !isPiperActive || !isOnline || isCircuitOpen()) return false;
     const lang = options.lang || 'en-US';
     if (getStaticAudioUrl(cleaned)) return true;
+    const existingOffline = await matchOfflineCachedBlob(cleaned, lang, false);
+    if (existingOffline) return true;
     const speed = options.speed || getSpeed() || 0.85;
     const profile = getVoiceProfile(lang);
     const voice = options.voice || profile.piperVoice;
     const naturalText = prepareNaturalSpeech(cleaned, lang) || cleaned;
     const cacheKey = `${lang}_${voice}_${speed}_${naturalText}`;
     if (audioBlobCache.has(cacheKey)) return true;
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeout = controller ? setTimeout(() => controller.abort(), MINI_PC_TTS_CIRCUIT.timeoutMs) : null;
     try {
       const response = await fetch(getMiniPCEndpoint(), {
         method: 'POST',
@@ -1132,19 +1336,28 @@
           noise_scale: profile.noiseScale,
           noise_w: profile.noiseW,
           sentence_silence: profile.sentenceSilence
-        })
+        }),
+        signal: controller ? controller.signal : undefined
       });
+      if (timeout) clearTimeout(timeout);
       if (response.ok) {
         const ct = response.headers.get('content-type') || '';
         if (ct.includes('audio') || ct.includes('octet-stream')) {
           const blob = await response.blob();
           if (blob && blob.size > 256) {
+            resetTtsCircuit();
             audioBlobCache.set(cacheKey, blob);
             return true;
           }
         }
+        tripTtsCircuit();
+      } else if (response.status >= 500) {
+        tripTtsCircuit();
       }
-    } catch (_) {}
+    } catch (_) {
+      if (timeout) clearTimeout(timeout);
+      tripTtsCircuit();
+    }
     return false;
   }
 
@@ -1215,9 +1428,13 @@
         try { URL.revokeObjectURL(playUrl); } catch (_) {}
         activeBlobUrl = null;
       }
+      if (typeof url === 'string' && url.includes('/api/tts?')) {
+        tripTtsCircuit();
+      }
       console.warn('[stemOS TTS] Audio play error, falling down to natural prosody voice:', e);
       if (sessionId !== currentSessionId) return;
       currentAudio = null;
+      emitTtsSource('device-voice', options);
       speakSystemDefault(options.rawText || '', { ...options, sessionId });
     };
 
@@ -1231,6 +1448,7 @@
             activeBlobUrl = null;
           }
           currentAudio = null;
+          emitTtsSource('device-voice', options);
           speakSystemDefault(options.rawText || '', { ...options, sessionId });
         }
       });
@@ -1238,13 +1456,25 @@
   }
 
   return {
-    version: '1.5.0',
-    engine: 'Piper Neural PRO TTS (es_MX-claude-high / en_US-lessac-high) + Natural Prosody',
+    version: '1.6.0',
+    engine: 'Offline Cache + Piper Neural PRO TTS (es_MX-claude-high / en_US-lessac-high) + Natural Prosody',
+    OFFLINE_AUDIO_CACHE_NAME: OFFLINE_AUDIO_CACHE_NAME,
     VOICE_PROFILES: VOICE_PROFILES,
     getVoiceProfile: getVoiceProfile,
     prepareNaturalSpeech: prepareNaturalSpeech,
     splitIntoProsodyPhrases: splitIntoProsodyPhrases,
     cleanText: cleanText,
+    buildOfflineKey: buildOfflineKey,
+    buildOfflineCacheUrl: buildOfflineCacheUrl,
+    fetchAudioForOffline: fetchAudioForOffline,
+    getEngineStatus: () => ({
+      circuitOpen: isCircuitOpen(),
+      openUntil: MINI_PC_TTS_CIRCUIT.openUntil,
+      consecutiveFailures: MINI_PC_TTS_CIRCUIT.consecutiveFailures,
+      online: (typeof navigator === 'undefined') || navigator.onLine !== false,
+      lastSource: lastResolvedSource
+    }),
+    resetCircuit: resetTtsCircuit,
     speak: speak,
     prefetch: prefetch,
     stop: stop,
@@ -1255,6 +1485,7 @@
     setSpeed: setSpeed,
     getSpeed: getSpeed,
     getBestNeuralVoice: getBestNeuralVoice,
+    isRoboticVoiceName: isRoboticVoiceName,
     isPlaying: () => isPlaying,
     getStaticAudioUrl: getStaticAudioUrl,
     MCER_STATIC_AUDIO: MCER_STATIC_AUDIO,

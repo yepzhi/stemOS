@@ -3,9 +3,10 @@
  * Full offline PWA caching for 4 Portals (Student, Admin, Teacher, Register), 25 Career Paths (60h), Interleaved Curricula, XP HUD, and 3D World Map.
  */
 
-const SW_VERSION = '7.0.10';
-const CACHE_NAME = 'stemos-lxp-v7.0.10-production';
-// Historical compatibility: v6.0.0-academic-portals, v6.1.0-firebase-sync, v6.2.0-piper-neural, v6.3.0-campus-diadema-offline, v6.3.1-sso-mobile-fixes, v6.8.2-hero-leveling-pathway, v6.8.3-offline-resilient-icons, v6.8.4-csp-resilient, v6.8.5-mcer-offline-sync, v6.8.6-mcer-batch-offline, v6.9.4-bust
+const SW_VERSION = '7.1.0';
+const CACHE_NAME = 'stemos-lxp-v7.1.0-production';
+const AUDIO_OFFLINE_CACHE = 'stemos-audio-offline-v1';
+// Historical compatibility: v6.0.0-academic-portals, v6.1.0-firebase-sync, v6.2.0-piper-neural, v6.3.0-campus-diadema-offline, v6.3.1-sso-mobile-fixes, v6.8.2-hero-leveling-pathway, v6.8.3-offline-resilient-icons, v6.8.4-csp-resilient, v6.8.5-mcer-offline-sync, v6.8.6-mcer-batch-offline, v6.9.4-bust, v7.0.10
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -391,13 +392,13 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Activate Event: Clean old cache versions
+// Activate Event: Clean old cache versions while preserving downloaded offline audio
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME) {
+          if (cache !== CACHE_NAME && cache !== AUDIO_OFFLINE_CACHE) {
             console.log('[Service Worker] Deleting outdated cache:', cache);
             return caches.delete(cache);
           }
@@ -451,24 +452,38 @@ self.addEventListener('fetch', (event) => {
     url.pathname.includes('/content/phrases_library.js')
   );
 
-  if (isSpeedAsset) {
-    // TIER 1: Stale-While-Revalidate with bulletproof fallback
+  if (url.pathname.startsWith('/api/tts-offline')) {
     event.respondWith(
-      caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
-        const networkFetch = fetch(event.request)
-          .then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200 && (networkResponse.type === 'basic' || networkResponse.type === 'cors')) {
-              const clone = networkResponse.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => { });
-            }
-            return networkResponse;
-          })
-          .catch((err) => {
-            if (cachedResponse) return cachedResponse;
-            throw err;
-          });
+      caches.open(AUDIO_OFFLINE_CACHE)
+        .then((c) => c.match(event.request))
+        .then((hit) => hit || new Response('Offline audio not cached', { status: 404 }))
+    );
+    return;
+  }
 
-        return cachedResponse || networkFetch;
+  if (isSpeedAsset) {
+    // TIER 1: Offline-first for /content/audio/ -> Stale-While-Revalidate for speed assets
+    event.respondWith(
+      caches.open(AUDIO_OFFLINE_CACHE).then((offCache) =>
+        offCache.match(event.request, { ignoreSearch: true })
+      ).then((offlineHit) => {
+        if (offlineHit) return offlineHit;
+        return caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
+          const networkFetch = fetch(event.request)
+            .then((networkResponse) => {
+              if (networkResponse && networkResponse.status === 200 && (networkResponse.type === 'basic' || networkResponse.type === 'cors')) {
+                const clone = networkResponse.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => { });
+              }
+              return networkResponse;
+            })
+            .catch((err) => {
+              if (cachedResponse) return cachedResponse;
+              throw err;
+            });
+
+          return cachedResponse || networkFetch;
+        });
       })
     );
     return;

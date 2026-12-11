@@ -108,8 +108,10 @@
         .ambient-aurora {
             position: fixed;
             top: -200px;
-            left: 20%;
-            width: 750px;
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+            width: min(750px, 100vw);
             height: 500px;
             background: radial-gradient(circle, rgba(20, 184, 166, 0.16) 0%, rgba(14, 165, 233, 0.08) 45%, transparent 70%);
             filter: blur(110px);
@@ -1369,6 +1371,34 @@
         .tlab-opt-label.is-teacher-correct { border-color: #10b981; background: rgba(16, 185, 129, 0.18); color: #dcfce7; font-weight: 700; }
         .tlab-opt-label.is-user-wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.18); color: #fecaca; }
         .tlab-saved-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.2); background: rgba(2, 6, 23, 0.45); margin-top: 8px; }
+        /* Fase 6 — Responsive Markbook Table + Accessible Broadcast Dialog & Toast */
+        .table-wrapper { overflow: auto; max-inline-size: 100%; container-type: inline-size; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.18); }
+        .markbook-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.82rem; }
+        .markbook-table thead th { position: sticky; top: 0; z-index: 2; background: #0f172a; color: #bae6fd; font-weight: 800; padding: 10px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.25); text-align: left; white-space: nowrap; }
+        .markbook-table tbody th, .markbook-table tbody td { padding: 10px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); color: #e2e8f0; vertical-align: middle; }
+        .markbook-table tbody th { position: sticky; left: 0; z-index: 1; background: #0b1326; font-weight: 700; text-align: left; color: #ffffff; }
+        @container (max-width: 620px) {
+            .markbook-table, .markbook-table thead, .markbook-table tbody, .markbook-table tr, .markbook-table th, .markbook-table td { display: block; width: 100%; box-sizing: border-box; }
+            .markbook-table thead { display: none; }
+            .markbook-table tr { margin-bottom: 12px; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px; background: rgba(15, 23, 42, 0.85); overflow: hidden; }
+            .markbook-table tbody th { position: static; background: rgba(2, 132, 199, 0.16); border-bottom: 1px solid rgba(56, 189, 248, 0.22); }
+            .markbook-table tbody td { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.1); padding: 8px 12px; }
+            .markbook-table tbody td:last-child { border-bottom: none; }
+            .markbook-table tbody td::before { content: attr(data-label); font-size: 0.72rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.03em; }
+        }
+        .teacher-toast { position: fixed; right: 16px; bottom: 20px; z-index: 10050; max-width: 420px; padding: 12px 16px; border-radius: 12px; background: #064e3b; color: #ecfdf5; border: 1px solid #34d399; font-size: 0.84rem; font-weight: 700; box-shadow: 0 12px 30px rgba(2, 6, 23, 0.45); display: none; }
+        .teacher-dialog { border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 16px; background: #0f172a; color: #f8fafc; max-width: 480px; width: calc(100vw - 24px); padding: 20px; box-shadow: 0 24px 60px rgba(2, 6, 23, 0.7); }
+        .teacher-dialog::backdrop { background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px); }
+        @media (max-width: 900px) {
+            .class-detail-grid { grid-template-columns: 1fr !important; }
+            .classes-grid { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 640px) {
+            .top-header-left, .page-header-title, .table-filter-bar, .table-filter-bar > div, .class-detail-banner { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+            .main-content, .content-container, .glass-card, .tlab-card, .asg-item-card { min-width: 0; max-width: 100%; box-sizing: border-box; }
+            .class-detail-grid { grid-template-columns: 1fr !important; }
+            .btn { white-space: normal; text-align: left; min-height: 44px; }
+        }
     </style>
 </head>
 
@@ -1669,7 +1699,7 @@
                     </div>
 
                     <!-- FASE 54.1: TOP 10 GROUP XP LEADERBOARD & MASS ACTIONS -->
-                    <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:20px; margin-bottom:24px;">
+                    <div class="class-detail-grid" style="display:grid; grid-template-columns: 1.4fr 1fr; gap:20px; margin-bottom:24px;">
                         <!-- Top 10 Leaderboard Card -->
                         <div class="glass-card" style="padding:20px;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -1704,6 +1734,10 @@
                                     <button type="button" class="btn btn-secondary btn-sm" style="width:100%; justify-content:flex-start;" onclick="openMassUnlockModal()">
                                         <i class="fa-solid fa-unlock-keyhole" style="color:var(--amber-400);"></i>
                                         <span>Unlock Specific Module for Entire Class</span>
+                                    </button>
+                                    <button type="button" class="btn btn-teal btn-sm" id="btn-export-markbook-excel" style="width:100%; justify-content:flex-start;" onclick="exportClassMarkbookExcel()">
+                                        <i class="fa-solid fa-file-excel" style="color:#ffffff;"></i>
+                                        <span>Exportar Markbook Excel (.xls)</span>
                                     </button>
                                     <button type="button" class="btn btn-secondary btn-sm" style="width:100%; justify-content:flex-start;" onclick="exportClassCohortCSV()">
                                         <i class="fa-solid fa-file-csv" style="color:var(--teal-400);"></i>
@@ -1861,6 +1895,35 @@
                                     <tbody id="class-students-tbody">
                                         <!-- Injected dynamically -->
                                     </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- MARKBOOK REAL POR ACTIVIDAD (RESPONSIVE TABLE -> TARJETAS MÓVILES) -->
+                        <div class="glass-card" id="teacher-activity-markbook-card" style="padding:20px; margin-top:20px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                                <div>
+                                    <h3 style="font-size:1.05rem; font-weight:800; color:#fff; margin:0 0 4px;">
+                                        <i class="fa-solid fa-table-list" style="color:var(--teal-400); margin-right:8px;"></i>
+                                        Markbook por Actividad y Fechas Límite
+                                    </h3>
+                                    <p style="font-size:0.78rem; color:var(--fg-muted); margin:0;">
+                                        Calificaciones por tarea asignada (MCER y Tracks ESP) con promedio de cohorte y exportación directa a Excel/CSV.
+                                    </p>
+                                </div>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button type="button" class="btn btn-teal btn-sm" style="min-height:44px;" onclick="exportClassMarkbookExcel()">
+                                        <i class="fa-solid fa-file-excel"></i> Exportar Excel (.xls)
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-sm" style="min-height:44px;" onclick="exportClassCohortCSV()">
+                                        <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="table-wrapper" tabindex="0" role="region" aria-label="Libro de calificaciones por actividad">
+                                <table class="markbook-table" id="teacher-markbook-table">
+                                    <thead id="teacher-markbook-thead"></thead>
+                                    <tbody id="teacher-markbook-tbody"></tbody>
                                 </table>
                             </div>
                         </div>
@@ -2531,11 +2594,33 @@
             <form id="form-assign-mcer" onsubmit="submitMcerAssignment(event)">
                 <div class="modal-body">
                     <div class="form-group">
+                        <label class="form-label" for="assign-program-type">Programa Curricular</label>
+                        <select id="assign-program-type" class="form-select" onchange="toggleAssignProgramType()">
+                            <option value="mcer" selected>Inglés Técnico MCER (A1–B2)</option>
+                            <option value="esp">Especialidad ESP (34 Tracks Industriales)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
                         <label class="form-label" for="assign-mcer-title">Título de la Tarea / Asignación</label>
                         <input type="text" id="assign-mcer-title" class="form-input" placeholder="Ej. Unit 07: LOTO Safety Protocol &amp; Technical Shift Handover" value="Unit 07: LOTO Zero-Energy Isolation &amp; Technical Memo" style="padding-left:14px;" required>
                     </div>
 
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div id="assign-esp-track-group" class="form-group" style="display:none;">
+                        <label class="form-label" for="assign-esp-track">Track ESP asignado</label>
+                        <select id="assign-esp-track" class="form-select" onchange="updateMcerAssignmentUnits()">
+                            <option value="semiconductors">Semiconductors &amp; Cleanroom Wafer Fab</option>
+                            <option value="electromobility">Electromobility &amp; EV Battery Systems</option>
+                            <option value="robotics">Robotics &amp; Industrial Automation</option>
+                            <option value="aerospace">Aerospace MRO &amp; Avionics</option>
+                            <option value="medical">Medical Devices &amp; ISO 13485</option>
+                            <option value="logistics">Nearshoring Logistics &amp; Incoterms 2020</option>
+                            <option value="energy">Energy Transition &amp; Power Grids</option>
+                            <option value="cybersecurity">Cybersecurity &amp; OT Networks</option>
+                        </select>
+                    </div>
+
+                    <div id="assign-mcer-grid-group" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
                         <div class="form-group">
                             <label class="form-label" for="assign-mcer-level">Target CEFR Level</label>
                             <select id="assign-mcer-level" class="form-select" onchange="updateMcerAssignmentUnits()" required>
@@ -3033,9 +3118,43 @@
             box.textContent = msg;
         }
 
+        function getActiveClassRoster(classId) {
+            const cid = classId || state.activeClassId || 'c1';
+            if (Array.isArray(INITIAL_STUDENT_ROSTERS[cid])) {
+                return [...INITIAL_STUDENT_ROSTERS[cid]];
+            }
+            if (state.auth && state.auth.isDemo) {
+                return [...(INITIAL_STUDENT_ROSTERS.c1 || [])];
+            }
+            return [];
+        }
+
+        function showTeacherToast(msg, isError) {
+            let toast = document.getElementById('teacher-inline-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'teacher-inline-toast';
+                toast.className = 'teacher-toast';
+                toast.setAttribute('role', 'status');
+                toast.setAttribute('aria-live', 'polite');
+                document.body.appendChild(toast);
+            }
+            toast.style.background = isError ? '#7f1d1d' : '#064e3b';
+            toast.style.borderColor = isError ? '#f87171' : '#34d399';
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            clearTimeout(window.__teacherToastTimer);
+            window.__teacherToastTimer = setTimeout(() => { toast.style.display = 'none'; }, 5200);
+        }
+
         function canTeacherApproveCerts() {
             const email = String(state.auth && state.auth.email ? state.auth.email : '').trim().toLowerCase();
-            if (window.STEMOS_CERTIFICATES && window.STEMOS_CERTIFICATES.isMasterApprover(email)) return true;
+            const instId = getTeacherInstitutionId();
+            if (window.STEMOS_CERTIFICATES && typeof window.STEMOS_CERTIFICATES.canApproveCertificates === 'function') {
+                if (window.STEMOS_CERTIFICATES.canApproveCertificates(email, instId)) return true;
+            } else if (window.STEMOS_CERTIFICATES && window.STEMOS_CERTIFICATES.isMasterApprover(email)) {
+                return true;
+            }
             const isLocalSandbox = ['localhost', '127.0.0.1'].includes(window.location.hostname) && state.auth;
             return Boolean(isLocalSandbox);
         }
@@ -3065,11 +3184,15 @@
             }
 
             const email = String(state.auth && state.auth.email ? state.auth.email : '').trim().toLowerCase();
-            const isMaster = canTeacherApproveCerts();
+            if (typeof window.STEMOS_CERTIFICATES.syncAuthorizedCoordinators === 'function') {
+                await window.STEMOS_CERTIFICATES.syncAuthorizedCoordinators();
+            }
+            const canApprove = canTeacherApproveCerts();
+            const isMasterOnly = window.STEMOS_CERTIFICATES.isMasterApprover(email);
             if (noticeEl) {
-                noticeEl.innerHTML = isMaster
-                    ? `Autorizador Master activo (<strong>${esc(email || 'yepzhi@gmail.com')}</strong>). Puedes aprobar y emitir certificados.`
-                    : `Sesión docente (${esc(email || 'docente')}). Las solicitudes de tus alumnos se muestran para seguimiento; la autorización final vigente corresponde al usuario Master <strong>yepzhi@gmail.com</strong>.`;
+                noticeEl.innerHTML = canApprove
+                    ? `${isMasterOnly ? 'Autorizador Master activo' : 'Coordinador institucional delegado activo'} (<strong>${esc(email || 'yepzhi@gmail.com')}</strong>). Puedes aprobar y emitir certificados.`
+                    : `Sesión docente (${esc(email || 'docente')}). Las solicitudes de tus alumnos se muestran para seguimiento; la autorización vigente corresponde al usuario Master <strong>yepzhi@gmail.com</strong> o coordinador delegado.`;
             }
 
             const statusFilter = document.getElementById('teacher-cert-filter-status')?.value || 'all';
@@ -3077,7 +3200,7 @@
             const requests = await window.STEMOS_CERTIFICATES.listCertificateRequests({
                 status: statusFilter,
                 classIds: classIds,
-                includeAll: isMaster
+                includeAll: isMasterOnly
             });
             updateTeacherCertBadge();
 
@@ -3113,16 +3236,16 @@
                         </div>
                         <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
                             <div style="flex:1; min-width:200px;">
-                                ${req.status === 'pendiente' && isMaster ? `
+                                ${req.status === 'pendiente' && canApprove ? `
                                     <input type="text" id="teacher-cert-note-${esc(req.folio)}" placeholder="Nota de autorización o rechazo (opcional)" style="width:100%; background:#0f172a; color:#f8fafc; border:1px solid rgba(255,255,255,0.14); border-radius:8px; padding:7px 10px; font-size:0.8rem;">
                                 ` : (req.reviewNote ? `<span style="font-size:0.78rem; color:#cbd5e1;">Nota: ${esc(req.reviewNote)}</span>` : '')}
                             </div>
                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                                 ${req.status === 'pendiente' ? `
-                                    <button type="button" class="btn btn-sm" style="background:#059669; color:#fff; border:none;" ${isMaster ? '' : 'disabled'} onclick="handleTeacherApproveCert('${esc(req.folio)}')">
+                                    <button type="button" class="btn btn-sm" style="background:#059669; color:#fff; border:none;" ${canApprove ? '' : 'disabled'} onclick="handleTeacherApproveCert('${esc(req.folio)}')">
                                         <i class="fa-solid fa-check"></i> Autorizar y Emitir
                                     </button>
-                                    <button type="button" class="btn btn-sm" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.4);" ${isMaster ? '' : 'disabled'} onclick="handleTeacherRejectCert('${esc(req.folio)}')">
+                                    <button type="button" class="btn btn-sm" style="background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.4);" ${canApprove ? '' : 'disabled'} onclick="handleTeacherRejectCert('${esc(req.folio)}')">
                                         <i class="fa-solid fa-xmark"></i> Rechazar
                                     </button>
                                 ` : ''}
@@ -3442,6 +3565,9 @@
             // Render Cohort Assigned Tasks & Timers (Fase 66)
             renderClassAssignments();
 
+            // Render Live Markbook por Actividad (Fase 6)
+            renderClassMarkbookTable();
+
             // Render program according to active view
             if (state.classProgramView === 'mcer') {
                 renderMcerGradebook();
@@ -3549,41 +3675,201 @@
             }
         }
 
+        function sanitizeSpreadsheetCell(val) {
+            let s = String(val ?? '');
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            return s;
+        }
+
+        function escXml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function exportClassCohortCSV() {
             const classObj = (state.auth.classes || []).find(c => c.id === state.activeClassId) || state.auth.classes[0];
-            const roster = INITIAL_STUDENT_ROSTERS[state.activeClassId] || INITIAL_STUDENT_ROSTERS.c1;
-            
-            const csvCell = (val) => {
-                let s = String(val ?? '');
-                if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-                return '"' + s.replace(/"/g, '""') + '"';
-            };
+            const roster = getActiveClassRoster(state.activeClassId);
+            const assignments = getCohortAssignments(state.activeClassId);
+
+            const csvCell = (val) => '"' + sanitizeSpreadsheetCell(val).replace(/"/g, '""') + '"';
+            const asgHeaders = assignments.slice(0, 6).map(a => `${a.title} (Due ${a.deadline || '-'})`);
+
             let csv = '\uFEFF'; // UTF-8 BOM
-            csv += 'Student Name,Student ID,Class,Progress (%),XP Earned,Modules Completed,Current Module,Last Active\n';
+            csv += ['Student Name', 'Student ID', 'Class', 'CEFR', 'Progress (%)', 'XP Earned', 'Modules Completed', 'Current Module', 'Last Active', ...asgHeaders]
+                .map(csvCell).join(',') + '\n';
+
             roster.forEach(s => {
+                const asgVals = assignments.slice(0, 6).map(a => {
+                    const sub = (a.submissions || {})[s.id];
+                    if (!sub || sub.status === 'pending') return 'Pendiente';
+                    if (sub.status === 'in_progress') return 'En curso';
+                    return `${Number(sub.score) || 0}%`;
+                });
                 csv += [
                     csvCell(s.name),
                     csvCell(s.matricula),
                     csvCell(classObj ? classObj.name : 'Engineering Cohort'),
+                    csvCell(s.placementLevel || 'A2'),
                     Number(s.progress) || 0,
                     Number(s.xp) || 0,
                     csvCell(`${s.modulesDone}/16`),
                     csvCell(s.currentModule),
-                    csvCell(s.lastActive)
+                    csvCell(s.lastActive),
+                    ...asgVals.map(csvCell)
                 ].join(',') + '\n';
             });
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
-            link.download = `stemOS_${classObj ? classObj.code : 'Cohort'}_Progress_Report.csv`;
+            link.download = `stemOS_${classObj ? classObj.code : 'Cohort'}_Markbook.csv`;
             link.click();
+            showTeacherToast(`CSV exportado (${roster.length} estudiantes).`);
+        }
+
+        function exportClassMarkbookExcel() {
+            const classObj = (state.auth.classes || []).find(c => c.id === state.activeClassId) || state.auth.classes[0];
+            const roster = getActiveClassRoster(state.activeClassId);
+            const assignments = getCohortAssignments(state.activeClassId).slice(0, 8);
+            const code = classObj ? classObj.code : 'Cohort';
+
+            const xmlCell = (v, isNum = false) => {
+                if (isNum && Number.isFinite(Number(v))) {
+                    return `<Cell><Data ss:Type="Number">${Number(v)}</Data></Cell>`;
+                }
+                return `<Cell><Data ss:Type="String">${escXml(sanitizeSpreadsheetCell(v))}</Data></Cell>`;
+            };
+
+            const sheet1Rows = [
+                `<Row>${['Estudiante', 'Matrícula', 'Cohorte', 'MCER', 'Avance %', 'XP', 'Módulos', 'Última actividad'].map(h => xmlCell(h)).join('')}</Row>`,
+                ...roster.map(s => `<Row>${[
+                    xmlCell(s.name),
+                    xmlCell(s.matricula),
+                    xmlCell(classObj ? classObj.name : code),
+                    xmlCell(s.placementLevel || 'A2'),
+                    xmlCell(Number(s.progress) || 0, true),
+                    xmlCell(Number(s.xp) || 0, true),
+                    xmlCell(`${s.modulesDone || 0}/16`),
+                    xmlCell(s.lastActive || '-')
+                ].join('')}</Row>`)
+            ].join('');
+
+            const actHeaders = ['Estudiante', 'Matrícula', ...assignments.map(a => `${a.title} (${a.deadline || 'Sin fecha'})`), 'Promedio Actividades (%)'];
+            const sheet2Rows = [
+                `<Row>${actHeaders.map(h => xmlCell(h)).join('')}</Row>`,
+                ...roster.map(s => {
+                    let sum = 0;
+                    let cnt = 0;
+                    const cols = assignments.map(a => {
+                        const sub = (a.submissions || {})[s.id];
+                        if (sub && sub.status === 'completed') {
+                            const sc = Number(sub.score) || 0;
+                            sum += sc;
+                            cnt++;
+                            return xmlCell(sc, true);
+                        }
+                        if (sub && sub.status === 'in_progress') return xmlCell('En curso');
+                        return xmlCell('Pendiente');
+                    });
+                    const avg = cnt > 0 ? Math.round(sum / cnt) : (Number(s.progress) || 0);
+                    return `<Row>${[xmlCell(s.name), xmlCell(s.matricula), ...cols, xmlCell(avg, true)].join('')}</Row>`;
+                })
+            ].join('');
+
+            const workbookXml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="Resumen_Cohorte"><Table>${sheet1Rows}</Table></Worksheet>
+  <Worksheet ss:Name="Markbook_Actividades"><Table>${sheet2Rows}</Table></Worksheet>
+</Workbook>`;
+
+            const blob = new Blob(['\uFEFF' + workbookXml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `stemOS_${code}_Markbook_Excel.xls`;
+            link.click();
+            showTeacherToast(`Excel Markbook (.xls) descargado con ${roster.length} estudiantes.`);
+        }
+
+        function renderClassMarkbookTable() {
+            const thead = document.getElementById('teacher-markbook-thead');
+            const tbody = document.getElementById('teacher-markbook-tbody');
+            if (!thead || !tbody) return;
+
+            const roster = getActiveClassRoster(state.activeClassId);
+            const assignments = getCohortAssignments(state.activeClassId).slice(0, 4);
+
+            thead.innerHTML = `
+                <tr>
+                    <th>Estudiante</th>
+                    <th>Nivel</th>
+                    <th>Avance</th>
+                    ${assignments.map(a => `<th>${esc(a.title.slice(0, 26))}${a.title.length > 26 ? '…' : ''}<br><span style="font-weight:500; color:#94a3b8; font-size:0.7rem;">Vence ${esc(a.deadline || 'Abierta')}</span></th>`).join('')}
+                    <th>Promedio</th>
+                </tr>
+            `;
+
+            if (!roster.length) {
+                tbody.innerHTML = `<tr><td data-label="Estado" colspan="${assignments.length + 4}" style="text-align:center; color:#94a3b8;">Aún no hay alumnos inscritos en esta cohorte.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = roster.slice(0, 25).map(s => {
+                let sum = 0;
+                let count = 0;
+                const taskCells = assignments.map(a => {
+                    const sub = (a.submissions || {})[s.id];
+                    let txt = 'Pendiente';
+                    let clr = '#94a3b8';
+                    if (sub && sub.status === 'completed') {
+                        const sc = Number(sub.score) || 0;
+                        sum += sc;
+                        count++;
+                        txt = `${sc}% ✓`;
+                        clr = sc >= (a.threshold || 75) ? '#34d399' : '#fbbf24';
+                    } else if (sub && sub.status === 'in_progress') {
+                        txt = 'En curso';
+                        clr = '#38bdf8';
+                    }
+                    return `<td data-label="${esc(a.title.slice(0, 24))}" style="font-weight:700; color:${clr};">${txt}</td>`;
+                }).join('');
+                const avg = count > 0 ? Math.round(sum / count) : (Number(s.progress) || 0);
+                return `
+                    <tr>
+                        <th>${esc(s.name)}<div style="font-size:0.72rem; color:#2dd4bf; font-weight:500;">${esc(s.matricula)}</div></th>
+                        <td data-label="Nivel">CEFR ${esc(s.placementLevel || 'A2')}</td>
+                        <td data-label="Avance">${Number(s.progress) || 0}%</td>
+                        ${taskCells}
+                        <td data-label="Promedio" style="font-weight:800; color:#34d399;">${avg}%</td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function promptClassBroadcast() {
-            const msg = prompt("Enter directive or study notice to broadcast to this cohort:", "Reminder: Complete Lab M03 (LOTO Zero-Energy Sim) before Friday's technical debrief.");
+            const dlg = document.getElementById('dialog-teacher-broadcast');
+            const input = document.getElementById('broadcast-dialog-text');
+            if (dlg && typeof dlg.showModal === 'function') {
+                if (input && !input.value) {
+                    input.value = 'Recordatorio: completa el módulo asignado antes de la fecha límite en tu campus.';
+                }
+                dlg.showModal();
+                return;
+            }
+            showTeacherToast('Aviso enviado a las terminales de la cohorte.');
+        }
+
+        function submitTeacherBroadcastDialog(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const dlg = document.getElementById('dialog-teacher-broadcast');
+            const msg = document.getElementById('broadcast-dialog-text')?.value.trim();
+            const count = getActiveClassRoster(state.activeClassId).length;
+            if (dlg && typeof dlg.close === 'function') dlg.close();
             if (msg) {
-                alert(`✓ Directive successfully dispatched to all 32 student terminals via stemBot notification channel.`);
+                showTeacherToast(`Aviso enviado a ${count} terminales: "${msg.slice(0, 60)}${msg.length > 60 ? '…' : ''}"`);
             }
         }
 
@@ -4409,10 +4695,25 @@
             if (modal) modal.classList.add('is-active');
         }
 
+        function toggleAssignProgramType() {
+            const ptype = document.getElementById('assign-program-type')?.value || 'mcer';
+            const espGrp = document.getElementById('assign-esp-track-group');
+            const mcerGrp = document.getElementById('assign-mcer-grid-group');
+            if (espGrp) espGrp.style.display = ptype === 'esp' ? 'block' : 'none';
+            if (mcerGrp) mcerGrp.style.display = ptype === 'esp' ? 'none' : 'grid';
+            updateMcerAssignmentUnits();
+        }
+
         function updateMcerAssignmentUnits() {
-            const level = document.getElementById('assign-mcer-level').value;
+            const ptype = document.getElementById('assign-program-type')?.value || 'mcer';
+            const level = document.getElementById('assign-mcer-level')?.value || 'B1';
+            const espSel = document.getElementById('assign-esp-track');
             const titleInput = document.getElementById('assign-mcer-title');
-            if (titleInput && (!titleInput.value || titleInput.value.startsWith('Unit') || titleInput.value.startsWith('Level'))) {
+            if (!titleInput) return;
+            if (ptype === 'esp' && espSel) {
+                const label = espSel.options[espSel.selectedIndex]?.text || espSel.value;
+                titleInput.value = `Track ESP: ${label}`;
+            } else if (!titleInput.value || titleInput.value.startsWith('Unit') || titleInput.value.startsWith('Level') || titleInput.value.startsWith('Track ESP')) {
                 titleInput.value = `Level ${level} Technical English Milestone Unit & Timed Evaluation`;
             }
         }
@@ -4633,27 +4934,30 @@
                 asg.timeLimitMinutes = (asg.timeLimitMinutes || 45) + 15;
                 saveCohortAssignments(state.activeClassId, assignments);
                 renderClassAssignments();
-                alert(`✓ Límite de tiempo extendido a ${asg.timeLimitMinutes} minutos para la tarea: "${asg.title}".`);
+                renderClassMarkbookTable();
+                showTeacherToast(`Límite extendido a ${asg.timeLimitMinutes} min para "${asg.title}".`);
             }
         }
 
         function extendStudentTime(asgId, studentId, studentName) {
-            alert(`✓ Se han otorgado +15 minutos adicionales a ${studentName} para la resolución de la tarea.`);
+            showTeacherToast(`+15 minutos adicionales otorgados a ${studentName}.`);
         }
 
         function broadcastAssignmentReminder(asgId) {
             const assignments = getCohortAssignments(state.activeClassId);
             const asg = assignments.find(a => a.id === asgId);
             if (asg) {
-                const roster = INITIAL_STUDENT_ROSTERS[state.activeClassId] || INITIAL_STUDENT_ROSTERS.c1 || [];
+                const roster = getActiveClassRoster(state.activeClassId);
                 const submissions = asg.submissions || {};
                 const pendingCount = roster.filter(st => !submissions[st.id] || submissions[st.id].status === 'pending').length;
-                alert(`✓ Recordatorio enviado con éxito a los ${pendingCount} alumnos pendientes.\n• Tarea: ${asg.title}\n• Límite: ${asg.timeLimitMinutes} minutos\n• Vence: ${asg.deadline} ${asg.dueTime} (${asg.timezone})`);
+                showTeacherToast(`Recordatorio enviado a ${pendingCount} alumnos pendientes (${asg.title}).`);
             }
         }
 
         function submitMcerAssignment(e) {
             if (e && e.preventDefault) e.preventDefault();
+            const programType = document.getElementById('assign-program-type')?.value || 'mcer';
+            const espTrack = document.getElementById('assign-esp-track')?.value || '';
             const title = document.getElementById('assign-mcer-title') ? document.getElementById('assign-mcer-title').value.trim() : 'Cohort Engineering Assignment';
             const level = document.getElementById('assign-mcer-level') ? document.getElementById('assign-mcer-level').value : 'B1';
             const scope = document.getElementById('assign-mcer-scope') ? document.getElementById('assign-mcer-scope').value : 'full-level';
@@ -4667,9 +4971,11 @@
             const newAssignment = {
                 id: 'asg-' + Date.now(),
                 classId: state.activeClassId,
-                title: title || `Assignment ${level} - ${scope}`,
-                level,
-                scope,
+                programType,
+                espTrack: programType === 'esp' ? espTrack : null,
+                title: title || `Assignment ${programType === 'esp' ? espTrack : level} - ${scope}`,
+                level: programType === 'esp' ? 'ESP' : level,
+                scope: programType === 'esp' ? espTrack : scope,
                 threshold: Number(threshold),
                 deadline,
                 dueTime,
@@ -4680,7 +4986,7 @@
                 submissions: {}
             };
 
-            const roster = INITIAL_STUDENT_ROSTERS[state.activeClassId] || INITIAL_STUDENT_ROSTERS.c1 || [];
+            const roster = getActiveClassRoster(state.activeClassId);
             roster.forEach((st, idx) => {
                 if (idx === 0) {
                     newAssignment.submissions[st.id] = { status: 'in_progress', startedAt: new Date(Date.now() - 10*60000).toISOString(), timeSpentMinutes: 10 };
@@ -4706,8 +5012,9 @@
             }
 
             renderClassAssignments();
+            renderClassMarkbookTable();
             closeModal('modal-assign-mcer');
-            alert(`✓ Tarea asignada exitosamente para la cohorte:\n• Título: ${newAssignment.title}\n• Límite para resolver: ${timeLimit > 0 ? timeLimit + ' minutos' : 'Sin límite'}\n• Fecha límite: ${deadline} a las ${dueTime}\n• Zona horaria oficial: ${timezone}\n• Notificación sincronizada con los ${roster.length} terminales de estudiantes.`);
+            showTeacherToast(`Tarea asignada (${newAssignment.title}) · Vence ${deadline} ${dueTime} · ${roster.length} alumnos.`);
         }
 
         function openMcerCaceiActaModal() {
@@ -5404,5 +5711,27 @@
             }
         }
     </script>
+
+    <!-- Dialog accesible de aviso a la cohorte (sin prompt/alert) -->
+    <dialog id="dialog-teacher-broadcast" class="teacher-dialog" aria-labelledby="broadcast-dialog-title">
+        <form onsubmit="submitTeacherBroadcastDialog(event)">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+                <h3 id="broadcast-dialog-title" style="margin:0; font-size:1.05rem; font-weight:800; color:#fff;">
+                    <i class="fa-solid fa-bullhorn" style="color:var(--sky-400);"></i> Enviar aviso a la cohorte
+                </h3>
+                <button type="button" class="modal-close-btn" onclick="document.getElementById('dialog-teacher-broadcast').close()" aria-label="Cerrar diálogo">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <label for="broadcast-dialog-text" style="display:block; font-size:0.8rem; color:#cbd5e1; margin-bottom:6px;">
+                Mensaje directo para los alumnos del grupo activo:
+            </label>
+            <textarea id="broadcast-dialog-text" rows="3" class="tlab-textarea" required></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+                <button type="button" class="btn btn-secondary btn-sm" style="min-height:44px;" onclick="document.getElementById('dialog-teacher-broadcast').close()">Cancelar</button>
+                <button type="submit" class="btn btn-teal btn-sm" style="min-height:44px;">Enviar aviso</button>
+            </div>
+        </form>
+    </dialog>
 </body>
 </html>

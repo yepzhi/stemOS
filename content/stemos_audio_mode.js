@@ -1313,6 +1313,11 @@
                 lang: seg.lang || 'en-US',
                 speed: runtime.speed,
                 source: 'audio_mode',
+                persistOffline: true,
+                onSource: (src) => {
+                    runtime.lastVoiceSource = src;
+                    updateVoiceSourceBadge();
+                },
                 onEnd: () => advanceToNextSegment(true),
                 onError: () => advanceToNextSegment(false)
             });
@@ -1747,6 +1752,228 @@
                 ? '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i> <span>Minimizar</span>'
                 : '<i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i> <span>Controles</span>';
         }
+        updateVoiceSourceBadge();
+    }
+
+    const OFFLINE_INDEX_KEY = 'stemos_audio_offline_tracks_v1';
+    const activeOfflineDownloads = new Map();
+
+    function readOfflineIndex() {
+        if (typeof localStorage === 'undefined') return {};
+        try {
+            const raw = localStorage.getItem(OFFLINE_INDEX_KEY);
+            return raw ? (JSON.parse(raw) || {}) : {};
+        } catch (_) {
+            return {};
+        }
+    }
+
+    function writeOfflineIndex(indexObj) {
+        if (typeof localStorage === 'undefined') return;
+        try { localStorage.setItem(OFFLINE_INDEX_KEY, JSON.stringify(indexObj || {})); } catch (_) {}
+    }
+
+    function collectUniqueTrackSegments(playlist) {
+        if (!playlist || !Array.isArray(playlist.lessons)) return [];
+        const seen = new Set();
+        const items = [];
+        const tts = (typeof root !== 'undefined') ? root.STEMOS_TTS : null;
+        playlist.lessons.forEach((lesson) => {
+            (lesson.segments || []).forEach((seg) => {
+                if (!seg || !seg.text) return;
+                const lang = seg.lang || 'en-US';
+                const staticUrl = (tts && typeof tts.getStaticAudioUrl === 'function') ? tts.getStaticAudioUrl(seg.text) : null;
+                const key = staticUrl ? `static::${staticUrl}` : `tts::${lang}::${seg.text}`;
+                if (seen.has(key)) return;
+                seen.add(key);
+                items.push({ text: seg.text, lang: lang, staticUrl: staticUrl });
+            });
+        });
+        return items;
+    }
+
+    function getTrackOfflineStats(trackId) {
+        const index = readOfflineIndex();
+        const entry = index[String(trackId || '')];
+        if (!entry) {
+            return { downloaded: false, partial: false, cachedSegments: 0, totalSegments: 0, bytes: 0, updatedAt: 0 };
+        }
+        return {
+            downloaded: Boolean(entry.cachedSegments > 0 && entry.cachedSegments >= entry.totalSegments),
+            partial: Boolean(entry.cachedSegments > 0 && entry.cachedSegments < entry.totalSegments),
+            cachedSegments: Number(entry.cachedSegments) || 0,
+            totalSegments: Number(entry.totalSegments) || 0,
+            bytes: Number(entry.bytes) || 0,
+            staticOnly: Boolean(entry.staticOnly),
+            updatedAt: Number(entry.updatedAt) || 0
+        };
+    }
+
+    function isTrackDownloaded(trackId) {
+        return getTrackOfflineStats(trackId).downloaded;
+    }
+
+    function getTotalOfflineBytes() {
+        const index = readOfflineIndex();
+        return Object.values(index).reduce((sum, item) => sum + (Number(item && item.bytes) || 0), 0);
+    }
+
+    function cancelOfflineDownload(trackId) {
+        const job = activeOfflineDownloads.get(String(trackId || ''));
+        if (job) job.aborted = true;
+    }
+
+    async function downloadTrackOffline(playlist, onProgress) {
+        if (!playlist || !playlist.trackId) return { ok: false, reason: 'invalid-playlist' };
+        const tid = String(playlist.trackId);
+        const items = collectUniqueTrackSegments(playlist);
+        if (!items.length) return { ok: false, reason: 'empty-track' };
+
+        const job = { aborted: false };
+        activeOfflineDownloads.set(tid, job);
+
+        const tts = (typeof root !== 'undefined') ? root.STEMOS_TTS : null;
+        let done = 0;
+        let cachedCount = 0;
+        let totalBytes = 0;
+        let staticOnly = false;
+        const cachedKeys = [];
+        let cursor = 0;
+
+        const report = () => {
+            if (typeof onProgress === 'function') {
+                onProgress({
+                    trackId: tid,
+                    done: done,
+                    total: items.length,
+                    cachedCount: cachedCount,
+                    bytes: totalBytes,
+                    pct: Math.round((done / items.length) * 100),
+                    staticOnly: staticOnly
+                });
+            }
+        };
+        report();
+
+        const worker = async () => {
+            while (cursor < items.length && !job.aborted) {
+                const idx = cursor++;
+                const seg = items[idx];
+                let res = { ok: false, bytes: 0 };
+                if (tts && typeof tts.fetchAudioForOffline === 'function') {
+                    res = await tts.fetchAudioForOffline(seg.text, { lang: seg.lang, speed: 1.0 });
+                } else if (seg.staticUrl && typeof fetch === 'function' && typeof window !== 'undefined' && 'caches' in window) {
+                    try {
+                        const r = await fetch(seg.staticUrl);
+                        if (r && r.ok) {
+                            const b = await r.blob();
+                            const c = await window.caches.open('stemos-audio-offline-v1');
+                            await c.put(seg.staticUrl, new Response(b, { status: 200 }));
+                            res = { ok: true, source: 'static-mp3', url: seg.staticUrl, bytes: b.size };
+                        }
+                    } catch (_) {}
+                }
+                if (res && res.ok) {
+                    cachedCount++;
+                    totalBytes += Number(res.bytes) || 0;
+                    if (res.url) cachedKeys.push(res.url);
+                } else if (res && res.source === 'circuit-open') {
+                    staticOnly = true;
+                }
+                done++;
+                report();
+            }
+        };
+
+        await Promise.all([worker(), worker()]);
+        activeOfflineDownloads.delete(tid);
+
+        if (job.aborted) {
+            return { ok: false, aborted: true, cachedSegments: cachedCount, totalSegments: items.length };
+        }
+
+        const index = readOfflineIndex();
+        index[tid] = {
+            trackId: tid,
+            trackTitle: playlist.trackTitle || tid,
+            cachedSegments: cachedCount,
+            totalSegments: items.length,
+            bytes: totalBytes,
+            staticOnly: staticOnly,
+            urls: Array.from(new Set(cachedKeys)),
+            updatedAt: Date.now()
+        };
+        writeOfflineIndex(index);
+
+        return {
+            ok: cachedCount > 0,
+            downloaded: cachedCount >= items.length,
+            partial: cachedCount > 0 && cachedCount < items.length,
+            cachedSegments: cachedCount,
+            totalSegments: items.length,
+            bytes: totalBytes,
+            staticOnly: staticOnly
+        };
+    }
+
+    async function removeTrackOffline(trackId) {
+        const tid = String(trackId || '');
+        cancelOfflineDownload(tid);
+        const index = readOfflineIndex();
+        const entry = index[tid];
+        if (entry && Array.isArray(entry.urls) && typeof window !== 'undefined' && 'caches' in window) {
+            // Preserve URLs still referenced by other downloaded tracks
+            const otherUrls = new Set();
+            Object.keys(index).forEach((k) => {
+                if (k !== tid && index[k] && Array.isArray(index[k].urls)) {
+                    index[k].urls.forEach(u => otherUrls.add(u));
+                }
+            });
+            try {
+                const cache = await window.caches.open('stemos-audio-offline-v1');
+                await Promise.all(
+                    entry.urls
+                        .filter(u => !otherUrls.has(u))
+                        .map(u => cache.delete(u).catch(() => false))
+                );
+            } catch (_) {}
+        }
+        delete index[tid];
+        writeOfflineIndex(index);
+        return true;
+    }
+
+    function formatBytesMB(bytes) {
+        const n = Number(bytes) || 0;
+        if (n <= 0) return '0 MB';
+        if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
+        return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function updateVoiceSourceBadge() {
+        if (typeof document === 'undefined') return;
+        const badgeEl = document.getElementById('stemos-audio-engine-source');
+        if (!badgeEl) return;
+        const ttsStatus = (typeof root !== 'undefined' && root.STEMOS_TTS && typeof root.STEMOS_TTS.getEngineStatus === 'function')
+            ? root.STEMOS_TTS.getEngineStatus()
+            : { lastSource: runtime.lastVoiceSource || 'idle', circuitOpen: false, online: true };
+        const src = runtime.lastVoiceSource || ttsStatus.lastSource || 'idle';
+        let label = 'Motor de voz listo';
+        let modeClass = 'is-ready';
+        if (src === 'static-mp3' || src === 'offline-cache') {
+            label = 'Audio neural guardado offline';
+            modeClass = 'is-offline-ready';
+        } else if (src === 'neural-tts') {
+            label = 'Voz neural en vivo';
+            modeClass = 'is-neural';
+        } else if (src === 'device-voice') {
+            label = ttsStatus.circuitOpen
+                ? 'Voz natural del dispositivo (servidor de audio en reposo)'
+                : 'Voz natural del dispositivo';
+            modeClass = 'is-device';
+        }
+        badgeEl.className = `stemos-audio-engine-source ${modeClass}`;
+        badgeEl.textContent = label;
     }
 
     function bindDockEvents() {
@@ -1829,6 +2056,12 @@
         const summary = computeTrackAudioSummary(playlist.trackId, playlist, userProgress, isQuizDoneFn);
         const todo = buildAudioTodoList(playlist, userProgress, isQuizDoneFn);
         const ap = ensureAudioProgress(userProgress);
+        const offStats = getTrackOfflineStats(playlist.trackId);
+        const offBtnText = offStats.downloaded
+            ? `Guardado offline (${formatBytesMB(offStats.bytes)})`
+            : (offStats.partial
+                ? `Offline parcial (${offStats.cachedSegments}/${offStats.totalSegments})`
+                : 'Descargar offline');
 
         const resumeLesson = (ap.lastLesson && ap.lastLesson.trackId === playlist.trackId)
             ? playlist.lessons.find(l => l.lessonId === ap.lastLesson.lessonId)
@@ -1927,6 +2160,25 @@
                                 <span>${resumeLesson ? 'Retomar audio del track' : 'Escuchar track completo'}</span>
                             </button>
                         ` : ''}
+                        <button type="button" class="stemos-audio-offline-btn ${offStats.downloaded ? 'is-saved' : ''}" id="btn-offline-track-audio-${esc(playlist.trackId)}">
+                            <i class="fa-solid ${offStats.downloaded ? 'fa-circle-check' : 'fa-cloud-arrow-down'}" aria-hidden="true"></i>
+                            <span>${esc(offBtnText)}</span>
+                        </button>
+                        ${(offStats.downloaded || offStats.partial) ? `
+                            <button type="button" class="stemos-audio-offline-del-btn" id="btn-offline-del-${esc(playlist.trackId)}" aria-label="Eliminar descarga offline del track">
+                                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                                <span>Eliminar</span>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+                <div class="stemos-audio-offline-progress" id="stemos-audio-offline-prog-${esc(playlist.trackId)}" style="display:none;" role="status" aria-live="polite">
+                    <div class="stemos-audio-offline-prog-meta">
+                        <span id="stemos-audio-offline-prog-label-${esc(playlist.trackId)}">Preparando descarga offline...</span>
+                        <span id="stemos-audio-offline-prog-pct-${esc(playlist.trackId)}">0%</span>
+                    </div>
+                    <div class="stemos-audio-track-bar" aria-hidden="true">
+                        <div class="stemos-audio-track-bar-fill" id="stemos-audio-offline-prog-fill-${esc(playlist.trackId)}" style="width:0%;"></div>
                     </div>
                 </div>
                 <div class="stemos-audio-nonexempt-bar" role="note">
@@ -1975,6 +2227,48 @@
             });
         }
 
+        const cssTid = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(playlist.trackId) : playlist.trackId;
+        const offBtn = containerEl.querySelector(`#btn-offline-track-audio-${cssTid}`);
+        const offDelBtn = containerEl.querySelector(`#btn-offline-del-${cssTid}`);
+        const offProgBox = containerEl.querySelector(`#stemos-audio-offline-prog-${cssTid}`);
+        const offProgLabel = containerEl.querySelector(`#stemos-audio-offline-prog-label-${cssTid}`);
+        const offProgPct = containerEl.querySelector(`#stemos-audio-offline-prog-pct-${cssTid}`);
+        const offProgFill = containerEl.querySelector(`#stemos-audio-offline-prog-fill-${cssTid}`);
+
+        if (offBtn) {
+            offBtn.addEventListener('click', async () => {
+                if (activeOfflineDownloads.has(String(playlist.trackId))) {
+                    cancelOfflineDownload(playlist.trackId);
+                    return;
+                }
+                offBtn.disabled = true;
+                if (offProgBox) offProgBox.style.display = 'block';
+                const res = await downloadTrackOffline(playlist, (p) => {
+                    if (offProgLabel) offProgLabel.textContent = `Descargando segmentos (${p.done}/${p.total})...`;
+                    if (offProgPct) offProgPct.textContent = `${p.pct}%`;
+                    if (offProgFill) offProgFill.style.width = `${p.pct}%`;
+                });
+                if (offProgLabel) {
+                    if (res.downloaded) {
+                        offProgLabel.textContent = `Listo para manejar sin internet (${formatBytesMB(res.bytes)}).`;
+                    } else if (res.partial) {
+                        offProgLabel.textContent = `Audios base guardados (${res.cachedSegments}/${res.totalSegments}). Resto usa voz natural del dispositivo si la Mini PC está apagada.`;
+                    } else {
+                        offProgLabel.textContent = 'Servidor de voz en reposo: el track reproducirá usando la voz natural de tu dispositivo sin consumir datos.';
+                    }
+                }
+                offBtn.disabled = false;
+                setTimeout(() => renderTrackAudioPanel(containerEl, opts), 1400);
+            });
+        }
+
+        if (offDelBtn) {
+            offDelBtn.addEventListener('click', async () => {
+                await removeTrackOffline(playlist.trackId);
+                renderTrackAudioPanel(containerEl, opts);
+            });
+        }
+
         containerEl.querySelectorAll('[data-audio-lesson-id]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const lid = btn.getAttribute('data-audio-lesson-id');
@@ -1986,13 +2280,14 @@
     }
 
     return {
-        version: '2.0.0',
+        version: '2.1.0',
         ALLOWED_SPEEDS,
         SAFETY_NOTICE,
         NON_EXEMPTION_NOTICE,
         MIN_VERIFIED_COVERAGE_RATIO,
         MAX_ALLOWED_SKIP_GAP_SEC,
         SEGMENT_HEARD_THRESHOLD_RATIO,
+        OFFLINE_AUDIO_CACHE_NAME: 'stemos-audio-offline-v1',
         stripMarkdownForSpeech,
         estimateSpeechSeconds,
         formatTime,
@@ -2015,6 +2310,12 @@
         configure,
         player,
         bindDockEvents,
-        renderTrackAudioPanel
+        renderTrackAudioPanel,
+        downloadTrackOffline,
+        removeTrackOffline,
+        cancelOfflineDownload,
+        isTrackDownloaded,
+        getTrackOfflineStats,
+        getTotalOfflineBytes
     };
 }));

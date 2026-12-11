@@ -16,6 +16,7 @@
     const STORAGE_KEY_REQUESTS = 'stemos_certificate_requests';
     const STORAGE_KEY_PREFIX = 'stemos_cert_req_';
     const STORAGE_KEY_ISSUED_PREFIX = 'stemos_issued_cert_';
+    const STORAGE_KEY_DELEGATIONS = 'stemos_cert_delegations_v1';
 
     const CEFR_LABELS = {
         A1: 'Acceso / Breakthrough',
@@ -28,6 +29,130 @@
 
     function isMasterApprover(email) {
         return String(email || '').trim().toLowerCase() === MASTER_APPROVER_EMAIL;
+    }
+
+    function readLocalDelegationsMap() {
+        if (typeof localStorage === 'undefined') return {};
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_DELEGATIONS);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (_) {
+            return {};
+        }
+    }
+
+    function writeLocalDelegationsMap(mapObj) {
+        if (typeof localStorage === 'undefined') return;
+        try {
+            localStorage.setItem(STORAGE_KEY_DELEGATIONS, JSON.stringify(mapObj || {}));
+        } catch (_) {}
+    }
+
+    function getAuthorizedCoordinators() {
+        const map = readLocalDelegationsMap();
+        return Object.values(map)
+            .filter(function (entry) { return entry && entry.email && entry.active !== false; })
+            .sort(function (a, b) { return String(a.email).localeCompare(String(b.email)); });
+    }
+
+    async function syncAuthorizedCoordinators() {
+        const merged = Object.assign({}, readLocalDelegationsMap());
+        const db = getFirestoreDb();
+        if (db) {
+            try {
+                const snap = await db.collection('cert_delegations').limit(100).get();
+                if (snap && !snap.empty) {
+                    snap.forEach(function (doc) {
+                        const d = doc.data();
+                        if (d && d.email) {
+                            const key = String(d.email).trim().toLowerCase();
+                            if (d.active === false) delete merged[key];
+                            else merged[key] = d;
+                        }
+                    });
+                    writeLocalDelegationsMap(merged);
+                }
+            } catch (err) {
+                console.warn('[stemOS Certs] syncAuthorizedCoordinators warning:', err && err.message ? err.message : err);
+            }
+        }
+        return Object.values(merged).filter(function (e) { return e && e.email && e.active !== false; });
+    }
+
+    async function grantCoordinatorApproval(payload, options) {
+        const opts = options || {};
+        const actorEmail = String(opts.actorEmail || MASTER_APPROVER_EMAIL).trim().toLowerCase();
+        if (!isMasterApprover(actorEmail)) {
+            throw new Error('Solo el usuario Master (yepzhi@gmail.com) puede delegar aprobaciones institucionales.');
+        }
+        const email = String(payload && payload.email || '').trim().toLowerCase();
+        if (!email || !email.includes('@')) {
+            throw new Error('Ingresa un correo institucional válido para el coordinador.');
+        }
+        const instId = String((payload && payload.institutionId) || 'inst-pilot').trim().slice(0, 80);
+        const instName = String((payload && payload.institutionName) || instId).trim().slice(0, 120);
+        const name = String((payload && payload.name) || email.split('@')[0]).trim().slice(0, 120);
+        const nowIso = new Date().toISOString();
+        const record = {
+            email: email,
+            name: name,
+            institutionId: instId,
+            institutionName: instName,
+            active: true,
+            grantedBy: actorEmail,
+            grantedAt: nowIso,
+            updatedAt: nowIso
+        };
+        const map = readLocalDelegationsMap();
+        map[email] = record;
+        writeLocalDelegationsMap(map);
+
+        const db = getFirestoreDb();
+        if (db) {
+            try {
+                await db.collection('cert_delegations').doc(email).set(record, { merge: true });
+            } catch (err) {
+                console.warn('[stemOS Certs] grantCoordinatorApproval Firestore warning:', err && err.message ? err.message : err);
+            }
+        }
+        return { ok: true, coordinator: record };
+    }
+
+    async function revokeCoordinatorApproval(email, options) {
+        const opts = options || {};
+        const actorEmail = String(opts.actorEmail || MASTER_APPROVER_EMAIL).trim().toLowerCase();
+        if (!isMasterApprover(actorEmail)) {
+            throw new Error('Solo el usuario Master (yepzhi@gmail.com) puede revocar delegaciones.');
+        }
+        const key = String(email || '').trim().toLowerCase();
+        const map = readLocalDelegationsMap();
+        if (map[key]) {
+            delete map[key];
+            writeLocalDelegationsMap(map);
+        }
+        const db = getFirestoreDb();
+        if (db && key) {
+            try {
+                await db.collection('cert_delegations').doc(key).delete();
+            } catch (err) {
+                console.warn('[stemOS Certs] revokeCoordinatorApproval Firestore warning:', err && err.message ? err.message : err);
+            }
+        }
+        return { ok: true, email: key };
+    }
+
+    function canApproveCertificates(email, institutionId) {
+        const clean = String(email || '').trim().toLowerCase();
+        if (!clean) return false;
+        if (isMasterApprover(clean)) return true;
+        const map = readLocalDelegationsMap();
+        const rec = map[clean];
+        if (!rec || rec.active === false) return false;
+        if (!institutionId || rec.institutionId === '*' || rec.institutionId === institutionId) {
+            return true;
+        }
+        return false;
     }
 
     function encodeSkillsParam(sectionScores) {
@@ -260,8 +385,8 @@
         if (!folio || !studentName) {
             throw new Error('Folio y nombre del estudiante son obligatorios para firmar el certificado.');
         }
-        if (!isMasterApprover(approver)) {
-            throw new Error('Solo el usuario Master (yepzhi@gmail.com) está autorizado para emitir certificados.');
+        if (!canApproveCertificates(approver, requestData.institutionId)) {
+            throw new Error('Solo el usuario Master (yepzhi@gmail.com) o un coordinador institucional delegado puede emitir certificados.');
         }
 
         // Try authoritative Worker endpoint first when an ID token is available
@@ -1032,13 +1157,13 @@
         const opts = options || {};
         const key = String(folio || '').trim().toUpperCase();
         const approverEmail = String(opts.approverEmail || '').trim().toLowerCase();
-        if (!isMasterApprover(approverEmail)) {
-            throw new Error('Solo el usuario Master (yepzhi@gmail.com) puede autorizar la emisión del certificado.');
-        }
 
         const existing = await getCertificateRequestByFolio(key);
         if (!existing) {
             throw new Error(`No se encontró la solicitud con folio ${key}.`);
+        }
+        if (!canApproveCertificates(approverEmail, existing.institutionId)) {
+            throw new Error('Solo el usuario Master (yepzhi@gmail.com) o un coordinador delegado de esta institución puede autorizar el certificado.');
         }
 
         let idToken = opts.idToken || '';
@@ -1077,6 +1202,7 @@
                 await db.collection('issued_certificates').doc(key).set({
                     folio: signedCert.folio,
                     type: 'placement',
+                    institutionId: existing.institutionId || 'stemos-default',
                     studentName: signedCert.studentName,
                     cefrLevel: signedCert.cefrLevel,
                     totalScore: signedCert.totalScore,
@@ -1104,13 +1230,13 @@
         const opts = options || {};
         const key = String(folio || '').trim().toUpperCase();
         const approverEmail = String(opts.approverEmail || '').trim().toLowerCase();
-        if (!isMasterApprover(approverEmail)) {
-            throw new Error('Solo el usuario Master (yepzhi@gmail.com) puede rechazar solicitudes de certificado.');
-        }
 
         const existing = await getCertificateRequestByFolio(key);
         if (!existing) {
             throw new Error(`No se encontró la solicitud con folio ${key}.`);
+        }
+        if (!canApproveCertificates(approverEmail, existing.institutionId)) {
+            throw new Error('Solo el usuario Master (yepzhi@gmail.com) o un coordinador delegado puede rechazar solicitudes de certificado.');
         }
 
         const nowIso = new Date().toISOString();
@@ -1144,6 +1270,11 @@
         MASTER_APPROVER_NAME: MASTER_APPROVER_NAME,
         VERIFY_BASE_URL: VERIFY_BASE_URL,
         isMasterApprover: isMasterApprover,
+        getAuthorizedCoordinators: getAuthorizedCoordinators,
+        syncAuthorizedCoordinators: syncAuthorizedCoordinators,
+        grantCoordinatorApproval: grantCoordinatorApproval,
+        revokeCoordinatorApproval: revokeCoordinatorApproval,
+        canApproveCertificates: canApproveCertificates,
         encodeSkillsParam: encodeSkillsParam,
         decodeSkillsParam: decodeSkillsParam,
         buildPlacementCanonicalPayload: buildPlacementCanonicalPayload,

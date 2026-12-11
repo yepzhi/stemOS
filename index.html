@@ -2500,6 +2500,35 @@
         transform: none;
       }
     }
+
+    /* ── FASE 6: INTERACTIVE 60S DEMO & B2B VOUCHER SIMULATOR ── */
+    .stemos-demo60-section { padding: 56px 20px; border-top: 1px solid rgba(255,255,255,0.06); background: radial-gradient(circle at 18% 15%, rgba(16,185,129,0.09) 0%, rgba(3,7,18,0.98) 65%); }
+    .stemos-demo60-wrap { max-width: 960px; margin: 0 auto; }
+    .stemos-demo60-card { background: rgba(15,23,42,0.82); border: 1px solid rgba(56,189,248,0.28); border-radius: 20px; padding: 24px; box-shadow: 0 20px 44px -18px rgba(2,6,23,0.75); }
+    .stemos-demo60-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .stemos-demo60-step { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; color: #34d399; }
+    .stemos-demo60-progress { width: 100%; height: 6px; border-radius: 999px; background: rgba(148,163,184,0.18); overflow: hidden; margin-bottom: 18px; }
+    .stemos-demo60-progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #0ea5e9); transition: width 0.25s ease; }
+    .stemos-demo60-q { font-size: 1.06rem; font-weight: 700; color: #f8fafc; line-height: 1.45; margin: 0 0 14px; }
+    .stemos-demo60-audio-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px; border-radius: 12px; background: rgba(2,132,199,0.12); border: 1px solid rgba(56,189,248,0.3); margin-bottom: 14px; }
+    .stemos-demo60-audio-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #38bdf8; background: #0284c7; color: #ffffff; font-weight: 700; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .stemos-demo60-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stemos-demo60-opt { min-height: 48px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(148,163,184,0.28); background: rgba(2,6,23,0.55); color: #e2e8f0; text-align: left; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: border-color 0.15s ease, background 0.15s ease; }
+    .stemos-demo60-opt:hover { border-color: #38bdf8; background: rgba(14,165,233,0.12); }
+    .stemos-demo60-opt.is-correct { border-color: #10b981; background: rgba(16,185,129,0.18); color: #d1fae5; }
+    .stemos-demo60-opt.is-wrong { border-color: #f87171; background: rgba(239,68,68,0.16); color: #fee2e2; }
+    .stemos-demo60-feedback { font-size: 0.86rem; color: #cbd5e1; margin-bottom: 14px; min-height: 20px; }
+    .stemos-demo60-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .stemos-demo60-btn-primary { min-height: 46px; padding: 0 20px; border-radius: 12px; border: none; background: linear-gradient(135deg, #10b981 0%, #0284c7 100%); color: #ffffff; font-weight: 800; font-size: 0.92rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .stemos-demo60-btn-ghost { min-height: 46px; padding: 0 18px; border-radius: 12px; border: 1.5px solid rgba(148,163,184,0.38); background: transparent; color: #e2e8f0; font-weight: 700; font-size: 0.88rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .stemos-b2b-sim-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 10px; text-align: left; }
+    .stemos-b2b-sim-select { width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 10px; background: #0f172a; color: #f8fafc; border: 1px solid rgba(56,189,248,0.35); font-size: 0.8rem; font-weight: 600; }
+    .stemos-b2b-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .stemos-b2b-preset-btn { min-height: 44px; min-width: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.3); background: rgba(15,23,42,0.85); color: #cbd5e1; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .stemos-b2b-preset-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+    .stemos-b2b-voucher-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); font-size: 0.78rem; color: #a7f3d0; text-align: left; }
+    .stemos-b2b-copy-btn { width: 100%; min-height: 44px; margin-top: 8px; border-radius: 10px; border: 1.5px solid rgba(56,189,248,0.4); background: transparent; color: #bae6fd; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    @media (max-width: 600px) { .stemos-demo60-card { padding: 18px 14px; } .stemos-demo60-btn-primary, .stemos-demo60-btn-ghost { width: 100%; } }
   </style>
 </head>
 <body id="top" class="supaste-theme">
@@ -2812,6 +2841,26 @@
         </div>
       </div>
 
+    </div>
+  </section>
+
+  <!-- ── FASE 6: DEMO INTERACTIVO DE 60 SEGUNDOS (SIN REGISTRO) ── -->
+  <section id="interactive-60s-demo-section" class="stemos-demo60-section" aria-labelledby="demo60-heading">
+    <div class="stemos-demo60-wrap">
+      <div class="section-header-center" style="margin-bottom:24px;">
+        <h2 id="demo60-heading" class="section-title" data-i18n="demo60_title">Prueba stemOS en 60 segundos</h2>
+        <p class="section-subtitle" data-i18n="demo60_sub" style="max-width:680px; margin:8px auto 0; color:#94a3b8;">Responde 3 micro-retos reales (gramática MCER, audio industrial y escenario ESP) sin crear cuenta y estima tu punto de partida.</p>
+      </div>
+      <div class="stemos-demo60-card" id="demo60-card">
+        <div class="stemos-demo60-top">
+          <span id="demo60-step-label" class="stemos-demo60-step">Reto 1 de 3 · Gramática técnica MCER</span>
+          <span id="demo60-timer-note" style="font-size:0.78rem; color:#94a3b8;"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Sin registro</span>
+        </div>
+        <div class="stemos-demo60-progress" aria-hidden="true">
+          <div id="demo60-progress-fill" class="stemos-demo60-progress-fill" style="width:33%;"></div>
+        </div>
+        <div id="demo60-stage"></div>
+      </div>
     </div>
   </section>
 
@@ -3377,22 +3426,38 @@
           </div>
 
           <div class="pricing-price-box">
+            <!-- B2B Cohort & Voucher Simulator Controls -->
+            <div class="stemos-b2b-sim-controls">
+              <div>
+                <label for="cohort-inst-type" style="display:block; font-size:0.7rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Tipo de institución</label>
+                <select id="cohort-inst-type" class="stemos-b2b-sim-select" onchange="updateCohortPricing()">
+                  <option value="universidad" selected>Universidad / Tecnológico</option>
+                  <option value="preparatoria">Preparatoria / Bachillerato</option>
+                  <option value="empresa">Empresa / Planta Industrial</option>
+                </select>
+              </div>
+              <div>
+                <label for="cohort-bundle-mode" style="display:block; font-size:0.7rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Modalidad del paquete</label>
+                <select id="cohort-bundle-mode" class="stemos-b2b-sim-select" onchange="updateCohortPricing()">
+                  <option value="standard" selected>Campus ESP + Audio Offline</option>
+                  <option value="certified">Campus + Placement + Certificados Verificables</option>
+                </select>
+              </div>
+            </div>
+
             <!-- Dynamic Volume Interactive Readout -->
             <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(56,189,248,0.35); border-radius:14px; padding:12px; margin-bottom:12px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                 <span style="font-size:0.78rem; font-weight:700; color:#cbd5e1;"><i class="fa-solid fa-users" style="color:#38bdf8;"></i> Matrícula de Alumnos:</span>
                 <span id="cohort-students-display" style="font-family:'JetBrains Mono',monospace; font-weight:800; font-size:1.05rem; color:#38bdf8;">1,000 Alumnos</span>
               </div>
-              <input type="range" id="cohort-slider" min="100" max="5000" step="50" value="1000" oninput="updateCohortPricing(this.value)" style="width:100%; accent-color:#0ea5e9; cursor:pointer;">
-              <div style="display:flex; justify-content:space-between; font-size:0.65rem; color:#94a3b8; font-weight:600; margin-top:2px;">
-                <span>100 ($199)</span>
-                <span>500 ($180)</span>
-                <span>1k ($160)</span>
-                <span>1.5k ($140)</span>
-                <span>2k ($120)</span>
-                <span>3k ($110)</span>
-                <span>4k ($100)</span>
-                <span>5k+ ($90)</span>
+              <input type="range" id="cohort-slider" min="25" max="5000" step="25" value="1000" oninput="updateCohortPricing(this.value)" style="width:100%; accent-color:#0ea5e9; cursor:pointer;">
+              <div class="stemos-b2b-presets" aria-label="Tamaños rápidos de cohorte">
+                <button type="button" class="stemos-b2b-preset-btn" onclick="updateCohortPricing(25)">25</button>
+                <button type="button" class="stemos-b2b-preset-btn" onclick="updateCohortPricing(100)">100</button>
+                <button type="button" class="stemos-b2b-preset-btn" onclick="updateCohortPricing(500)">500</button>
+                <button type="button" class="stemos-b2b-preset-btn" onclick="updateCohortPricing(1000)">1,000</button>
+                <button type="button" class="stemos-b2b-preset-btn" onclick="updateCohortPricing(2000)">2,000</button>
               </div>
             </div>
 
@@ -3403,6 +3468,9 @@
             </div>
             <div class="pricing-period" id="cohort-annual-period">Facturación institucional anual: $160,000 MXN / año (1,000 alumnos)</div>
             <div class="pricing-unit-metric" id="cohort-metric-pill" data-i18n="plan_1_metric"><i class="fa-solid fa-calculator" style="color:#10b981;"></i> <span>Ahorro institucional de <strong>20%</strong> respecto a tarifa individual anual (hasta 55% en 5k+)</span></div>
+            <div id="cohort-voucher-preview" class="stemos-b2b-voucher-box">
+              Lote estimado: <strong>1,000 códigos/vouchers</strong> con prefijo institucional · incluye Teacher LAB, Markbook Excel y reporte CEFR.
+            </div>
           </div>
 
           <ul class="pricing-features-list">
@@ -3434,6 +3502,11 @@
 
           <div class="pricing-card-action">
             <a href="#contact-institutional" class="btn-pricing-primary" id="btn-request-cohort-quote" onclick="selectInstitutionalPlan('volumen')" data-i18n="btn_plan_1"><i class="fa-solid fa-file-signature"></i> <span>Solicitar Cotización para 1,000 Alumnos ($160 MXN/año/alumno)</span></a>
+            <button type="button" id="btn-copy-b2b-quote" class="stemos-b2b-copy-btn" onclick="copyInstitutionalQuoteSummary()">
+              <i class="fa-regular fa-copy" aria-hidden="true"></i>
+              <span>Copiar resumen para propuesta piloto / licitación</span>
+            </button>
+            <div id="cohort-copy-feedback" role="status" aria-live="polite" style="display:none; margin-top:6px; font-size:0.76rem; color:#34d399; font-weight:700; text-align:center;"></div>
           </div>
         </div>
 
@@ -3957,13 +4030,22 @@
   </script>
 
   <script>
-    // ─── INTERACTIVE COHORT VOLUME CALCULATOR (Monotonic Band-Capped Curve) ───
+    // ─── INTERACTIVE COHORT VOLUME & VOUCHER CALCULATOR ───
     function updateCohortPricing(val) {
+      var sliderEl = document.getElementById('cohort-slider');
+      if (val === undefined || val === null || val === '') {
+        val = sliderEl ? sliderEl.value : 1000;
+      }
       val = parseInt(val, 10) || 1000;
+      if (sliderEl && String(sliderEl.value) !== String(val)) sliderEl.value = val;
+
+      var instType = document.getElementById('cohort-inst-type')?.value || 'universidad';
+      var bundleMode = document.getElementById('cohort-bundle-mode')?.value || 'standard';
       var priceVal = document.getElementById('cohort-price-val');
       var studentsDisplay = document.getElementById('cohort-students-display');
       var annualPeriod = document.getElementById('cohort-annual-period');
       var metricPill = document.getElementById('cohort-metric-pill');
+      var voucherBox = document.getElementById('cohort-voucher-preview');
       var btnQuote = document.getElementById('btn-request-cohort-quote');
 
       var bandRate = 160;
@@ -3974,39 +4056,41 @@
         bandRate = 90;
       } else if (val >= 4000) {
         bandRate = 100;
-        nextBandCap = 5000 * 90; // $450,000 cap
+        nextBandCap = 5000 * 90;
         nextBandLabel = 'Licencia Banda 5,000';
       } else if (val >= 3000) {
         bandRate = 110;
-        nextBandCap = 4000 * 100; // $400,000 cap
+        nextBandCap = 4000 * 100;
         nextBandLabel = 'Licencia Banda 4,000';
       } else if (val >= 2000) {
         bandRate = 120;
-        nextBandCap = 3000 * 110; // $330,000 cap
+        nextBandCap = 3000 * 110;
         nextBandLabel = 'Licencia Banda 3,000';
       } else if (val >= 1500) {
         bandRate = 140;
-        nextBandCap = 2000 * 120; // $240,000 cap (ideal for 1,500-2,000 campuses like UPMXL)
+        nextBandCap = 2000 * 120;
         nextBandLabel = 'Tope Licencia Campus 2,000';
       } else if (val >= 1000) {
         bandRate = 160;
-        nextBandCap = 1500 * 140; // $210,000 cap
+        nextBandCap = 1500 * 140;
         nextBandLabel = 'Tope Licencia Banda 1,500';
       } else if (val >= 500) {
         bandRate = 180;
-        nextBandCap = 1000 * 160; // $160,000 cap
+        nextBandCap = 1000 * 160;
         nextBandLabel = 'Tope Licencia Banda 1,000';
       } else {
         bandRate = 199;
-        nextBandCap = 500 * 180; // $90,000 cap
+        nextBandCap = 500 * 180;
         nextBandLabel = 'Tope Licencia Banda 500';
       }
 
       var rawTotal = val * bandRate;
       var cappedByBand = (nextBandCap !== null && rawTotal > nextBandCap);
-      var totalAnnual = cappedByBand ? nextBandCap : rawTotal;
+      var baseTotal = cappedByBand ? nextBandCap : rawTotal;
+      var certAddonPerStudent = bundleMode === 'certified' ? 25 : 0;
+      var totalAnnual = baseTotal + (val * certAddonPerStudent);
       var effectivePerStudent = Math.round(totalAnnual / val);
-      var discountPct = Math.max(0, Math.round((1 - (totalAnnual / (val * 199))) * 100));
+      var discountPct = Math.max(0, Math.round((1 - (baseTotal / (val * 199))) * 100));
       var perTermTotal = Math.round(totalAnnual / 3);
 
       if (studentsDisplay) {
@@ -4016,7 +4100,7 @@
         priceVal.textContent = effectivePerStudent;
       }
       if (annualPeriod) {
-        if (cappedByBand) {
+        if (cappedByBand && certAddonPerStudent === 0) {
           annualPeriod.textContent = 'Facturación anual con ' + nextBandLabel + ': $' + totalAnnual.toLocaleString('es-MX') + ' MXN/año ($' + perTermTotal.toLocaleString('es-MX') + ' MXN/cuatrimestre)';
         } else {
           annualPeriod.textContent = 'Facturación institucional anual: $' + totalAnnual.toLocaleString('es-MX') + ' MXN/año ($' + perTermTotal.toLocaleString('es-MX') + ' MXN/cuatrimestre · ' + val.toLocaleString('es-MX') + ' alumnos)';
@@ -4025,11 +4109,46 @@
       if (metricPill) {
         metricPill.innerHTML = '<i class="fa-solid fa-calculator" style="color:#10b981;"></i> <span>Ahorro institucional de <strong>' + discountPct + '%</strong> respecto a tarifa individual anual ($199 MXN)</span>';
       }
+      if (voucherBox) {
+        var prefixMap = { universidad: 'UNI', preparatoria: 'PREPA', empresa: 'PLANTA' };
+        var prefix = prefixMap[instType] || 'INST';
+        voucherBox.innerHTML = 'Lote estimado: <strong>' + val.toLocaleString('es-MX') + ' códigos/vouchers</strong> (ej. <code>' + prefix + '-2026-001</code>) · ' + (bundleMode === 'certified' ? 'Incluye Placement MCER + Certificados QR en /verify + Markbook Excel.' : 'Incluye Campus ESP, Modo Audio Offline y Markbook Excel.');
+      }
       if (btnQuote) {
         btnQuote.innerHTML = '<i class="fa-solid fa-file-signature"></i> <span>Solicitar Cotización para ' + val.toLocaleString('es-MX') + ' Alumnos ($' + effectivePerStudent + ' MXN/año/alumno)</span>';
       }
+      window.__STEMOS_LAST_B2B_QUOTE__ = {
+        students: val,
+        instType: instType,
+        bundleMode: bundleMode,
+        perStudentMxn: effectivePerStudent,
+        totalAnnualMxn: totalAnnual,
+        perTermMxn: perTermTotal
+      };
     }
     window.updateCohortPricing = updateCohortPricing;
+
+    function copyInstitutionalQuoteSummary() {
+      updateCohortPricing();
+      var q = window.__STEMOS_LAST_B2B_QUOTE__ || { students: 1000, instType: 'universidad', bundleMode: 'standard', perStudentMxn: 160, totalAnnualMxn: 160000, perTermMxn: 53333 };
+      var summary = 'Propuesta Piloto/Cohorte stemOS\n' +
+        '• Institución: ' + q.instType.toUpperCase() + '\n' +
+        '• Matrícula / Lote de vouchers: ' + q.students.toLocaleString('es-MX') + ' alumnos\n' +
+        '• Modalidad: ' + (q.bundleMode === 'certified' ? 'Campus ESP + Modo Audio Offline + Placement & Certificados /verify' : 'Campus ESP + Modo Audio Offline + Teacher LAB Markbook Excel') + '\n' +
+        '• Tarifa efectiva: $' + q.perStudentMxn + ' MXN / alumno al año\n' +
+        '• Inversión anual estimada: $' + q.totalAnnualMxn.toLocaleString('es-MX') + ' MXN ($' + q.perTermMxn.toLocaleString('es-MX') + ' MXN/cuatrimestre)\n' +
+        '• Contacto: https://stemos.org/#pricing-institutional-section';
+      var fb = document.getElementById('cohort-copy-feedback');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).catch(function(){});
+      }
+      if (fb) {
+        fb.style.display = 'block';
+        fb.textContent = '✓ Resumen copiado (' + q.students.toLocaleString('es-MX') + ' vouchers · $' + q.totalAnnualMxn.toLocaleString('es-MX') + ' MXN/año).';
+        setTimeout(function() { fb.style.display = 'none'; }, 4500);
+      }
+    }
+    window.copyInstitutionalQuoteSummary = copyInstitutionalQuoteSummary;
 
     // ─── INTERACTIVE LAB CALCULATOR ───
     function updateLabCalc(val) {
@@ -4670,6 +4789,8 @@
         cookie_text: 'stemOS uses technical cookies and essential local storage to calibrate your CEFR diagnostic progress, secure your session, and enable PWA simulators without advertising tracking.',
         cookie_accept: 'Accept &amp; Continue',
         cookie_more: 'Learn more',
+        demo60_title: 'Try stemOS in 60 Seconds',
+        demo60_sub: 'Complete 3 fast challenges (CEFR grammar, industrial Listening & ESP scenario) with zero signup and estimate your starting level.',
         footer_link_cache: 'Refresh PWA Cache',
         footer_copy: '&copy; 2026 stemOS &bull; All rights reserved.'
       },
@@ -4998,6 +5119,8 @@
         cookie_text: 'stemOS utiliza cookies técnicas y almacenamiento local esencial para calibrar tu progreso diagnóstico MCER, garantizar tu sesión segura y habilitar simuladores PWA sin recopilar datos con fines publicitarios.',
         cookie_accept: 'Aceptar y Continuar',
         cookie_more: 'Conocer más',
+        demo60_title: 'Prueba stemOS en 60 segundos',
+        demo60_sub: 'Responde 3 micro-retos reales (gramática MCER, audio industrial y escenario ESP) sin crear cuenta y estima tu punto de partida.',
         footer_link_cache: 'Actualizar Caché PWA',
         footer_copy: '&copy; 2026 stemOS &bull; Todos los derechos reservados.'
       }
@@ -5049,6 +5172,10 @@
           activeMode = 'industry';
         }
         window.switchRealityGapDrill(activeMode);
+      }
+
+      if (typeof window.renderInteractive60sDemo === 'function') {
+        window.renderInteractive60sDemo();
       }
     }
 
@@ -5158,6 +5285,212 @@
         } catch(_) {}
       }
     });
+  </script>
+
+  <script>
+    // ─── INTERACTIVE 60-SECOND ZERO-LOGIN DEMO (Fase 6) ───
+    (function () {
+      const DEMO_STEPS = [
+        {
+          tagEs: 'Reto 1 de 3 · Gramática técnica MCER',
+          tagEn: 'Challenge 1 of 3 · CEFR Technical Grammar',
+          promptEs: 'Completa el protocolo operativo: "Before energizing the CNC spindle, technicians ______ verify the LOTO tag."',
+          promptEn: 'Complete the operating protocol: "Before energizing the CNC spindle, technicians ______ verify the LOTO tag."',
+          options: [
+            { id: 'a', text: 'must', correct: true },
+            { id: 'b', text: 'must to', correct: false },
+            { id: 'c', text: 'shouldn\'t never', correct: false },
+            { id: 'd', text: 'musts', correct: false }
+          ],
+          explainEs: 'Correcto: "must" es modal obligatorio sin "to" ni "-s" en procedimientos de seguridad industrial.',
+          explainEn: 'Correct: "must" is a modal verb expressing mandatory compliance without "to" or "-s".'
+        },
+        {
+          tagEs: 'Reto 2 de 3 · Micro-Escucha de Planta (Listening)',
+          tagEn: 'Challenge 2 of 3 · Plant Listening Clip',
+          promptEs: 'Escucha el aviso real de planta y selecciona la acción correcta:',
+          promptEn: 'Listen to the real plant announcement and select the accurate statement:',
+          audioUrl: '/content/audio/pt-l02.mp3',
+          audioScript: 'Attention all operators. The cafeteria will be closed for cleaning from two o\'clock to three o\'clock this afternoon.',
+          options: [
+            { id: 'a', text: 'La cafetería cerrará por limpieza de 2:00 a 3:00 p. m.', textEn: 'The cafeteria closes for cleaning from 2:00 to 3:00 PM.', correct: true },
+            { id: 'b', text: 'La línea de ensamble suspenderá turno de noche.', textEn: 'The assembly line cancels the night shift.', correct: false },
+            { id: 'c', text: 'Se pospone la auditoría ISO hasta el viernes.', textEn: 'The ISO audit is moved to Friday.', correct: false },
+            { id: 'd', text: 'Se requiere EPP térmico en la entrada norte.', textEn: 'Thermal PPE is required at the north gate.', correct: false }
+          ],
+          explainEs: 'Exacto: el aviso indica cierre de cafetería de 2:00 a 3:00 p. m. para limpieza.',
+          explainEn: 'Spot on: the announcement states the cafeteria closes from 2:00 to 3:00 PM for cleaning.'
+        },
+        {
+          tagEs: 'Reto 3 de 3 · Escenario ESP Semiconductores',
+          tagEn: 'Challenge 3 of 3 · Semiconductor ESP Scenario',
+          promptEs: 'En un cuarto limpio ISO Clase 1 (Semiconductores), ¿por qué es obligatorio el flujo de aire laminar vertical?',
+          promptEn: 'Inside an ISO Class 1 cleanroom (Semiconductors), why is vertical laminar airflow mandatory?',
+          options: [
+            { id: 'a', text: 'Minimizar micropartículas suspendidas que dañan obleas de silicio', textEn: 'To minimize airborne sub-micron particulates over silicon wafers', correct: true },
+            { id: 'b', text: 'Incrementar la humedad relativa por encima del 90%', textEn: 'To push relative humidity above 90%', correct: false },
+            { id: 'c', text: 'Acelerar el secado manual con solventes abiertos', textEn: 'To speed up open-bowl solvent drying', correct: false },
+            { id: 'd', text: 'Reemplazar el monitoreo de presión diferencial', textEn: 'To replace differential pressure monitoring', correct: false }
+          ],
+          explainEs: 'Excelente: el flujo laminar barre partículas submicrónicas para proteger el rendimiento (yield) de las obleas.',
+          explainEn: 'Great: laminar airflow sweeps away sub-micron particles to protect wafer yield.'
+        }
+      ];
+
+      let stepIdx = 0;
+      let score = 0;
+      let answered = false;
+      let demoAudio = null;
+
+      function isEs() {
+        return (window.currentPlatformLang || document.documentElement.lang || 'es').toLowerCase().startsWith('es');
+      }
+
+      function playDemoClip(url, fallbackText, btn) {
+        if (demoAudio) {
+          try { demoAudio.pause(); demoAudio.currentTime = 0; } catch (_) {}
+        }
+        const origHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-volume-high" aria-hidden="true"></i> <span>' + (isEs() ? 'Reproduciendo...' : 'Playing...') + '</span>';
+        try {
+          demoAudio = new Audio(url);
+          demoAudio.onended = function () { btn.innerHTML = origHtml; };
+          demoAudio.onerror = function () {
+            btn.innerHTML = origHtml;
+            if ('speechSynthesis' in window) {
+              try {
+                const u = new SpeechSynthesisUtterance(fallbackText);
+                u.lang = 'en-US';
+                window.speechSynthesis.speak(u);
+              } catch (_) {}
+            }
+          };
+          const p = demoAudio.play();
+          if (p && p.catch) p.catch(function () { demoAudio.onerror(); });
+        } catch (_) {
+          btn.innerHTML = origHtml;
+        }
+      }
+
+      function renderDemoStep() {
+        const stage = document.getElementById('demo60-stage');
+        const stepLabel = document.getElementById('demo60-step-label');
+        const fill = document.getElementById('demo60-progress-fill');
+        if (!stage) return;
+
+        const es = isEs();
+        if (stepIdx >= DEMO_STEPS.length) {
+          if (stepLabel) stepLabel.textContent = es ? 'Resultado de tu demo (60s)' : 'Your 60s Demo Result';
+          if (fill) fill.style.width = '100%';
+          const band = score === 3 ? 'B1–B2 (Intermedio / Avanzado)' : (score === 2 ? 'A2–B1 (Plataforma / Umbral)' : 'A1–A2 (Inicial / Base)');
+          stage.innerHTML = `
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div style="font-size:1.35rem; font-weight:900; color:#34d399;">${score}/3 ${es ? 'aciertos' : 'correct'} · ${es ? 'Ruta sugerida:' : 'Suggested path:'} ${band}</div>
+              <p style="margin:0; color:#cbd5e1; font-size:0.92rem; line-height:1.5;">
+                ${es
+                  ? 'Ya probaste la combinación única de inglés MCER + audio real + ingeniería aplicada. Da el siguiente paso con el Placement Test completo o crea tu cuenta gratis.'
+                  : 'You just experienced CEFR English + real plant audio + industrial ESP. Take the full Placement Test for a verifiable certificate or create your free account.'}
+              </p>
+              <div class="stemos-demo60-actions">
+                <a href="/placement.html" class="stemos-demo60-btn-primary">
+                  <i class="fa-solid fa-award" aria-hidden="true"></i>
+                  <span>${es ? 'Hacer Placement completo' : 'Take Full Placement Test'}</span>
+                </a>
+                <a href="/register.html" class="stemos-demo60-btn-ghost">
+                  <span>${es ? 'Crear cuenta gratis' : 'Create Free Account'}</span>
+                </a>
+                <button type="button" id="btn-demo60-reset" class="stemos-demo60-btn-ghost" style="border-color:transparent; color:#94a3b8;">
+                  <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                  <span>${es ? 'Repetir demo' : 'Restart demo'}</span>
+                </button>
+              </div>
+            </div>
+          `;
+          const rst = document.getElementById('btn-demo60-reset');
+          if (rst) rst.addEventListener('click', function () { stepIdx = 0; score = 0; answered = false; renderDemoStep(); });
+          return;
+        }
+
+        const item = DEMO_STEPS[stepIdx];
+        answered = false;
+        if (stepLabel) stepLabel.textContent = es ? item.tagEs : item.tagEn;
+        if (fill) fill.style.width = `${Math.round(((stepIdx + 1) / DEMO_STEPS.length) * 100)}%`;
+
+        const audioBar = item.audioUrl ? `
+          <div class="stemos-demo60-audio-bar">
+            <button type="button" id="btn-demo60-play-audio" class="stemos-demo60-audio-btn">
+              <i class="fa-solid fa-play" aria-hidden="true"></i>
+              <span>${es ? 'Escuchar aviso de planta (1x)' : 'Play plant announcement (1x)'}</span>
+            </button>
+            <span style="font-size:0.78rem; color:#94a3b8;">Audio neuronal real &middot; pt-l02.mp3</span>
+          </div>
+        ` : '';
+
+        const optsHtml = item.options.map((o, idx) => `
+          <button type="button" class="stemos-demo60-opt" data-demo-opt="${idx}">
+            <span style="font-family:'JetBrains Mono',monospace; color:#38bdf8;">${String.fromCharCode(65 + idx)})</span>
+            <span>${es ? o.text : (o.textEn || o.text)}</span>
+          </button>
+        `).join('');
+
+        stage.innerHTML = `
+          <h3 class="stemos-demo60-q">${es ? item.promptEs : item.promptEn}</h3>
+          ${audioBar}
+          <div class="stemos-demo60-opts">${optsHtml}</div>
+          <div id="demo60-feedback" class="stemos-demo60-feedback" aria-live="polite"></div>
+          <div class="stemos-demo60-actions">
+            <button type="button" id="btn-demo60-next" class="stemos-demo60-btn-primary" style="display:none;">
+              <span>${stepIdx + 1 < DEMO_STEPS.length ? (es ? 'Siguiente reto' : 'Next challenge') : (es ? 'Ver resultado' : 'See result')}</span>
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        `;
+
+        const playBtn = document.getElementById('btn-demo60-play-audio');
+        if (playBtn) {
+          playBtn.addEventListener('click', function () {
+            playDemoClip(item.audioUrl, item.audioScript || '', playBtn);
+          });
+        }
+
+        const fb = document.getElementById('demo60-feedback');
+        const nextBtn = document.getElementById('btn-demo60-next');
+        stage.querySelectorAll('[data-demo-opt]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (answered) return;
+            answered = true;
+            const chosenIdx = Number(btn.getAttribute('data-demo-opt'));
+            const chosen = item.options[chosenIdx];
+            if (chosen && chosen.correct) score++;
+
+            stage.querySelectorAll('[data-demo-opt]').forEach(function (b, bIdx) {
+              b.disabled = true;
+              if (item.options[bIdx] && item.options[bIdx].correct) b.classList.add('is-correct');
+              else if (bIdx === chosenIdx) b.classList.add('is-wrong');
+            });
+
+            if (fb) {
+              fb.style.color = (chosen && chosen.correct) ? '#6ee7b7' : '#fca5a5';
+              fb.textContent = es ? item.explainEs : item.explainEn;
+            }
+            if (nextBtn) nextBtn.style.display = 'inline-flex';
+          });
+        });
+
+        if (nextBtn) {
+          nextBtn.addEventListener('click', function () {
+            stepIdx++;
+            renderDemoStep();
+          });
+        }
+      }
+
+      window.renderInteractive60sDemo = renderDemoStep;
+      document.addEventListener('DOMContentLoaded', function () {
+        renderDemoStep();
+        if (typeof window.updateCohortPricing === 'function') window.updateCohortPricing(1000);
+      });
+    })();
   </script>
 
 </body></html>

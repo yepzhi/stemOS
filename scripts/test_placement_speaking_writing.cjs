@@ -195,7 +195,7 @@ async function loadWorker() {
     // Test health keeps P5 + adds Fase4-Placement
     const hRes = await worker.fetch(new Request('https://stemos.org/api/health'), {});
     const hData = await hRes.json();
-    assert.strictEqual(hData.version, '7.0.0-production');
+    assert(/^7\.\d+\.\d+-production$/.test(hData.version), 'version debe ser 7.x.x-production');
     assert(hData.phases.includes('Fase4-Placement'));
     assert.strictEqual(hData.placementLocalOnly, true);
 

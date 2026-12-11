@@ -105,14 +105,14 @@ async function test(name, fn) {
     assert.strictEqual(badData.valid, false, 'Tampered signature must be rejected');
   });
 
-  await test('P5.2 & P5.3: worker.js /api/health & sw.js report v7.0.0-production', async () => {
+  await test('P5.2 & P5.3: worker.js /api/health & sw.js report v7.x-production', async () => {
     const healthRes = await worker.fetch(new Request('https://stemos.org/api/health'), {});
     assert.strictEqual(healthRes.status, 200);
     const health = await healthRes.json();
-    assert.strictEqual(health.version, '7.0.0-production');
+    assert(/^7\.\d+\.\d+-production$/.test(health.version), 'health.version must be 7.x.x-production');
     assert(Array.isArray(health.phases) && health.phases.includes('P5'), 'Missing P5 in /api/health phases');
-    assert(/const SW_VERSION = '7\.0\.\d+';/.test(swJs), 'sw.js must be on SW_VERSION 7.0.x');
-    assert(/const CACHE_NAME = 'stemos-lxp-v7\.0\.\d+-production';/.test(swJs), 'sw.js must use stemos-lxp-v7.0.x-production');
+    assert(/const SW_VERSION = '7\.\d+\.\d+';/.test(swJs), 'sw.js must be on SW_VERSION 7.x.x');
+    assert(/const CACHE_NAME = 'stemos-lxp-v7\.\d+\.\d+-production';/.test(swJs), 'sw.js must use stemos-lxp-v7.x.x-production');
   });
 
   console.log(`\n🏁 RESULT: ${passed}/${total} P4 + P5 PRODUCTION READINESS TESTS PASSED`);

@@ -109,8 +109,10 @@
         .ambient-aurora {
             position: fixed;
             top: -200px;
-            left: 30%;
-            width: 700px;
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+            width: min(700px, 100vw);
             height: 500px;
             background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, rgba(20, 184, 166, 0.08) 40%, transparent 70%);
             filter: blur(100px);
@@ -678,11 +680,14 @@
             border: 1px solid var(--border-glass);
             border-radius: var(--radius-sm);
             color: var(--fg-main);
-            width: 36px;
-            height: 36px;
+            min-width: 44px;
+            min-height: 44px;
+            width: 44px;
+            height: 44px;
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
         .page-header-title {
@@ -1659,11 +1664,21 @@
                 padding-top: max(8px, env(safe-area-inset-top));
                 padding-left: max(12px, env(safe-area-inset-left));
                 padding-right: max(12px, env(safe-area-inset-right));
+                padding-bottom: 10px;
                 height: auto;
                 min-height: 56px;
                 flex-wrap: wrap;
                 gap: 8px;
             }
+            .top-header-left, .page-header-title, .top-header-actions {
+                min-width: 0;
+                max-width: 100%;
+                flex-wrap: wrap;
+            }
+            .top-header-left { width: 100%; }
+            .page-header-title { font-size: 1rem; white-space: normal; word-break: break-word; }
+            .top-header-actions { width: 100%; justify-content: flex-start; gap: 8px; }
+            .content-container, .glass-card { min-width: 0; max-width: 100%; box-sizing: border-box; }
             .content-container {
                 padding: 12px;
                 padding-bottom: max(24px, env(safe-area-inset-bottom));
@@ -2636,6 +2651,43 @@
                         <div id="admin-cert-feedback" style="display:none; margin-top:12px; padding:10px 14px; border-radius:10px; font-size:0.84rem; font-weight:700;"></div>
                     </div>
 
+                    <!-- Delegación de aprobación institucional (Solo usuario Master yepzhi@gmail.com) -->
+                    <div id="admin-cert-delegation-panel" class="glass-card" style="padding:18px 20px; margin-bottom:20px; border:1px solid rgba(56,189,248,0.28);">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                            <div>
+                                <h4 style="margin:0; font-size:1.02rem; font-weight:800; color:#f8fafc;">
+                                    <i class="fa-solid fa-user-shield" style="color:#38bdf8; margin-right:6px;"></i>
+                                    Delegación de aprobación por institución (Solo Master)
+                                </h4>
+                                <p style="margin:4px 0 0; font-size:0.8rem; color:#94a3b8;">
+                                    Habilita coordinadores institucionales autorizados para aprobar y firmar certificados únicamente dentro de su institución o campus.
+                                </p>
+                            </div>
+                        </div>
+                        <form id="form-admin-grant-coordinator" onsubmit="handleGrantCoordinator(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; align-items:end; margin-bottom:14px;">
+                            <div>
+                                <label for="coord-email-input" style="display:block; font-size:0.74rem; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Correo del coordinador</label>
+                                <input id="coord-email-input" type="email" required placeholder="coordinador@universidad.edu.mx" style="width:100%; min-height:44px; background:#0f172a; color:#f8fafc; border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:8px 12px; font-size:0.82rem;">
+                            </div>
+                            <div>
+                                <label for="coord-name-input" style="display:block; font-size:0.74rem; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Nombre completo</label>
+                                <input id="coord-name-input" type="text" required placeholder="Dra. Laura Mendoza" style="width:100%; min-height:44px; background:#0f172a; color:#f8fafc; border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:8px 12px; font-size:0.82rem;">
+                            </div>
+                            <div>
+                                <label for="coord-inst-id-input" style="display:block; font-size:0.74rem; font-weight:700; color:#cbd5e1; margin-bottom:4px;">ID de institución</label>
+                                <input id="coord-inst-id-input" type="text" required value="stemos-default" placeholder="inst-unison" style="width:100%; min-height:44px; background:#0f172a; color:#f8fafc; border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:8px 12px; font-size:0.82rem;">
+                            </div>
+                            <div>
+                                <label for="coord-inst-name-input" style="display:block; font-size:0.74rem; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Institución</label>
+                                <input id="coord-inst-name-input" type="text" required placeholder="UNISON / TecNM" style="width:100%; min-height:44px; background:#0f172a; color:#f8fafc; border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:8px 12px; font-size:0.82rem;">
+                            </div>
+                            <button type="submit" id="btn-grant-coordinator" class="btn btn-sm" style="min-height:44px; background:#0284c7; color:#ffffff; border:none; font-weight:800;">
+                                <i class="fa-solid fa-user-plus"></i> Autorizar coordinador
+                            </button>
+                        </form>
+                        <div id="admin-cert-delegations-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+
                     <div id="admin-cert-requests-list" style="display:flex; flex-direction:column; gap:14px;">
                         <!-- Renderizado dinámicamente -->
                     </div>
@@ -3355,11 +3407,92 @@
             box.textContent = msg;
         }
 
-        function canCurrentAdminApproveCerts() {
+        function isMasterAdminSession() {
             const email = String(state.auth && state.auth.email ? state.auth.email : '').trim().toLowerCase();
             if (window.STEMOS_CERTIFICATES && window.STEMOS_CERTIFICATES.isMasterApprover(email)) return true;
+            return Boolean(['localhost', '127.0.0.1'].includes(window.location.hostname) && state.auth && state.auth.isDemo);
+        }
+
+        function canCurrentAdminApproveCerts() {
+            const email = String(state.auth && state.auth.email ? state.auth.email : '').trim().toLowerCase();
+            const instId = (state.auth && state.auth.institutionId) || '';
+            if (window.STEMOS_CERTIFICATES && typeof window.STEMOS_CERTIFICATES.canApproveCertificates === 'function') {
+                if (window.STEMOS_CERTIFICATES.canApproveCertificates(email, instId)) return true;
+            } else if (window.STEMOS_CERTIFICATES && window.STEMOS_CERTIFICATES.isMasterApprover(email)) {
+                return true;
+            }
             const isLocalSandbox = ['localhost', '127.0.0.1'].includes(window.location.hostname) && state.auth && state.auth.isDemo;
             return Boolean(isLocalSandbox);
+        }
+
+        async function renderCoordinatorDelegations() {
+            const panel = document.getElementById('admin-cert-delegation-panel');
+            const listEl = document.getElementById('admin-cert-delegations-list');
+            const formEl = document.getElementById('form-admin-grant-coordinator');
+            if (!listEl || !window.STEMOS_CERTIFICATES) return;
+            const isMaster = isMasterAdminSession();
+            if (panel) panel.style.display = 'block';
+            if (formEl) formEl.style.display = isMaster ? 'grid' : 'none';
+
+            const coords = typeof window.STEMOS_CERTIFICATES.syncAuthorizedCoordinators === 'function'
+                ? await window.STEMOS_CERTIFICATES.syncAuthorizedCoordinators()
+                : window.STEMOS_CERTIFICATES.getAuthorizedCoordinators();
+
+            if (!coords.length) {
+                listEl.innerHTML = '<div style="font-size:0.8rem; color:#94a3b8; padding:8px 0;">Sin coordinadores delegados activos. Solo el usuario Master autoriza certificados actualmente.</div>';
+                return;
+            }
+
+            listEl.innerHTML = coords.map(c => `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:10px 12px; border-radius:10px; background:rgba(15,23,42,0.72); border:1px solid rgba(148,163,184,0.2);">
+                    <div>
+                        <strong style="color:#f8fafc; font-size:0.86rem;">${esc(c.name || c.email)}</strong>
+                        <div style="font-size:0.76rem; color:#94a3b8;">
+                            ${esc(c.email)} &bull; Institución: <strong style="color:#38bdf8;">${esc(c.institutionName || c.institutionId)}</strong> (<code>${esc(c.institutionId)}</code>)
+                        </div>
+                    </div>
+                    ${isMaster ? `
+                        <button type="button" class="btn btn-sm" style="min-height:44px; background:rgba(239,68,68,0.16); color:#fca5a5; border:1px solid rgba(239,68,68,0.38);" onclick="handleRevokeCoordinator('${esc(c.email)}')">
+                            <i class="fa-solid fa-user-minus"></i> Revocar
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function handleGrantCoordinator(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            if (!window.STEMOS_CERTIFICATES || typeof window.STEMOS_CERTIFICATES.grantCoordinatorApproval !== 'function') return;
+            const actorEmail = (state.auth && state.auth.email) || 'yepzhi@gmail.com';
+            const email = document.getElementById('coord-email-input')?.value.trim() || '';
+            const name = document.getElementById('coord-name-input')?.value.trim() || '';
+            const institutionId = document.getElementById('coord-inst-id-input')?.value.trim() || 'stemos-default';
+            const institutionName = document.getElementById('coord-inst-name-input')?.value.trim() || institutionId;
+            try {
+                await window.STEMOS_CERTIFICATES.grantCoordinatorApproval(
+                    { email, name, institutionId, institutionName },
+                    { actorEmail: isMasterAdminSession() ? 'yepzhi@gmail.com' : actorEmail }
+                );
+                const f = document.getElementById('form-admin-grant-coordinator');
+                if (f) f.reset();
+                showAdminCertFeedback(`Coordinador ${email} autorizado para la institución ${institutionName}.`, false);
+                await renderCoordinatorDelegations();
+            } catch (err) {
+                showAdminCertFeedback(err && err.message ? err.message : 'No se pudo autorizar al coordinador.', true);
+            }
+        }
+
+        async function handleRevokeCoordinator(email) {
+            if (!window.STEMOS_CERTIFICATES || typeof window.STEMOS_CERTIFICATES.revokeCoordinatorApproval !== 'function') return;
+            try {
+                await window.STEMOS_CERTIFICATES.revokeCoordinatorApproval(email, {
+                    actorEmail: isMasterAdminSession() ? 'yepzhi@gmail.com' : ((state.auth && state.auth.email) || '')
+                });
+                showAdminCertFeedback(`Delegación revocada para ${email}.`, false);
+                await renderCoordinatorDelegations();
+            } catch (err) {
+                showAdminCertFeedback(err && err.message ? err.message : 'No se pudo revocar la delegación.', true);
+            }
         }
 
         async function updateAdminCertBadge() {
@@ -3381,11 +3514,13 @@
             }
 
             const currentEmail = String(state.auth && state.auth.email ? state.auth.email : '').trim().toLowerCase();
+            await renderCoordinatorDelegations();
             const isMaster = canCurrentAdminApproveCerts();
+            const isMasterRole = isMasterAdminSession();
             if (noticeEl) {
                 noticeEl.innerHTML = isMaster
-                    ? `Sesión Master verificada (<strong>${esc(currentEmail || 'yepzhi@gmail.com')}</strong>). Puedes autorizar, emitir y rechazar certificados Placement Test.`
-                    : `Sesión actual: <strong>${esc(currentEmail || 'sin correo')}</strong>. Por política vigente, solo el usuario Master (<strong>yepzhi@gmail.com</strong>) puede autorizar o rechazar la emisión.`;
+                    ? `${isMasterRole ? 'Sesión Master verificada' : 'Coordinador delegado verificado'} (<strong>${esc(currentEmail || 'yepzhi@gmail.com')}</strong>). Puedes autorizar, emitir y rechazar certificados Placement Test.`
+                    : `Sesión actual: <strong>${esc(currentEmail || 'sin correo')}</strong>. Por política vigente, solo el usuario Master (<strong>yepzhi@gmail.com</strong>) o un coordinador delegado puede autorizar o rechazar la emisión.`;
             }
 
             const statusFilter = document.getElementById('admin-cert-filter-status')?.value || 'all';
