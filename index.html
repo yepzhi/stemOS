@@ -2528,8 +2528,351 @@
     .stemos-b2b-preset-btn { min-height: 44px; min-width: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.3); background: rgba(15,23,42,0.85); color: #cbd5e1; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .stemos-b2b-preset-btn:hover { border-color: #38bdf8; color: #38bdf8; }
     .stemos-b2b-voucher-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); font-size: 0.78rem; color: #a7f3d0; text-align: left; }
-    .stemos-b2b-copy-btn { width: 100%; min-height: 44px; margin-top: 8px; border-radius: 10px; border: 1.5px solid rgba(56,189,248,0.4); background: transparent; color: #bae6fd; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .stemos-b2b-copy-btn { width: 100%; min-height: 44px; margin-top: 8px; border-radius: 10px; border: 1.5px solid #0284c7; background: #f0f9ff; color: #0369a1; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
     @media (max-width: 600px) { .stemos-demo60-card { padding: 18px 14px; } .stemos-demo60-btn-primary, .stemos-demo60-btn-ghost { width: 100%; } }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       JSWEB LIGHT SURFACE BELOW HERO + SMOOTH HERO-TO-WHITE FADE + ZERO LAG SCROLL
+       ═══════════════════════════════════════════════════════════════════════════ */
+    html, body.supaste-theme {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .supaste-hero-section {
+      position: relative !important;
+      background: #030712 !important;
+      color: #f8fafc !important;
+      padding-bottom: 148px !important;
+    }
+    .supaste-hero-section > .supaste-hero-container {
+      position: relative;
+      z-index: 3;
+    }
+    .supaste-hero-section::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 150px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, #ffffff 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+    /* Eliminate heavy compositor blur on scrolling light content to prevent black tiles on fast scroll */
+    section:not(.supaste-hero-section) *,
+    footer.supaste-footer * {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    section:not(.supaste-hero-section) .section-title,
+    section:not(.supaste-hero-section) .std-cluster-name,
+    section:not(.supaste-hero-section) .pricing-plan-name,
+    section:not(.supaste-hero-section) .stemos-founder-title,
+    section:not(.supaste-hero-section) .stemos-founder-name {
+      color: #0f172a !important;
+      text-shadow: none !important;
+    }
+    section:not(.supaste-hero-section) .section-subtitle,
+    section:not(.supaste-hero-section) .pricing-plan-summary,
+    section:not(.supaste-hero-section) .diff-transparency-note,
+    section:not(.supaste-hero-section) .stemos-founder-bio {
+      color: #475569 !important;
+    }
+    body.supaste-theme .stemos-demo60-section {
+      background: #ffffff !important;
+      border-top: none !important;
+      padding: 40px 20px 64px;
+    }
+    body.supaste-theme .stemos-demo60-card {
+      background: #f8fafc !important;
+      border: 1px solid rgba(15, 23, 42, 0.1) !important;
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.1) !important;
+    }
+    body.supaste-theme .stemos-demo60-step { color: #0f766e !important; }
+    body.supaste-theme .stemos-demo60-q { color: #0f172a !important; }
+    body.supaste-theme .stemos-demo60-audio-bar {
+      background: #e0f2fe !important;
+      border-color: #7dd3fc !important;
+      color: #0f172a !important;
+    }
+    body.supaste-theme .stemos-demo60-opt {
+      background: #ffffff !important;
+      border: 1.5px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.supaste-theme .stemos-demo60-opt:hover {
+      border-color: #277eff !important;
+      background: #eff6ff !important;
+    }
+    body.supaste-theme .stemos-demo60-opt.is-correct {
+      background: #ecfdf5 !important;
+      border-color: #10b981 !important;
+      color: #065f46 !important;
+    }
+    body.supaste-theme .stemos-demo60-opt.is-wrong {
+      background: #fef2f2 !important;
+      border-color: #ef4444 !important;
+      color: #991b1b !important;
+    }
+    body.supaste-theme .stemos-demo60-feedback { color: #334155 !important; }
+    body.supaste-theme .stemos-demo60-btn-ghost {
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+      background: #ffffff !important;
+    }
+    body.supaste-theme .stemos-diff-section {
+      background: #f8fafc !important;
+      border-top: 1px solid rgba(15, 23, 42, 0.07) !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+    }
+    body.supaste-theme .diff-cefr-pill {
+      background: #ffffff !important;
+      color: #1e293b !important;
+      border: 1px solid rgba(15, 23, 42, 0.1) !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    body.supaste-theme .diff-cefr-pill strong { color: #0284c7 !important; }
+    body.supaste-theme .diff-pillar-card {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.09) !important;
+      box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.08) !important;
+    }
+    body.supaste-theme .diff-pillar-card h3 { color: #0f172a !important; }
+    body.supaste-theme .diff-pillar-card p { color: #475569 !important; }
+    body.supaste-theme .diff-compare-wrap {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.1) !important;
+      box-shadow: 0 8px 28px -8px rgba(15, 23, 42, 0.08) !important;
+    }
+    body.supaste-theme .diff-compare-table thead th {
+      background: #f1f5f9 !important;
+      color: #475569 !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+    }
+    body.supaste-theme .diff-compare-table td {
+      color: #475569 !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+    body.supaste-theme .diff-compare-table td:first-child { color: #0f172a !important; }
+    body.supaste-theme .diff-compare-table th.col-stemos,
+    body.supaste-theme .diff-compare-table td.col-stemos {
+      background: #f0f9ff !important;
+      color: #0c4a6e !important;
+      border-left: 1px solid #bae6fd !important;
+    }
+    body.supaste-theme .diff-compare-table thead th.col-stemos {
+      background: #e0f2fe !important;
+      color: #0369a1 !important;
+    }
+    body.supaste-theme .diff-bottom-bar {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.09) !important;
+    }
+    body.supaste-theme .industry-standards-section {
+      background: #ffffff !important;
+    }
+    body.supaste-theme .reality-gap-col {
+      background: #f8fafc !important;
+      border: 1px solid rgba(15, 23, 42, 0.09) !important;
+      box-shadow: 0 6px 24px -8px rgba(15, 23, 42, 0.08) !important;
+    }
+    body.supaste-theme .reality-gap-col.col-industry {
+      background: #f0fdf4 !important;
+      border-color: #bbf7d0 !important;
+    }
+    body.supaste-theme .reality-col-title { color: #0f172a !important; }
+    body.supaste-theme .reality-col-desc,
+    body.supaste-theme .reality-point-body p { color: #475569 !important; }
+    body.supaste-theme .reality-point-item {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.07) !important;
+    }
+    body.supaste-theme .reality-point-body strong { color: #0f172a !important; }
+    body.supaste-theme .reality-badge-academic {
+      background: #e2e8f0 !important;
+      color: #334155 !important;
+    }
+    body.supaste-theme .reality-badge-industry {
+      background: #dcfce7 !important;
+      color: #166534 !important;
+    }
+    body.supaste-theme .reality-col-footer.footer-academic {
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+    }
+    body.supaste-theme .reality-col-footer.footer-industry {
+      background: #dcfce7 !important;
+      color: #14532d !important;
+    }
+    body.supaste-theme .standards-clusters-title { color: #0f172a !important; }
+    body.supaste-theme .standards-clusters-desc { color: #475569 !important; }
+    body.supaste-theme .std-cluster-card {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.09) !important;
+      box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.08) !important;
+    }
+    body.supaste-theme .std-cluster-card:hover {
+      border-color: #277eff !important;
+      box-shadow: 0 12px 28px -8px rgba(39, 126, 255, 0.16) !important;
+    }
+    body.supaste-theme .std-cluster-track-badge {
+      background: #e0f2fe !important;
+      color: #0369a1 !important;
+    }
+    body.supaste-theme .std-spec-pill {
+      background: #f1f5f9 !important;
+      color: #1e293b !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+    body.supaste-theme .power-sheets-section {
+      background: #f8fafc !important;
+      border-top: 1px solid rgba(15, 23, 42, 0.07) !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+    }
+    body.supaste-theme .ps-feature-card {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.09) !important;
+      box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.08) !important;
+    }
+    body.supaste-theme .ps-feature-card h3 { color: #0f172a !important; }
+    body.supaste-theme .ps-feature-card p { color: #475569 !important; }
+    body.supaste-theme .ps-paper-mockup {
+      box-shadow: 0 18px 42px -14px rgba(15, 23, 42, 0.16), 0 0 0 5px rgba(88, 204, 2, 0.12) !important;
+    }
+    body.supaste-theme .ps-cta-btn.primary {
+      background: #15803d !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 18px rgba(21, 128, 61, 0.28) !important;
+    }
+    body.supaste-theme .ps-cta-btn.primary:hover { background: #166534 !important; }
+    body.supaste-theme .stemos-demo60-btn-primary,
+    body.supaste-theme .btn-pricing-primary {
+      background: linear-gradient(135deg, #047857 0%, #0369a1 100%) !important;
+      color: #ffffff !important;
+    }
+    body.supaste-theme .btn-hub-calendly,
+    body.supaste-theme #contact-institutional button[type="submit"],
+    body.supaste-theme .stemos-jovenesstem-bridge-section .btn-signup-nav-primary {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0369a1 100%) !important;
+      color: #ffffff !important;
+    }
+    body.supaste-theme .pricing-card-badge-individual {
+      background: #ecfdf5 !important;
+      color: #065f46 !important;
+      border: 1px solid #6ee7b7 !important;
+    }
+    body.supaste-theme .pricing-card-badge-glow {
+      background: linear-gradient(135deg, #0369a1 0%, #047857 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(3, 105, 161, 0.28) !important;
+    }
+    body.supaste-theme .ps-cta-btn.secondary {
+      background: #ffffff !important;
+      color: #0369a1 !important;
+      border: 1.5px solid #0284c7 !important;
+    }
+    body.supaste-theme .ps-cta-btn.secondary:hover { background: #f0f9ff !important; }
+    body.supaste-theme .pricing-institutional-section {
+      background: #ffffff !important;
+    }
+    body.supaste-theme .pricing-card {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.1) !important;
+      box-shadow: 0 8px 28px -10px rgba(15, 23, 42, 0.1) !important;
+    }
+    body.supaste-theme .pricing-card:hover {
+      box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.14) !important;
+    }
+    body.supaste-theme .pricing-card.featured-plan {
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 35%) !important;
+      border: 2px solid #1d4ed8 !important;
+      box-shadow: 0 16px 38px -12px rgba(29, 78, 216, 0.2) !important;
+    }
+    body.supaste-theme .pricing-plan-tag { color: #475569 !important; }
+    body.supaste-theme .pricing-price-box {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+    body.supaste-theme .pricing-currency { color: #0369a1 !important; }
+    body.supaste-theme .pricing-value { color: #0f172a !important; }
+    body.supaste-theme .pricing-term,
+    body.supaste-theme .pricing-period { color: #475569 !important; }
+    body.supaste-theme .pricing-features-list li { color: #334155 !important; }
+    body.supaste-theme .pricing-features-list li strong { color: #0f172a !important; }
+    body.supaste-theme .pricing-unit-metric {
+      background: #ecfdf5 !important;
+      border-color: #a7f3d0 !important;
+      color: #065f46 !important;
+    }
+    body.supaste-theme .stemos-b2b-sim-select {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+    body.supaste-theme .stemos-b2b-preset-btn {
+      background: #ffffff !important;
+      color: #1e293b !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+    body.supaste-theme .stemos-b2b-preset-btn:hover {
+      border-color: #0284c7 !important;
+      color: #0284c7 !important;
+      background: #f0f9ff !important;
+    }
+    body.supaste-theme .stemos-b2b-voucher-box {
+      background: #ecfdf5 !important;
+      border-color: #a7f3d0 !important;
+      color: #065f46 !important;
+    }
+    body.supaste-theme .pricing-card-sublink { color: #475569 !important; }
+    body.supaste-theme .pricing-card-sublink strong { color: #0369a1 !important; }
+    body.supaste-theme .stemos-jovenesstem-bridge-section {
+      background: #f8fafc !important;
+      border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+    }
+    body.supaste-theme .jsweb-brand-stem { color: #0f172a !important; }
+    body.supaste-theme .jsweb-brand-reg { color: #475569 !important; }
+    body.supaste-theme .stemos-founder-section {
+      background: #ffffff !important;
+      border-top: 1px solid rgba(15, 23, 42, 0.07) !important;
+    }
+    body.supaste-theme .stemos-founder-card {
+      background: #f8fafc !important;
+      border: 1px solid rgba(15, 23, 42, 0.09) !important;
+      box-shadow: 0 12px 34px -14px rgba(15, 23, 42, 0.1) !important;
+    }
+    body.supaste-theme .stemos-founder-photo {
+      border-color: rgba(15, 23, 42, 0.1) !important;
+      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.18) !important;
+    }
+    body.supaste-theme .stemos-founder-link {
+      color: #0369a1 !important;
+      background: #e0f2fe !important;
+      border-color: #bae6fd !important;
+    }
+    body.supaste-theme .stemos-founder-link:hover {
+      background: #bae6fd !important;
+      border-color: #0284c7 !important;
+    }
+    body.supaste-theme .supaste-footer {
+      background: #f1f5f9 !important;
+      border-top: 1px solid #cbd5e1 !important;
+      color: #334155 !important;
+    }
+    body.supaste-theme .supaste-footer .brand-stem { color: #0f172a !important; }
+    body.supaste-theme .supaste-footer .brand-os { color: #0284c7 !important; }
+    body.supaste-theme .supaste-footer .footer-desc,
+    body.supaste-theme .supaste-footer .footer-bottom-row { color: #475569 !important; }
+    body.supaste-theme .supaste-footer .footer-col-title { color: #0f172a !important; }
+    body.supaste-theme .supaste-footer .footer-links a { color: #334155 !important; }
+    body.supaste-theme .supaste-footer .footer-links a:hover { color: #0284c7 !important; }
+    body.supaste-theme .supaste-footer .std-chip {
+      background: #ffffff !important;
+      color: #1e293b !important;
+      border: 1px solid #cbd5e1 !important;
+    }
   </style>
 </head>
 <body id="top" class="supaste-theme">
@@ -2850,12 +3193,12 @@
     <div class="stemos-demo60-wrap">
       <div class="section-header-center" style="margin-bottom:24px;">
         <h2 id="demo60-heading" class="section-title" data-i18n="demo60_title">Prueba stemOS en 60 segundos</h2>
-        <p class="section-subtitle" data-i18n="demo60_sub" style="max-width:680px; margin:8px auto 0; color:#94a3b8;">Responde 3 micro-retos reales (gramática MCER, audio industrial y escenario ESP) sin crear cuenta y estima tu punto de partida.</p>
+        <p class="section-subtitle" data-i18n="demo60_sub" style="max-width:680px; margin:8px auto 0; color:#475569;">Responde 3 micro-retos reales (gramática MCER, audio industrial y escenario ESP) sin crear cuenta y estima tu punto de partida.</p>
       </div>
       <div class="stemos-demo60-card" id="demo60-card">
         <div class="stemos-demo60-top">
           <span id="demo60-step-label" class="stemos-demo60-step">Reto 1 de 3 · Gramática técnica MCER</span>
-          <span id="demo60-timer-note" style="font-size:0.78rem; color:#94a3b8;"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Sin registro</span>
+          <span id="demo60-timer-note" style="font-size:0.78rem; color:#475569; font-weight:600;"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Sin registro</span>
         </div>
         <div class="stemos-demo60-progress" aria-hidden="true">
           <div id="demo60-progress-fill" class="stemos-demo60-progress-fill" style="width:33%;"></div>
@@ -2869,11 +3212,11 @@
   <section class="promo-section stemos-diff-section" id="differentiator-cefr-section" aria-labelledby="diff-section-heading">
     <div class="promo-container">
       <div class="section-header-center">
-        <div class="section-badge" style="background:rgba(14,165,233,0.16) !important; border-color:rgba(56,189,248,0.45) !important; color:#7dd3fc !important;" data-i18n="diff_badge">
+        <div class="section-badge" style="background:#e0f2fe !important; border-color:#7dd3fc !important; color:#0369a1 !important;" data-i18n="diff_badge">
           <i class="fa-solid fa-compass-drafting" aria-hidden="true"></i> CEFR COMPANION VOLUME 2020 &bull; PROSODIA &amp; STEM ESP
         </div>
         <h2 id="diff-section-heading" class="section-title" data-i18n="diff_title">
-          ¿Por qué stemOS <span style="background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 55%, #58cc02 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">no es otra app de inglés genérico?</span>
+          ¿Por qué stemOS <span style="background: linear-gradient(135deg, #0284c7 0%, #0d9488 55%, #15803d 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">no es otra app de inglés genérico?</span>
         </h2>
         <p class="section-subtitle" style="max-inline-size:800px; margin-inline:auto;" data-i18n="diff_subtitle">
           Hoy un profesional STEM tendría que combinar tres herramientas distintas (una app CEFR, un entrenador de pronunciación y un curso técnico). <strong>stemOS unifica currículo alineado al CEFR 2020 (A1–C2), inglés técnico STEM y entrenamiento de prosodia nativa</strong> en un solo ecosistema híbrido.
@@ -2887,13 +3230,13 @@
         <span class="diff-cefr-pill" role="listitem"><strong>B1</strong> 16 clases · 50 min</span>
         <span class="diff-cefr-pill" role="listitem"><strong>B2</strong> 16 clases · 50 min</span>
         <span class="diff-cefr-pill" role="listitem"><strong>C1–C2</strong> 12 clases · 50 min</span>
-        <span class="diff-cefr-pill" role="listitem"><strong style="color:#58cc02;">34 Rutas ESP</strong> Ingeniería &amp; Tech</span>
+        <span class="diff-cefr-pill" role="listitem"><strong style="color:#15803d !important;">34 Rutas ESP</strong> Ingeniería &amp; Tech</span>
       </div>
 
       <!-- 4 Core Differentiation Pillars -->
       <div class="diff-pillars-grid">
         <article class="diff-pillar-card">
-          <div class="diff-pillar-icon" style="background:rgba(14,165,233,0.18); color:#38bdf8;" aria-hidden="true">
+          <div class="diff-pillar-icon" style="background:#e0f2fe; color:#0369a1;" aria-hidden="true">
             <i class="fa-solid fa-microchip"></i>
           </div>
           <h3 data-i18n="diff_p1_title">Inglés STEM &amp; Mediación desde el Día 1</h3>
@@ -2901,7 +3244,7 @@
         </article>
 
         <article class="diff-pillar-card">
-          <div class="diff-pillar-icon" style="background:rgba(45,212,191,0.18); color:#2dd4bf;" aria-hidden="true">
+          <div class="diff-pillar-icon" style="background:#ccfbf1; color:#0f766e;" aria-hidden="true">
             <i class="fa-solid fa-wave-square"></i>
           </div>
           <h3 data-i18n="diff_p2_title">Prosodia y Ritmo Real (StemOSProsody)</h3>
@@ -2909,7 +3252,7 @@
         </article>
 
         <article class="diff-pillar-card">
-          <div class="diff-pillar-icon" style="background:rgba(245,158,11,0.18); color:#fbbf24;" aria-hidden="true">
+          <div class="diff-pillar-icon" style="background:#fef3c7; color:#b45309;" aria-hidden="true">
             <i class="fa-solid fa-bullseye"></i>
           </div>
           <h3 data-i18n="diff_p3_title">Anti-Trap Radar ES→EN &amp; 7 Etapas Activas</h3>
@@ -2917,7 +3260,7 @@
         </article>
 
         <article class="diff-pillar-card">
-          <div class="diff-pillar-icon" style="background:rgba(88,204,2,0.18); color:#86efac;" aria-hidden="true">
+          <div class="diff-pillar-icon" style="background:#dcfce7; color:#15803d;" aria-hidden="true">
             <i class="fa-solid fa-chalkboard-user"></i>
           </div>
           <h3 data-i18n="diff_p4_title">Modelo Híbrido 50 + 20 (Aula + Plataforma)</h3>
@@ -3184,14 +3527,14 @@
           </div>
 
         </div>
-        <div style="margin-top:18px; padding:12px 18px; background:rgba(15,23,42,0.75); border:1px solid rgba(56,189,248,0.25); border-radius:12px; font-size:0.78rem; color:#94a3b8; line-height:1.5; text-align:center;" data-i18n="std_safety_disclaimer">
-          <i class="fa-solid fa-shield-halved" style="color:#38bdf8; margin-right:6px;"></i> <strong>Aviso de Alcance Formativo:</strong> stemOS entrena comunicación e inglés técnico sobre marcos normativos industriales (OSHA 1910.147 LOTO, NFPA 70E, ISO 26262, UN 38.3, AS9100D/IA9100, ICAO Doc 9835); no sustituye la capacitación presencial de seguridad e higiene ni constituye certificación oficial de organismo regulador o autoridad aeronáutica.
+        <div style="margin-top:18px; padding:12px 18px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:12px; font-size:0.78rem; color:#334155; line-height:1.5; text-align:center;" data-i18n="std_safety_disclaimer">
+          <i class="fa-solid fa-shield-halved" style="color:#0284c7; margin-right:6px;"></i> <strong>Aviso de Alcance Formativo:</strong> stemOS entrena comunicación e inglés técnico sobre marcos normativos industriales (OSHA 1910.147 LOTO, NFPA 70E, ISO 26262, UN 38.3, AS9100D/IA9100, ICAO Doc 9835); no sustituye la capacitación presencial de seguridad e higiene ni constituye certificación oficial de organismo regulador o autoridad aeronáutica.
         </div>
       </div>
 
       <!-- ── Direct Jump to Interactive Reality Gap Contrast Test ── -->
       <div class="industry-reality-anchor-callout" style="text-align:center; margin: 30px auto 45px auto;">
-        <a href="#reality-drill-widget" style="display:inline-flex; align-items:center; gap:10px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; padding:12px 28px; border-radius:10px; font-weight:700; font-size:0.92rem; text-decoration:none; transition:all 0.25s ease;" onmouseenter="this.style.background='rgba(56,189,248,0.22)'; this.style.transform='translateY(-2px)'" onmouseleave="this.style.background='rgba(56,189,248,0.12)'; this.style.transform='translateY(0)'">
+        <a href="#reality-drill-widget" style="display:inline-flex; align-items:center; gap:10px; background:#e0f2fe; border:1px solid #7dd3fc; color:#0369a1; padding:12px 28px; border-radius:10px; font-weight:700; font-size:0.92rem; text-decoration:none; transition:all 0.25s ease;" onmouseenter="this.style.background='#bae6fd'; this.style.transform='translateY(-2px)'" onmouseleave="this.style.background='#e0f2fe'; this.style.transform='translateY(0)'">
           <i class="fa-solid fa-bolt"></i> <span data-i18n="std_drill_anchor_jump">Explorar Puente Curricular Interactivo ↑</span>
         </a>
       </div>
@@ -3221,11 +3564,11 @@
   <section class="promo-section power-sheets-section" id="power-sheets-section">
     <div class="promo-container">
       <div class="section-header-center">
-        <div class="section-badge" style="background:rgba(88,204,2,0.16) !important; border-color:rgba(88,204,2,0.45) !important; color:#86efac !important;" data-i18n="ps_sec_badge">
+        <div class="section-badge" style="background:#dcfce7 !important; border-color:#86efac !important; color:#15803d !important;" data-i18n="ps_sec_badge">
           <i class="fa-solid fa-print" aria-hidden="true"></i> 1 HOJA POR DÍA POR CLASE &bull; ALWAYS SOMETHING TO REINFORCE
         </div>
         <h2 class="section-title" style="font-size:clamp(1.75rem, 1.15rem + 2.2vw, 2.55rem);" data-i18n="ps_sec_title">
-          Power Sheets: Every Class Ends With a <span style="background: linear-gradient(135deg, #58cc02 0%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">1-Page Printable Study Sheet</span>
+          Power Sheets: Every Class Ends With a <span style="background: linear-gradient(135deg, #15803d 0%, #0284c7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">1-Page Printable Study Sheet</span>
         </h2>
         <p class="section-subtitle" style="max-inline-size:780px; margin-inline:auto;" data-i18n="ps_sec_subtitle">
           Digital practice is only half the journey. Every 50-minute class (MCER A1–C2 and all 34 ESP tracks) unlocks a rich, ready-to-print 1-page Power Sheet packed with visual grammar formulas, key vocabulary with pronunciation stress, modeled dialogues, and take-home exercises so your students always have physical material to reinforce what they learned that day.
@@ -3237,7 +3580,7 @@
           <div class="ps-features-grid">
             <article class="ps-feature-card">
               <header>
-                <div class="ps-feature-icon" style="background:rgba(88,204,2,0.18); color:#86efac;" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="ps-feature-icon" style="background:#dcfce7; color:#15803d;" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
                 <h3 data-i18n="ps_f1_title">Visual Grammar Blueprint &amp; L1→L2 Traps</h3>
               </header>
               <p data-i18n="ps_f1_desc">Color-coded syntax formulas, Golden Rules in Spanish, and clear false-cognate warnings so students grasp every structure at a glance.</p>
@@ -3245,7 +3588,7 @@
 
             <article class="ps-feature-card">
               <header>
-                <div class="ps-feature-icon" style="background:rgba(56,189,248,0.18); color:#7dd3fc;" aria-hidden="true"><i class="fa-solid fa-spell-check"></i></div>
+                <div class="ps-feature-icon" style="background:#e0f2fe; color:#0369a1;" aria-hidden="true"><i class="fa-solid fa-spell-check"></i></div>
                 <h3 data-i18n="ps_f2_title">Key Vocabulary, IPA &amp; Stress Map</h3>
               </header>
               <p data-i18n="ps_f2_desc">Every essential daily and technical word from the class with syllable stress markers (pink stress), bilingual definitions, and authentic sentence examples.</p>
@@ -3253,7 +3596,7 @@
 
             <article class="ps-feature-card">
               <header>
-                <div class="ps-feature-icon" style="background:rgba(168,85,247,0.18); color:#d8b4fe;" aria-hidden="true"><i class="fa-solid fa-stopwatch"></i></div>
+                <div class="ps-feature-icon" style="background:#f3e8ff; color:#7e22ce;" aria-hidden="true"><i class="fa-solid fa-stopwatch"></i></div>
                 <h3 data-i18n="ps_f3_title">Designed for 50-Min Class + Duo Online</h3>
               </header>
               <p data-i18n="ps_f3_desc">Built around a 50-minute session: class warmup, slides deck, pair speaking activity, 15–20 min Duolingo-style online drills, and Exit Ticket.</p>
@@ -3261,7 +3604,7 @@
 
             <article class="ps-feature-card">
               <header>
-                <div class="ps-feature-icon" style="background:rgba(245,158,11,0.18); color:#fcd34d;" aria-hidden="true"><i class="fa-solid fa-chalkboard-user"></i></div>
+                <div class="ps-feature-icon" style="background:#fef3c7; color:#b45309;" aria-hidden="true"><i class="fa-solid fa-chalkboard-user"></i></div>
                 <h3 data-i18n="ps_f4_title">Take-Home Practice &amp; Teacher Playbook</h3>
               </header>
               <p data-i18n="ps_f4_desc">Includes fill-in-the-blanks, sentence reordering, writing prompts, and self-check keys—plus a matching 1-page Facilitator Guide with minute-by-minute pacing.</p>
@@ -3286,7 +3629,7 @@
           <div class="ps-mockup-header">
             <div>
               <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-block-end:4px;">
-                <span style="background:#58cc02; color:#fff; font-weight:900; font-size:0.72rem; padding:2px 7px; border-radius:5px;">stemOS</span>
+                <span style="background:#15803d; color:#fff; font-weight:900; font-size:0.72rem; padding:2px 7px; border-radius:5px;">stemOS</span>
                 <span style="background:#dcfce7; color:#166534; border:1px solid #86efac; font-size:0.65rem; font-weight:800; padding:1px 6px; border-radius:6px;">POWER SHEET · 1 HOJA</span>
                 <span style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; font-size:0.65rem; font-weight:800; padding:1px 6px; border-radius:6px;">A1 · A1-C06 · 50 MIN</span>
               </div>
@@ -3339,7 +3682,7 @@
       
       <!-- Section Header -->
       <div class="section-header-center">
-        <h2 class="section-title" data-i18n="pricing_title">Inversión Institucional para Educación Superior, <br><span style="background: linear-gradient(135deg, #10b981 0%, #38bdf8 50%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Factura Directa a la Universidad o Pago por Alumno</span></h2>
+        <h2 class="section-title" data-i18n="pricing_title">Inversión Institucional para Educación Superior, <br><span style="background: linear-gradient(135deg, #0f766e 0%, #0284c7 50%, #4338ca 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Factura Directa a la Universidad o Pago por Alumno</span></h2>
         <p class="section-subtitle" data-i18n="pricing_subtitle">Facturación directa a la institución (1 factura anual o 1 cada cuatrimestre con cero costo para los alumnos), o bien modalidad donde los alumnos pagan por su cuenta individualmente.</p>
       </div>
 
@@ -3376,7 +3719,7 @@
               <span class="pricing-term">MXN / cuatri</span>
             </div>
             <div class="pricing-period" data-i18n="plan_indiv_period">Plan cuatrimestral: $69 MXN por cuatrimestre (pago cada 4 meses) &bull; Plan anual: $199 MXN por año</div>
-            <div class="pricing-unit-metric" style="color:#34d399; background:rgba(16,185,129,0.1);" data-i18n="plan_indiv_metric"><i class="fa-solid fa-circle-check"></i> <span><strong>Pago en línea por cada estudiante</strong> · Tarjeta, Apple Pay, Google Pay</span></div>
+            <div class="pricing-unit-metric" style="color:#065f46; background:#ecfdf5;" data-i18n="plan_indiv_metric"><i class="fa-solid fa-circle-check"></i> <span><strong>Pago en línea por cada estudiante</strong> · Tarjeta, Apple Pay, Google Pay</span></div>
           </div>
 
           <ul class="pricing-features-list">
@@ -3407,11 +3750,11 @@
           </ul>
 
           <div class="pricing-card-action">
-            <button type="button" class="btn-pricing-primary btn-trigger-payment" data-amount="69" onclick="if(window.openStemosPaymentModal){openStemosPaymentModal(69);}else{window.location.href='/register.html?plan=individual';}" style="width:100%; cursor:pointer; background:linear-gradient(135deg, #10b981 0%, #0284c7 100%); border:none; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+            <button type="button" class="btn-pricing-primary btn-trigger-payment" data-amount="69" onclick="if(window.openStemosPaymentModal){openStemosPaymentModal(69);}else{window.location.href='/register.html?plan=individual';}" style="width:100%; cursor:pointer; background:linear-gradient(135deg, #047857 0%, #0369a1 100%); border:none; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
               <i class="fa-solid fa-credit-card"></i>
               <span data-i18n="btn_pay_individual">Suscribirme desde $69 cuatrimestral</span>
             </button>
-            <a href="/register.html?plan=individual" class="pricing-card-sublink" style="display:block; text-align:center; margin-top:10px; font-size:0.78rem; color:#94a3b8; text-decoration:none;">
+            <a href="/register.html?plan=individual" class="pricing-card-sublink" style="display:block; text-align:center; margin-top:10px; font-size:0.78rem; color:#475569; text-decoration:none;">
               <span data-i18n="sublink_register_free">¿Aún no tienes cuenta? <strong>Regístrate gratis aquí</strong></span>
             </a>
           </div>
@@ -3430,7 +3773,7 @@
             <!-- B2B Cohort & Voucher Simulator Controls -->
             <div class="stemos-b2b-sim-controls">
               <div>
-                <label for="cohort-inst-type" style="display:block; font-size:0.7rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Tipo de institución</label>
+                <label for="cohort-inst-type" style="display:block; font-size:0.7rem; color:#475569; font-weight:700; margin-bottom:4px;">Tipo de institución</label>
                 <select id="cohort-inst-type" class="stemos-b2b-sim-select" onchange="updateCohortPricing()">
                   <option value="universidad" selected>Universidad / Tecnológico</option>
                   <option value="preparatoria">Preparatoria / Bachillerato</option>
@@ -3438,7 +3781,7 @@
                 </select>
               </div>
               <div>
-                <label for="cohort-bundle-mode" style="display:block; font-size:0.7rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Modalidad del paquete</label>
+                <label for="cohort-bundle-mode" style="display:block; font-size:0.7rem; color:#475569; font-weight:700; margin-bottom:4px;">Modalidad del paquete</label>
                 <select id="cohort-bundle-mode" class="stemos-b2b-sim-select" onchange="updateCohortPricing()">
                   <option value="standard" selected>Campus ESP + Audio Offline</option>
                   <option value="certified">Campus + Placement + Certificados Verificables</option>
@@ -3447,10 +3790,10 @@
             </div>
 
             <!-- Dynamic Volume Interactive Readout -->
-            <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(56,189,248,0.35); border-radius:14px; padding:12px; margin-bottom:12px;">
+            <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:14px; padding:12px; margin-bottom:12px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <span style="font-size:0.78rem; font-weight:700; color:#cbd5e1;"><i class="fa-solid fa-users" style="color:#38bdf8;"></i> Matrícula de Alumnos:</span>
-                <span id="cohort-students-display" style="font-family:'JetBrains Mono',monospace; font-weight:800; font-size:1.05rem; color:#38bdf8;">1,000 Alumnos</span>
+                <span style="font-size:0.78rem; font-weight:700; color:#334155;"><i class="fa-solid fa-users" style="color:#0284c7;"></i> Matrícula de Alumnos:</span>
+                <span id="cohort-students-display" style="font-family:'JetBrains Mono',monospace; font-weight:800; font-size:1.05rem; color:#0369a1;">1,000 Alumnos</span>
               </div>
               <input type="range" id="cohort-slider" min="25" max="5000" step="25" value="1000" oninput="updateCohortPricing(this.value)" style="width:100%; accent-color:#0ea5e9; cursor:pointer;">
               <div class="stemos-b2b-presets" aria-label="Tamaños rápidos de cohorte">
@@ -3507,13 +3850,13 @@
               <i class="fa-regular fa-copy" aria-hidden="true"></i>
               <span>Copiar resumen para propuesta piloto / licitación</span>
             </button>
-            <div id="cohort-copy-feedback" role="status" aria-live="polite" style="display:none; margin-top:6px; font-size:0.76rem; color:#34d399; font-weight:700; text-align:center;"></div>
+            <div id="cohort-copy-feedback" role="status" aria-live="polite" style="display:none; margin-top:6px; font-size:0.76rem; color:#047857; font-weight:700; text-align:center;"></div>
           </div>
         </div>
 
         <!-- Option 3: Piloto Institucional (Sin Costo • Hasta 40 Licencias) -->
         <div class="pricing-card">
-          <div class="pricing-card-badge-normal" data-i18n="plan_2_badge" style="color:#38bdf8; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.4);"><i class="fa-solid fa-gift"></i> SIN COSTO • EVALUACIÓN ACADÉMICA</div>
+          <div class="pricing-card-badge-normal" data-i18n="plan_2_badge" style="color:#0369a1; background:#e0f2fe; border:1px solid #7dd3fc;"><i class="fa-solid fa-gift"></i> SIN COSTO • EVALUACIÓN ACADÉMICA</div>
           <div class="pricing-card-header">
             <span class="pricing-plan-tag" data-i18n="plan_2_tag">Opción 3 • Piloto Universitario</span>
             <h3 class="pricing-plan-name" data-i18n="plan_2_name">Piloto Institucional</h3>
@@ -3527,7 +3870,7 @@
               <span class="pricing-term">MXN • Sin Costo</span>
             </div>
             <div class="pricing-period" data-i18n="plan_2_period">100% Sin costo &bull; Grupo piloto de hasta 40 licencias sin costo</div>
-            <div class="pricing-unit-metric" style="color:#38bdf8; background:rgba(56,189,248,0.1);" data-i18n="plan_2_metric"><i class="fa-solid fa-circle-check" style="color:#10b981;"></i> <span><strong>Evaluación sin costo:</strong> Sin compromiso contractual</span></div>
+            <div class="pricing-unit-metric" style="color:#0369a1 !important; background:#e0f2fe !important; border-color:#bae6fd !important;" data-i18n="plan_2_metric"><i class="fa-solid fa-circle-check" style="color:#059669;"></i> <span><strong>Evaluación sin costo:</strong> Sin compromiso contractual</span></div>
           </div>
 
           <ul class="pricing-features-list">
@@ -3558,36 +3901,36 @@
           </ul>
 
           <div class="pricing-card-action">
-            <a href="#contact-institutional" class="btn-pricing-secondary" onclick="selectInstitutionalPlan('piloto')" data-i18n="btn_plan_2" style="background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); color:#38bdf8;"><i class="fa-solid fa-rocket"></i> <span>Iniciar Piloto Institucional Sin Costo</span></a>
-            <a href="https://calendly.com/yepzhi/30min" target="_blank" rel="noopener noreferrer" class="pricing-card-sublink" style="display:block; text-align:center; margin-top:10px; font-size:0.78rem; color:#94a3b8; text-decoration:none;"><i class="fa-solid fa-calendar-days"></i> ¿Deseas coordinar reunión informativa? <strong>Agenda en Calendly</strong></a>
+            <a href="#contact-institutional" class="btn-pricing-secondary" onclick="selectInstitutionalPlan('piloto')" data-i18n="btn_plan_2" style="background:#e0f2fe; border:1px solid #7dd3fc; color:#0369a1;"><i class="fa-solid fa-rocket"></i> <span>Iniciar Piloto Institucional Sin Costo</span></a>
+            <a href="https://calendly.com/yepzhi/30min" target="_blank" rel="noopener noreferrer" class="pricing-card-sublink" style="display:block; text-align:center; margin-top:10px; font-size:0.78rem; color:#475569; text-decoration:none;"><i class="fa-solid fa-calendar-days"></i> ¿Deseas coordinar reunión informativa? <strong>Agenda en Calendly</strong></a>
           </div>
         </div>
 
       </div>
 
       <!-- Inflation Note Footnote -->
-      <div class="pricing-inflation-footnote" style="max-width:960px; margin:-12px auto 32px auto; padding:4px 16px; text-align:center; font-size:0.53rem; line-height:1.6; color:#64748b; letter-spacing:0.15px;">
-        <i class="fa-solid fa-circle-info" style="color:#475569; font-size:0.58rem; margin-right:4px; vertical-align:baseline; opacity:0.85;"></i>
-        <strong style="color:#94a3b8; font-weight:700;">NOTA:</strong> <span data-i18n="pricing_inflation_note">Todos los precios están expresados en pesos mexicanos (MXN) y están sujetos a ajuste anual por inflación en el mes de enero de cada año. Modelo transparente sin compras forzadas de libros de texto para los alumnos.</span>
+      <div class="pricing-inflation-footnote" style="max-width:960px; margin:-12px auto 32px auto; padding:4px 16px; text-align:center; font-size:0.68rem; line-height:1.6; color:#475569; letter-spacing:0.15px;">
+        <i class="fa-solid fa-circle-info" style="color:#475569; font-size:0.68rem; margin-right:4px; vertical-align:baseline;"></i>
+        <strong style="color:#0f172a; font-weight:700;">NOTA:</strong> <span data-i18n="pricing_inflation_note">Todos los precios están expresados en pesos mexicanos (MXN) y están sujetos a ajuste anual por inflación en el mes de enero de cada año. Modelo transparente sin compras forzadas de libros de texto para los alumnos.</span>
       </div>
 
       <!-- Direct Institutional Contact Hub & Contact Form -->
-      <div class="pricing-interactive-hub" style="margin-top:36px; padding:36px 28px; border-radius:24px; background:linear-gradient(135deg, rgba(15,23,42,0.92) 0%, rgba(30,41,59,0.85) 100%); border:1px solid rgba(56,189,248,0.25); box-shadow:0 16px 40px rgba(0,0,0,0.45); text-align:center;">
+      <div class="pricing-interactive-hub" style="margin-top:36px; padding:36px 28px; border-radius:24px; background:#f8fafc; border:1px solid rgba(15,23,42,0.1); box-shadow:0 12px 32px rgba(15,23,42,0.07); text-align:center;">
         <div style="max-width:760px; margin:0 auto;">
-          <h3 style="font-size:1.6rem; font-weight:800; color:#ffffff; margin:0 0 10px 0;">¿Deseas Coordinar una Demostración en Vivo para tu Institución?</h3>
-          <p style="font-size:0.92rem; color:#94a3b8; line-height:1.6; margin:0 0 24px 0;">
+          <h3 style="font-size:1.6rem; font-weight:800; color:#0f172a; margin:0 0 10px 0;">¿Deseas Coordinar una Demostración en Vivo para tu Institución?</h3>
+          <p style="font-size:0.92rem; color:#475569; line-height:1.6; margin:0 0 24px 0;">
             Te mostramos en una sesión ejecutiva de 15 minutos el portal en vivo, las 34 carreras y especialidades industriales, el entrelazado MCER y el panel docente para monitorear cohortes en tiempo real. Agenda directamente en Calendly o envíanos tus datos institucionales.
           </p>
           <div class="pricing-actions-bar" style="display:flex; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:28px;">
-            <a href="https://calendly.com/yepzhi/30min" target="_blank" rel="noopener noreferrer" class="btn-hub-calendly" id="btn-hub-calendly-link" style="display:inline-flex; align-items:center; gap:8px; padding:13px 24px; border-radius:12px; background:linear-gradient(135deg, #0b5cff, #004ee6); color:#ffffff; font-weight:800; text-decoration:none; box-shadow:0 6px 18px rgba(11,92,255,0.35);">
+            <a href="https://calendly.com/yepzhi/30min" target="_blank" rel="noopener noreferrer" class="btn-hub-calendly" id="btn-hub-calendly-link" style="display:inline-flex; align-items:center; gap:8px; padding:13px 24px; border-radius:12px; background:linear-gradient(135deg, #1d4ed8, #0369a1); color:#ffffff; font-weight:800; text-decoration:none; box-shadow:0 6px 18px rgba(29,78,216,0.28);">
               <i class="fa-solid fa-calendar-days"></i>
               <span data-i18n="btn_calendly">Agendar Reunión Rápida (Calendly)</span>
             </a>
-            <a href="#contact-institutional" class="btn-hub-form" style="display:inline-flex; align-items:center; gap:8px; padding:13px 24px; border-radius:12px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); color:#38bdf8; font-weight:800; text-decoration:none;">
+            <a href="#contact-institutional" class="btn-hub-form" style="display:inline-flex; align-items:center; gap:8px; padding:13px 24px; border-radius:12px; background:#e0f2fe; border:1px solid #7dd3fc; color:#0369a1; font-weight:800; text-decoration:none;">
               <i class="fa-solid fa-file-signature"></i>
               <span data-i18n="btn_contact_form">Formulario Institucional</span>
             </a>
-            <a href="mailto:alianzas@stemos.org?subject=Propuesta%20Institucional%20stemOS%20-%20Reuni%C3%B3n%20Informativa&amp;body=Hola,%20recibimos%20la%20propuesta%20institucional%20de%20stemOS.%20Nos%20gustar%C3%ADa%20coordinar%20una%20sesi%C3%B3n%20informativa." class="btn-hub-email" style="display:inline-flex; align-items:center; gap:8px; padding:13px 24px; border-radius:12px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.2); color:#f1f5f9; font-weight:700; text-decoration:none;">
+            <a href="mailto:alianzas@stemos.org?subject=Propuesta%20Institucional%20stemOS%20-%20Reuni%C3%B3n%20Informativa&amp;body=Hola,%20recibimos%20la%20propuesta%20institucional%20de%20stemOS.%20Nos%20gustar%C3%ADa%20coordinar%20una%20sesi%C3%B3n%20informativa." class="btn-hub-email" style="display:inline-flex; align-items:center; gap:8px; padding:13px 24px; border-radius:12px; background:#ffffff; border:1px solid #cbd5e1; color:#0f172a; font-weight:700; text-decoration:none;">
               <i class="fa-solid fa-envelope"></i>
               <span data-i18n="btn_email">Enviar Correo Oficial (alianzas@stemos.org)</span>
             </a>
@@ -3595,39 +3938,39 @@
         </div>
 
         <!-- Embedded Institutional Contact Form (#contact-institutional) -->
-        <div id="contact-institutional" style="max-width:760px; margin:16px auto 0 auto; text-align:left; background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.1); border-radius:18px; padding:28px 24px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:18px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:12px;">
+        <div id="contact-institutional" style="max-width:760px; margin:16px auto 0 auto; text-align:left; background:#ffffff; border:1px solid #cbd5e1; border-radius:18px; padding:28px 24px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:18px; border-bottom:1px solid #e2e8f0; padding-bottom:12px;">
             <div>
-              <h4 style="font-size:1.15rem; font-weight:800; color:#ffffff; margin:0 0 4px 0;"><i class="fa-solid fa-building-columns" style="color:#38bdf8; margin-right:8px;"></i> Formulario de Contacto Institucional</h4>
-              <p style="font-size:0.82rem; color:#94a3b8; margin:0;">Atención a Universidades Tecnológicas, Politécnicas, TecNM y Facultades de Ingeniería.</p>
+              <h4 style="font-size:1.15rem; font-weight:800; color:#0f172a; margin:0 0 4px 0;"><i class="fa-solid fa-building-columns" style="color:#0284c7; margin-right:8px;"></i> Formulario de Contacto Institucional</h4>
+              <p style="font-size:0.82rem; color:#475569; margin:0;">Atención a Universidades Tecnológicas, Politécnicas, TecNM y Facultades de Ingeniería.</p>
             </div>
-            <a href="https://calendly.com/yepzhi/30min" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem; font-weight:700; color:#38bdf8; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+            <a href="https://calendly.com/yepzhi/30min" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem; font-weight:700; color:#0369a1; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
               <i class="fa-solid fa-clock"></i> ¿Prefieres videollamada inmediata? Calendly ↗
             </a>
           </div>
 
           <form id="institutional-contact-form" onsubmit="handleInstitutionalFormSubmit(event)" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
             <div style="grid-column: span 1;">
-              <label style="display:block; font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Nombre y Cargo:</label>
-              <input type="text" id="inst-contact-name" required placeholder="Ej. Dra. Carmen Morales — Directora Académica" style="width:100%; box-sizing:border-box; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:11px 14px; color:#ffffff; font-family:inherit; font-size:0.9rem;">
+              <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Nombre y Cargo:</label>
+              <input type="text" id="inst-contact-name" required placeholder="Ej. Dra. Carmen Morales — Directora Académica" style="width:100%; box-sizing:border-box; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:11px 14px; color:#0f172a; font-family:inherit; font-size:0.9rem;">
             </div>
             <div style="grid-column: span 1;">
-              <label style="display:block; font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Institución / Universidad:</label>
-              <input type="text" id="inst-contact-university" required placeholder="Ej. Universidad Politécnica / Instituto Tecnológico" style="width:100%; box-sizing:border-box; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:11px 14px; color:#ffffff; font-family:inherit; font-size:0.9rem;">
-            </div>
-
-            <div style="grid-column: span 1;">
-              <label style="display:block; font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Correo Institucional:</label>
-              <input type="email" id="inst-contact-email" required placeholder="direccion@universidad.edu.mx" style="width:100%; box-sizing:border-box; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:11px 14px; color:#ffffff; font-family:inherit; font-size:0.9rem;">
-            </div>
-            <div style="grid-column: span 1;">
-              <label style="display:block; font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Teléfono Institucional / Móvil:</label>
-              <input type="tel" id="inst-contact-phone" required placeholder="Ej. +52 686 123 4567" style="width:100%; box-sizing:border-box; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:11px 14px; color:#ffffff; font-family:inherit; font-size:0.9rem;">
+              <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Institución / Universidad:</label>
+              <input type="text" id="inst-contact-university" required placeholder="Ej. Universidad Politécnica / Instituto Tecnológico" style="width:100%; box-sizing:border-box; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:11px 14px; color:#0f172a; font-family:inherit; font-size:0.9rem;">
             </div>
 
             <div style="grid-column: span 1;">
-              <label style="display:block; font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Esquema de Interés:</label>
-              <select id="inst-contact-plan" style="width:100%; box-sizing:border-box; background:#1e293b; border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:11px 14px; color:#ffffff; font-family:inherit; font-size:0.9rem;">
+              <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Correo Institucional:</label>
+              <input type="email" id="inst-contact-email" required placeholder="direccion@universidad.edu.mx" style="width:100%; box-sizing:border-box; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:11px 14px; color:#0f172a; font-family:inherit; font-size:0.9rem;">
+            </div>
+            <div style="grid-column: span 1;">
+              <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Teléfono Institucional / Móvil:</label>
+              <input type="tel" id="inst-contact-phone" required placeholder="Ej. +52 686 123 4567" style="width:100%; box-sizing:border-box; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:11px 14px; color:#0f172a; font-family:inherit; font-size:0.9rem;">
+            </div>
+
+            <div style="grid-column: span 1;">
+              <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Esquema de Interés:</label>
+              <select id="inst-contact-plan" style="width:100%; box-sizing:border-box; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:11px 14px; color:#0f172a; font-family:inherit; font-size:0.9rem;">
                 <option value="volumen" selected>Plan Institucional (Facturación directa a la Universidad: Anual o Cuatrimestral)</option>
                 <option value="piloto">Piloto Institucional (Evaluación Académica hasta 40 licencias)</option>
                 <option value="individual">Plan Individual (Modalidad alumnos pagan por su cuenta)</option>
@@ -3636,8 +3979,8 @@
               </select>
             </div>
             <div style="grid-column: span 1;">
-              <label style="display:block; font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Matrícula Estudiantil Estimada:</label>
-              <select id="inst-contact-students" style="width:100%; box-sizing:border-box; background:#1e293b; border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:11px 14px; color:#ffffff; font-family:inherit; font-size:0.9rem;">
+              <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Matrícula Estudiantil Estimada:</label>
+              <select id="inst-contact-students" style="width:100%; box-sizing:border-box; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:11px 14px; color:#0f172a; font-family:inherit; font-size:0.9rem;">
                 <option value="40">Grupo Piloto: hasta 40 licencias</option>
                 <option value="100">Matrícula 100 a 499 alumnos</option>
                 <option value="500">Matrícula desde 500 alumnos</option>
@@ -3652,22 +3995,22 @@
             </div>
 
             <div style="grid-column: span 2;">
-              <label style="display:block; font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:4px;">Mensaje o Requerimientos Específicos:</label>
-              <textarea id="inst-contact-message" rows="3" placeholder="Indícanos las carreras de ingeniería prioritarias, fechas de inicio de cuatrimestre o dudas sobre el servidor local Mini PC Campus LAN..." style="width:100%; box-sizing:border-box; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:11px 14px; color:#ffffff; font-family:inherit; font-size:0.9rem; resize:vertical;"></textarea>
+              <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Mensaje o Requerimientos Específicos:</label>
+              <textarea id="inst-contact-message" rows="3" placeholder="Indícanos las carreras de ingeniería prioritarias, fechas de inicio de cuatrimestre o dudas sobre el servidor local Mini PC Campus LAN..." style="width:100%; box-sizing:border-box; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:11px 14px; color:#0f172a; font-family:inherit; font-size:0.9rem; resize:vertical;"></textarea>
             </div>
 
             <div style="grid-column: span 2; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:6px;">
-              <button type="submit" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; border:none; border-radius:12px; padding:13px 28px; font-weight:800; font-size:0.95rem; cursor:pointer; box-shadow:0 6px 18px rgba(2,132,199,0.35); font-family:inherit; display:inline-flex; align-items:center; gap:8px;">
+              <button type="submit" style="background:linear-gradient(135deg, #1d4ed8 0%, #0369a1 100%); color:#ffffff; border:none; border-radius:12px; padding:13px 28px; font-weight:800; font-size:0.95rem; cursor:pointer; box-shadow:0 6px 18px rgba(29,78,216,0.28); font-family:inherit; display:inline-flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-paper-plane"></i> Enviar Solicitud Institucional
               </button>
-              <span style="font-size:0.78rem; color:#94a3b8;"><i class="fa-solid fa-shield-halved" style="color:#10b981;"></i> Sin costo para los estudiantes &bull; Facturación CFDI Institucional</span>
+              <span style="font-size:0.78rem; color:#475569;"><i class="fa-solid fa-shield-halved" style="color:#059669;"></i> Sin costo para los estudiantes &bull; Facturación CFDI Institucional</span>
             </div>
           </form>
 
-          <div id="inst-contact-success" style="display:none; text-align:center; padding:24px 20px; background:rgba(16,185,129,0.12); border:1.5px solid rgba(16,185,129,0.35); border-radius:14px; margin-top:16px; color:#34d399;">
+          <div id="inst-contact-success" style="display:none; text-align:center; padding:24px 20px; background:#ecfdf5; border:1.5px solid #a7f3d0; border-radius:14px; margin-top:16px; color:#065f46;">
             <i class="fa-solid fa-circle-check" style="font-size:2rem; margin-bottom:8px; display:block;"></i>
             <strong style="font-size:1.05rem; display:block; margin-bottom:4px;">¡Solicitud Institucional Recibida con Éxito!</strong>
-            <p style="margin:0; font-size:0.88rem; color:#cbd5e1; line-height:1.5;">Un director de vinculación técnica de stemOS se comunicará con tu institución a la brevedad para enviar la cotización formal y coordinar la sesión demostrativa.</p>
+            <p style="margin:0; font-size:0.88rem; color:#334155; line-height:1.5;">Un director de vinculación técnica de stemOS se comunicará con tu institución a la brevedad para enviar la cotización formal y coordinar la sesión demostrativa.</p>
           </div>
         </div>
       </div>
@@ -3676,9 +4019,7 @@
   </section>
 
   <!-- ── FOUNDATIONAL PRE-STAGE: JÓVENES STEM SISTER PLATFORM ── -->
-  <section class="stemos-jovenesstem-bridge-section" id="prior-stage-jovenesstem" style="background:radial-gradient(circle at 50% 10%, rgba(14,165,233,0.12) 0%, rgba(3,7,18,0.98) 75%); border-top:1px solid rgba(56,189,248,0.22); border-bottom:1px solid rgba(255,255,255,0.06); padding:64px 24px; position:relative; overflow:hidden;">
-    <div style="position:absolute; top:20%; left:50%; transform:translateX(-50%); width:650px; height:320px; background:radial-gradient(circle, rgba(14,165,233,0.14) 0%, rgba(16,185,129,0.08) 50%, transparent 75%); filter:blur(60px); pointer-events:none;"></div>
-    
+  <section class="stemos-jovenesstem-bridge-section" id="prior-stage-jovenesstem" style="background:#f8fafc; border-top:1px solid rgba(15,23,42,0.08); border-bottom:1px solid rgba(15,23,42,0.08); padding:64px 24px; position:relative; overflow:hidden;">
     <div style="max-width:1160px; margin:0 auto; position:relative; z-index:2;">
       <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:38px;">
         <!-- Centered Original Hero Brand from JSweb -->
@@ -3690,43 +4031,43 @@
           </a>
         </div>
 
-        <h2 style="font-size:clamp(1.5rem, 3vw, 2.2rem); font-weight:800; color:#ffffff; font-family:'Outfit', sans-serif; letter-spacing:-0.02em; margin:0 0 12px; line-height:1.25;" data-i18n="jsbridge_title">
+        <h2 style="font-size:clamp(1.5rem, 3vw, 2.2rem); font-weight:800; color:#0f172a; font-family:'Outfit', sans-serif; letter-spacing:-0.02em; margin:0 0 12px; line-height:1.25;" data-i18n="jsbridge_title">
           Starting Out in STEM? Build Your Foundations with Jóvenes STEM®
         </h2>
-        <p style="font-size:1.05rem; color:#94a3b8; max-width:760px; line-height:1.65; margin:0 auto;" data-i18n="jsbridge_desc">
+        <p style="font-size:1.05rem; color:#475569; max-width:760px; line-height:1.65; margin:0 auto;" data-i18n="jsbridge_desc">
           Before taking on stemOS 60h technical English tracks, build your foundations in science, programming logic, and elementary technical English on our free open-access sister platform.
         </p>
       </div>
 
       <!-- 3 Value Columns Card Grid -->
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:22px; margin-bottom:34px;">
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:26px 24px; backdrop-filter:blur(14px);">
-          <div style="width:44px; height:44px; border-radius:12px; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.3); display:flex; align-items:center; justify-content:center; color:#38bdf8; font-size:1.25rem; margin-bottom:16px;">
+        <div style="background:#ffffff; border:1px solid rgba(15,23,42,0.09); border-radius:20px; padding:26px 24px; box-shadow:0 4px 20px -6px rgba(15,23,42,0.08);">
+          <div style="width:44px; height:44px; border-radius:12px; background:#e0f2fe; border:1px solid #bae6fd; display:flex; align-items:center; justify-content:center; color:#0284c7; font-size:1.25rem; margin-bottom:16px;">
             <i class="fa-solid fa-atom"></i>
           </div>
-          <h3 style="color:#ffffff; font-size:1.1rem; font-weight:800; margin:0 0 8px;" data-i18n="jsbridge_card1_title">226 Free Interactive Modules</h3>
-          <p style="color:#94a3b8; font-size:0.88rem; line-height:1.6; margin:0;" data-i18n="jsbridge_card1_desc">Physics, robotics, coding, logic, and cybersecurity with zero cost or barriers for high school and university students.</p>
+          <h3 style="color:#0f172a; font-size:1.1rem; font-weight:800; margin:0 0 8px;" data-i18n="jsbridge_card1_title">226 Free Interactive Modules</h3>
+          <p style="color:#475569; font-size:0.88rem; line-height:1.6; margin:0;" data-i18n="jsbridge_card1_desc">Physics, robotics, coding, logic, and cybersecurity with zero cost or barriers for high school and university students.</p>
         </div>
 
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:26px 24px; backdrop-filter:blur(14px);">
-          <div style="width:44px; height:44px; border-radius:12px; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); display:flex; align-items:center; justify-content:center; color:#34d399; font-size:1.25rem; margin-bottom:16px;">
+        <div style="background:#ffffff; border:1px solid rgba(15,23,42,0.09); border-radius:20px; padding:26px 24px; box-shadow:0 4px 20px -6px rgba(15,23,42,0.08);">
+          <div style="width:44px; height:44px; border-radius:12px; background:#dcfce7; border:1px solid #a7f3d0; display:flex; align-items:center; justify-content:center; color:#059669; font-size:1.25rem; margin-bottom:16px;">
             <i class="fa-solid fa-language"></i>
           </div>
-          <h3 style="color:#ffffff; font-size:1.1rem; font-weight:800; margin:0 0 8px;" data-i18n="jsbridge_card2_title">Elementary Technical English</h3>
-          <p style="color:#94a3b8; font-size:0.88rem; line-height:1.6; margin:0;" data-i18n="jsbridge_card2_desc">Bilingual readings and core vocabulary drills to build familiarity with scientific terms before advanced B1/B2 immersion.</p>
+          <h3 style="color:#0f172a; font-size:1.1rem; font-weight:800; margin:0 0 8px;" data-i18n="jsbridge_card2_title">Elementary Technical English</h3>
+          <p style="color:#475569; font-size:0.88rem; line-height:1.6; margin:0;" data-i18n="jsbridge_card2_desc">Bilingual readings and core vocabulary drills to build familiarity with scientific terms before advanced B1/B2 immersion.</p>
         </div>
 
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:26px 24px; backdrop-filter:blur(14px);">
-          <div style="width:44px; height:44px; border-radius:12px; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); display:flex; align-items:center; justify-content:center; color:#fbbf24; font-size:1.25rem; margin-bottom:16px;">
+        <div style="background:#ffffff; border:1px solid rgba(15,23,42,0.09); border-radius:20px; padding:26px 24px; box-shadow:0 4px 20px -6px rgba(15,23,42,0.08);">
+          <div style="width:44px; height:44px; border-radius:12px; background:#fef3c7; border:1px solid #fde68a; display:flex; align-items:center; justify-content:center; color:#b45309; font-size:1.25rem; margin-bottom:16px;">
             <i class="fa-solid fa-route"></i>
           </div>
-          <h3 style="color:#ffffff; font-size:1.1rem; font-weight:800; margin:0 0 8px;" data-i18n="jsbridge_card3_title">Curricular Bridge Connector</h3>
-          <p style="color:#94a3b8; font-size:0.88rem; line-height:1.6; margin:0;" data-i18n="jsbridge_card3_desc">Complete foundational modules on Jóvenes STEM and arrive better prepared to excel on the stemOS platform.</p>
+          <h3 style="color:#0f172a; font-size:1.1rem; font-weight:800; margin:0 0 8px;" data-i18n="jsbridge_card3_title">Curricular Bridge Connector</h3>
+          <p style="color:#475569; font-size:0.88rem; line-height:1.6; margin:0;" data-i18n="jsbridge_card3_desc">Complete foundational modules on Jóvenes STEM and arrive better prepared to excel on the stemOS platform.</p>
         </div>
       </div>
 
       <!-- Action Card Banner -->
-      <div style="background:radial-gradient(ellipse at 80% 50%, rgba(14,165,233,0.15), rgba(15,23,42,0.85) 70%); border:1px solid rgba(56,189,248,0.3); border-radius:24px; padding:28px 32px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; box-shadow:0 15px 40px -10px rgba(0,0,0,0.5);">
+      <div style="background:linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%); border:1px solid #bae6fd; border-radius:24px; padding:28px 32px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; box-shadow:0 12px 32px -12px rgba(2,132,199,0.16);">
         <div style="max-width:620px;">
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
             <a href="https://jovenesstem.com/" target="_blank" rel="noopener" style="text-decoration:none;">
@@ -3734,14 +4075,14 @@
                 <span class="jsweb-brand-jovenes">jóvenes</span><span class="jsweb-brand-stem">STEM</span><sup class="jsweb-brand-reg">&reg;</sup>
               </span>
             </a>
-            <span style="background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(16,185,129,0.35); font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:6px;">100% FREE</span>
+            <span style="background:#dcfce7; color:#166534; border:1px solid #86efac; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:6px;">100% FREE</span>
           </div>
-          <p style="color:#cbd5e1; font-size:0.92rem; margin:0; line-height:1.5;" data-i18n="jsbridge_action_desc">
+          <p style="color:#334155; font-size:0.92rem; margin:0; line-height:1.5;" data-i18n="jsbridge_action_desc">
             Start today at no cost. Practice with AI Socratic tutoring, earn 6 chapter certificates + 1 final certificate, and prepare for high-precision industrial engineering.
           </p>
         </div>
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-          <a href="https://jovenesstem.com/" target="_blank" rel="noopener" class="btn-signup-nav-primary" style="display:inline-flex; align-items:center; gap:8px; padding:12px 24px; border-radius:12px; font-weight:800; font-size:0.95rem; text-decoration:none; background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; box-shadow:0 8px 20px rgba(2,132,199,0.35);">
+          <a href="https://jovenesstem.com/" target="_blank" rel="noopener" class="btn-signup-nav-primary" style="display:inline-flex; align-items:center; gap:8px; padding:12px 24px; border-radius:12px; font-weight:800; font-size:0.95rem; text-decoration:none; background:linear-gradient(135deg, #1d4ed8 0%, #0369a1 100%); color:#ffffff; box-shadow:0 8px 20px rgba(29,78,216,0.28);">
             <span data-i18n="jsbridge_btn">Explore jóvenesSTEM® Free</span>
             <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.8rem;"></i>
           </a>
@@ -3787,7 +4128,7 @@
       <div class="footer-brand-col">
         <div class="footer-logo" style="display:flex; align-items:center; gap:10px;">
           <span class="footer-brand-name" style="font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em;"><span class="brand-stem">stem</span><span class="brand-os">OS</span></span>
-          <span class="stemos-version-badge" id="stemos-version-btn" onclick="openVersionDiagnosticsModal()" title="stemOS LXP Core Engine v1.1.7 — Click for System Health" style="font-size:0.75rem; font-family:'JetBrains Mono',monospace; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); padding:2px 8px; border-radius:6px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#22c55e;"></span>v1.1.7</span>
+          <span class="stemos-version-badge" id="stemos-version-btn" onclick="openVersionDiagnosticsModal()" title="stemOS LXP Core Engine v1.1.7 — Click for System Health" style="font-size:0.75rem; font-family:'JetBrains Mono',monospace; color:#0369a1; background:#e0f2fe; border:1px solid #bae6fd; padding:2px 8px; border-radius:6px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#16a34a;"></span>v1.1.7</span>
         </div>
         <p class="footer-desc" data-i18n="footer_brand_desc">Advanced English for Specific Purposes (ESP) platform built for semiconductor manufacturing, electromobility, aerospace, and high-precision strategic technologies.</p>
         <div class="footer-standards-chips">
@@ -3824,9 +4165,9 @@
         <span data-i18n="footer_copy">© 2026 stemOS • All rights reserved.</span>
       </div>
       <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-        <a href="/privacy" style="color:#94a3b8; text-decoration:none; font-size:0.82rem; transition:color 0.2s;" onmouseenter="this.style.color='#38bdf8'" onmouseleave="this.style.color='#94a3b8'" data-i18n="footer_privacy">Privacy Policy</a>
+        <a href="/privacy" style="color:#475569; text-decoration:none; font-size:0.82rem; font-weight:600; transition:color 0.2s;" onmouseenter="this.style.color='#0284c7'" onmouseleave="this.style.color='#475569'" data-i18n="footer_privacy">Privacy Policy</a>
         <span style="color:#475569;">•</span>
-        <a href="/terms" style="color:#94a3b8; text-decoration:none; font-size:0.82rem; transition:color 0.2s;" onmouseenter="this.style.color='#38bdf8'" onmouseleave="this.style.color='#94a3b8'" data-i18n="footer_terms">Terms of Service</a>
+        <a href="/terms" style="color:#475569; text-decoration:none; font-size:0.82rem; font-weight:600; transition:color 0.2s;" onmouseenter="this.style.color='#0284c7'" onmouseleave="this.style.color='#475569'" data-i18n="footer_terms">Terms of Service</a>
       </div>
     </div>
   </footer>
@@ -4600,7 +4941,7 @@
         std_stat4_lbl: 'Operational Plant Integration Time',
         nav_powersheets: 'Power Sheets',
         diff_badge: '<i class="fa-solid fa-compass-drafting" aria-hidden="true"></i> CEFR COMPANION VOLUME 2020 &bull; PROSODY &amp; STEM ESP',
-        diff_title: 'Why stemOS <span style="background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 55%, #58cc02 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Is Not Another Generic English App</span>',
+        diff_title: 'Why stemOS <span style="background: linear-gradient(135deg, #0369a1 0%, #047857 55%, #15803d 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Is Not Another Generic English App</span>',
         diff_subtitle: 'Today a STEM professional has to combine three separate tools (a CEFR app, a pronunciation trainer, and a technical course). <strong>stemOS unifies a CEFR 2020-aligned curriculum (A1–C2), STEM technical English, and native prosody training</strong> in one hybrid ecosystem.',
         diff_p1_title: 'STEM English &amp; Mediation From Day 1',
         diff_p1_desc: '84 modular classes (A1–C2, 240 core hours) + 34 specialized engineering tracks (Semiconductors, IT, Mechatronics, Manufacturing, Energy). Practice defending metrics, executive emails, and 8D reports in <strong>atWork Lab</strong>—not generic tourist phrases.',
@@ -4639,7 +4980,7 @@
         diff_transparency: '<i class="fa-solid fa-circle-info" style="color:#38bdf8; margin-right:6px;" aria-hidden="true"></i><strong>Academic Transparency:</strong> Curriculum designed with pedagogical alignment to the Common European Framework of Reference (<em>CEFR Companion Volume 2020</em>) and the EAQUALS–British Council Core Inventory. Certificates document practice hours and mastery evaluated within stemOS.',
         diff_cta_btn: '<i class="fa-solid fa-rocket" aria-hidden="true"></i> <span>Explore Interactive Platform</span>',
         ps_sec_badge: '<i class="fa-solid fa-print" aria-hidden="true"></i> 1 SHEET PER DAY PER CLASS &bull; ALWAYS SOMETHING TO REINFORCE',
-        ps_sec_title: 'Power Sheets: Every Class Ends With a <span style="background: linear-gradient(135deg, #58cc02 0%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">1-Page Printable Study Sheet</span>',
+        ps_sec_title: 'Power Sheets: Every Class Ends With a <span style="background: linear-gradient(135deg, #15803d 0%, #0369a1 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">1-Page Printable Study Sheet</span>',
         ps_sec_subtitle: 'Digital practice is only half the journey. Every 50-minute class (MCER A1–C2 and all 34 ESP tracks) unlocks a rich, ready-to-print 1-page Power Sheet packed with visual grammar formulas, key vocabulary with pronunciation stress, modeled dialogues, and take-home exercises so your students always have physical material to reinforce what they learned that day.',
         ps_f1_title: 'Visual Grammar Blueprint &amp; L1→L2 Traps',
         ps_f1_desc: 'Color-coded syntax formulas, Golden Rules in Spanish, and clear false-cognate warnings so students grasp every structure at a glance.',
@@ -4677,7 +5018,7 @@
         cat_preview_desc: 'Each student accesses technical labs (Output Lab 8D, SM-2 Spaced Repetition, STAR Interview, Incident War Room, SCADA Digital Twin) integrated directly within their assigned track or via the specialized labs tab.',
         cat_preview_btn: '<i class="fa-solid fa-arrow-up-right-from-square"></i> <span>Open 34 Tracks &amp; Simulators Tab</span>',
         badge_cx_journey: '<i class="fa-solid fa-route"></i> STUDENT EXPERIENCE &bull; 4 STEPS TO GLOBAL EMPLOYABILITY',
-        title_cx_journey: 'From Day Zero to Certified Bilingual Engineer in 4 Steps: <br><span style="background: linear-gradient(135deg, #38bdf8 0%, #10b981 50%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">The stemOS Customer Experience (CX)</span>',
+        title_cx_journey: 'From Day Zero to Certified Bilingual Engineer in 4 Steps: <br><span style="background: linear-gradient(135deg, #0369a1 0%, #047857 50%, #4338ca 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">The stemOS Customer Experience (CX)</span>',
         subtitle_cx_journey: 'A frictionless pedagogical journey interleaving CEFR leveling with career-specific technical specialization, culminating in verifiable credentials and direct employability in the nearshoring industry.',
         cx_step1_badge: 'STEP 01 &bull; ZERO-FRICTION ACCESS',
         cx_step1_title: '1. One-Click Sign-Up with Google',
@@ -4703,7 +5044,7 @@
         cx_banner_desc: 'Designed to help Mexican engineering students and universities support foreign-language graduation requirements (CEFR A1–B2) and accelerate employability in multinational Tier-1 operations.',
         cx_btn_placement: '<i class="fa-solid fa-vial"></i> Take Placement Test',
         cx_btn_google: '<i class="fa-brands fa-google"></i> Sign in with Google',
-        pricing_title: 'Industry ESP Higher Education Investment, <br><span style="background: linear-gradient(135deg, #10b981 0%, #38bdf8 50%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Direct University Invoice or Student Direct Payment</span>',
+        pricing_title: 'Industry ESP Higher Education Investment, <br><span style="background: linear-gradient(135deg, #0369a1 0%, #047857 50%, #4338ca 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Direct University Invoice or Student Direct Payment</span>',
         pricing_subtitle: 'Direct institutional invoicing (1 annual invoice or 1 per 4-month term with zero cost for students), or direct individual payment where students pay on their own.',
         pricing_inflation_note: 'All prices are quoted in Mexican Pesos (MXN) and are subject to annual inflation adjustment in January of each year. Transparent model with zero forced textbook purchases for students.',
         memo_quote: '&ldquo;<strong>stemOS Institutional Model.</strong> Engineered for engineering faculties and technological universities (institutional coverage with 24/7 unlimited access and zero mandatory textbook purchases). A single invoice for the University and zero direct student fee.<br><br>All institutional plans include full on-campus and remote access for the entire student body and a real-time faculty dashboard for coordinators and English professors.&rdquo;',
@@ -4930,7 +5271,7 @@
         std_stat4_lbl: 'Tiempo de Integración Operativa en Planta',
         nav_powersheets: 'Power Sheets',
         diff_badge: '<i class="fa-solid fa-compass-drafting" aria-hidden="true"></i> CEFR COMPANION VOLUME 2020 &bull; PROSODIA &amp; STEM ESP',
-        diff_title: '¿Por qué stemOS <span style="background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 55%, #58cc02 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">no es otra app de inglés genérico?</span>',
+        diff_title: '¿Por qué stemOS <span style="background: linear-gradient(135deg, #0369a1 0%, #047857 55%, #15803d 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">no es otra app de inglés genérico?</span>',
         diff_subtitle: 'Hoy un profesional STEM tendría que combinar tres herramientas distintas (una app CEFR, un entrenador de pronunciación y un curso técnico). <strong>stemOS unifica currículo alineado al CEFR 2020 (A1–C2), inglés técnico STEM y entrenamiento de prosodia nativa</strong> en un solo ecosistema híbrido.',
         diff_p1_title: 'Inglés STEM &amp; Mediación desde el Día 1',
         diff_p1_desc: '84 clases modulares (A1–C2, 240 h troncales) + 34 rutas técnicas (Semiconductores, TI, Mecatrónica, Manufactura, Energía). Practicas defender métricas, redactar correos ejecutivos y reportes 8D en <strong>atWork Lab</strong>, no frases de turismo.',
@@ -4969,7 +5310,7 @@
         diff_transparency: '<i class="fa-solid fa-circle-info" style="color:#38bdf8; margin-right:6px;" aria-hidden="true"></i><strong>Transparencia Académica:</strong> Currículo diseñado con alineación pedagógica al Marco Común Europeo de Referencia (<em>CEFR Companion Volume 2020</em>) y al inventario EAQUALS–British Council. Las constancias emitidas acreditan horas de práctica y dominio evaluado dentro de la plataforma stemOS.',
         diff_cta_btn: '<i class="fa-solid fa-rocket" aria-hidden="true"></i> <span>Explorar Plataforma Interactiva</span>',
         ps_sec_badge: '<i class="fa-solid fa-print" aria-hidden="true"></i> 1 HOJA POR DÍA POR CLASE &bull; MATERIAL IMPRESO DE REFUERZO',
-        ps_sec_title: 'Power Sheets: Cada Clase Incluye Su <span style="background: linear-gradient(135deg, #58cc02 0%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Hoja Imprimible de 1 Página</span>',
+        ps_sec_title: 'Power Sheets: Cada Clase Incluye Su <span style="background: linear-gradient(135deg, #15803d 0%, #0369a1 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Hoja Imprimible de 1 Página</span>',
         ps_sec_subtitle: 'La práctica digital no basta: el alumno siempre debe llevarse material físico para reforzar lo aprendido. Cada clase modular de 50 minutos (MCER A1–C2 y los 34 tracks ESP) genera un Power Sheet listo para imprimir de 1 sola hoja con fórmula visual, vocabulario clave, diálogo modelado y ejercicios de repaso en casa.',
         ps_f1_title: 'Fórmula Gramatical Visual y Alertas L1→L2',
         ps_f1_desc: 'Bloques sintácticos inductivos, Regla de Oro en español y advertencias contra falsos cognados para comprender la estructura en segundos.',
@@ -5007,7 +5348,7 @@
         cat_preview_desc: 'Cada alumno accede a sus laboratorios técnicos (Output Lab 8D, SM-2 Spaced Repetition, STAR Interview, War Room de Incidentes, SCADA Digital Twin) integrados directamente dentro de su track asignado o en la pestaña especializada de laboratorios.',
         cat_preview_btn: '<i class="fa-solid fa-arrow-up-right-from-square"></i> <span>Abrir Pestaña de 34 Tracks &amp; Simuladores</span>',
         badge_cx_journey: '<i class="fa-solid fa-route"></i> EXPERIENCIA DEL ALUMNO &bull; 4 PASOS HACIA EL EMPLEO GLOBAL',
-        title_cx_journey: 'De Cero a Ingeniero Bilingüe Certificado en 4 Pasos: <br><span style="background: linear-gradient(135deg, #38bdf8 0%, #10b981 50%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">El Customer Experience (CX) de stemOS</span>',
+        title_cx_journey: 'De Cero a Ingeniero Bilingüe Certificado en 4 Pasos: <br><span style="background: linear-gradient(135deg, #0369a1 0%, #047857 50%, #4338ca 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">El Customer Experience (CX) de stemOS</span>',
         subtitle_cx_journey: 'Un recorrido pedagógico sin fricción que entrelaza la nivelación MCER con la especialización técnica de tu carrera, culminando en certificaciones verificables y empleabilidad directa en la industria de nearshoring.',
         cx_step1_badge: 'PASO 01 &bull; ACCESO CERO FRICCIÓN',
         cx_step1_title: '1. Registro en 1 Clic con Google',
@@ -5033,7 +5374,7 @@
         cx_banner_desc: 'Diseñado para apoyar a estudiantes y universidades mexicanas en el fortalecimiento del requisito de egreso de lengua extranjera (MCER A1–B2), impulsando la empleabilidad en empresas transnacionales.',
         cx_btn_placement: '<i class="fa-solid fa-vial"></i> Iniciar Placement Test',
         cx_btn_google: '<i class="fa-brands fa-google"></i> Continuar con Google',
-        pricing_title: 'Inversión Institucional para Educación Superior, <br><span style="background: linear-gradient(135deg, #10b981 0%, #38bdf8 50%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Factura Directa a la Universidad o Pago por Alumno</span>',
+        pricing_title: 'Inversión Institucional para Educación Superior, <br><span style="background: linear-gradient(135deg, #0369a1 0%, #047857 50%, #4338ca 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Factura Directa a la Universidad o Pago por Alumno</span>',
         pricing_subtitle: 'Facturación directa a la institución (1 factura anual o 1 cada cuatrimestre con cero costo para los alumnos), o bien modalidad donde los alumnos pagan por su cuenta individualmente.',
         pricing_inflation_note: 'Todos los precios están expresados en pesos mexicanos (MXN) y están sujetos a ajuste anual por inflación en el mes de enero de cada año. Modelo transparente sin compras forzadas de libros de texto para los alumnos.',
         memo_quote: '&ldquo;<strong>Modelo Institucional stemOS.</strong> Diseñado para facultades de ingeniería y universidades tecnológicas (cobertura institucional de hasta 2,000 estudiantes con acceso ilimitado 24/7 y cero compra obligatoria de libros de texto). Una sola factura para la Universidad y cero costo directo para los alumnos.<br><br>Todos los planes institucionales incluyen acceso total en campus y remoto para hasta 2,000 estudiantes y un panel docente en tiempo real para coordinadores y profesores de inglés.&rdquo;',
@@ -5387,8 +5728,8 @@
           const band = score === 3 ? 'B1–B2 (Intermedio / Avanzado)' : (score === 2 ? 'A2–B1 (Plataforma / Umbral)' : 'A1–A2 (Inicial / Base)');
           stage.innerHTML = `
             <div style="display:flex; flex-direction:column; gap:14px;">
-              <div style="font-size:1.35rem; font-weight:900; color:#34d399;">${score}/3 ${es ? 'aciertos' : 'correct'} · ${es ? 'Ruta sugerida:' : 'Suggested path:'} ${band}</div>
-              <p style="margin:0; color:#cbd5e1; font-size:0.92rem; line-height:1.5;">
+              <div style="font-size:1.35rem; font-weight:900; color:#047857;">${score}/3 ${es ? 'aciertos' : 'correct'} · ${es ? 'Ruta sugerida:' : 'Suggested path:'} ${band}</div>
+              <p style="margin:0; color:#334155; font-size:0.92rem; line-height:1.5;">
                 ${es
                   ? 'Ya probaste la combinación única de inglés MCER + audio real + ingeniería aplicada. Da el siguiente paso con el Placement Test completo o crea tu cuenta gratis.'
                   : 'You just experienced CEFR English + real plant audio + industrial ESP. Take the full Placement Test for a verifiable certificate or create your free account.'}
@@ -5401,7 +5742,7 @@
                 <a href="/register.html" class="stemos-demo60-btn-ghost">
                   <span>${es ? 'Crear cuenta gratis' : 'Create Free Account'}</span>
                 </a>
-                <button type="button" id="btn-demo60-reset" class="stemos-demo60-btn-ghost" style="border-color:transparent; color:#94a3b8;">
+                <button type="button" id="btn-demo60-reset" class="stemos-demo60-btn-ghost" style="border-color:transparent; color:#475569;">
                   <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                   <span>${es ? 'Repetir demo' : 'Restart demo'}</span>
                 </button>
@@ -5424,13 +5765,13 @@
               <i class="fa-solid fa-play" aria-hidden="true"></i>
               <span>${es ? 'Escuchar aviso de planta (1x)' : 'Play plant announcement (1x)'}</span>
             </button>
-            <span style="font-size:0.78rem; color:#94a3b8;">Audio neuronal real &middot; pt-l02.mp3</span>
+            <span style="font-size:0.78rem; color:#0369a1; font-weight:600;">Audio neuronal real &middot; pt-l02.mp3</span>
           </div>
         ` : '';
 
         const optsHtml = item.options.map((o, idx) => `
           <button type="button" class="stemos-demo60-opt" data-demo-opt="${idx}">
-            <span style="font-family:'JetBrains Mono',monospace; color:#38bdf8;">${String.fromCharCode(65 + idx)})</span>
+            <span style="font-family:'JetBrains Mono',monospace; color:#0369a1;">${String.fromCharCode(65 + idx)})</span>
             <span>${es ? o.text : (o.textEn || o.text)}</span>
           </button>
         `).join('');
@@ -5472,7 +5813,7 @@
             });
 
             if (fb) {
-              fb.style.color = (chosen && chosen.correct) ? '#6ee7b7' : '#fca5a5';
+              fb.style.color = (chosen && chosen.correct) ? '#047857' : '#b91c1c';
               fb.textContent = es ? item.explainEs : item.explainEn;
             }
             if (nextBtn) nextBtn.style.display = 'inline-flex';
