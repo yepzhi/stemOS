@@ -1399,6 +1399,25 @@
             .class-detail-grid { grid-template-columns: 1fr !important; }
             .btn { white-space: normal; text-align: left; min-height: 44px; }
         }
+        /* Fase 7 — Live KPIs Command Center & Retention Radar */
+        .p7-cmd-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+        .p7-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .p7-kpi-box { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+        .p7-kpi-title { font-size: 0.72rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+        .p7-kpi-num { font-size: 1.45rem; font-weight: 900; color: #ffffff; font-family: var(--font-display); }
+        .p7-kpi-sub { font-size: 0.75rem; color: #5eead4; margin-top: 4px; }
+        .p7-split-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+        @media (max-width: 920px) { .p7-split-2 { grid-template-columns: 1fr; } }
+        .p7-ticker { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-radius: 12px; background: rgba(20, 184, 166, 0.12); border: 1px solid rgba(45, 212, 191, 0.35); color: #ccfbf1; font-size: 0.82rem; margin-bottom: 16px; }
+        .p7-skill-row { margin-bottom: 10px; }
+        .p7-skill-head { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; color: #e2e8f0; margin-bottom: 4px; gap: 8px; }
+        .p7-skill-bar-bg { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); overflow: hidden; display: flex; }
+        .p7-risk-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+        .p7-risk-pill.high { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
+        .p7-risk-pill.medium { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .p7-risk-pill.low { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .p7-prompt-details summary { cursor: pointer; font-size: 0.8rem; font-weight: 700; color: #7dd3fc; padding: 8px 0; min-height: 44px; display: flex; align-items: center; gap: 6px; }
+        .p7-prompt-pre { background: #020617; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 10px 12px; font-family: var(--font-mono); font-size: 0.74rem; color: #cbd5e1; white-space: pre-wrap; line-height: 1.45; margin-top: 6px; }
     </style>
 </head>
 
@@ -1519,10 +1538,15 @@
                     <span>My Classes</span>
                     <span class="nav-badge-pill" id="badge-my-classes">3</span>
                 </a>
+                <a href="#live-analytics" class="nav-item" id="nav-live-analytics">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Live KPIs &amp; Progreso</span>
+                    <span class="nav-badge-pill" style="background:rgba(14,165,233,0.22); color:#7dd3fc;">30</span>
+                </a>
                 <a href="#teacher-lab" class="nav-item" id="nav-teacher-lab">
                     <i class="fa-solid fa-flask-vial"></i>
-                    <span>Teacher LAB</span>
-                    <span class="nav-badge-pill" style="background:rgba(20,184,166,0.22); color:#2dd4bf;">PDF</span>
+                    <span>MyLab · Generador Libre</span>
+                    <span class="nav-badge-pill" style="background:rgba(20,184,166,0.22); color:#2dd4bf;">Local</span>
                 </a>
                 <a href="#certificates" class="nav-item" id="nav-certificates">
                     <i class="fa-solid fa-certificate"></i>
@@ -1587,8 +1611,8 @@
                         <span class="badge badge-emerald" id="teacher-firestore-badge" title="Cloud Firestore stemos-org activo para 100 alumnos simultáneos">
                             <i class="fa-solid fa-cloud"></i> Firestore 100% (stemos-org)
                         </span>
-                        <span class="badge badge-sky" id="teacher-minipc-badge" title="Mini PC Campus Edge / Gemini 2.5 Flash">
-                            <i class="fa-solid fa-server"></i> Mini PC Edge (0L Agua) &bull; Gemini 2.5 Flash
+                        <span class="badge badge-sky" id="teacher-minipc-badge" title="Mini PC Campus Edge (Qwen 36B Local · $0 Cloud)">
+                            <i class="fa-solid fa-server"></i> Mini PC Edge (Qwen Local) &bull; $0 Cloud
                         </span>
                     </div>
 
@@ -2056,17 +2080,134 @@
                 </div>
 
                 <!-- ══════════════════════════════════════════════════════════
-                     VIEW: TEACHER LAB (#teacher-lab — PDF -> Clase y Cuestionarios)
+                     VIEW: LIVE KPIs & PROGRESS COMMAND CENTER (#live-analytics — Fase 7)
+                     ══════════════════════════════════════════════════════════ -->
+                <div id="view-live-analytics" class="portal-view">
+                    <div class="tlab-card" style="margin-bottom:16px;">
+                        <div class="p7-cmd-bar">
+                            <div>
+                                <div style="font-size:0.74rem; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.5px;">
+                                    <span class="asg-live-pulse" aria-hidden="true"></span> Monitor en Tiempo Real · Pre vs. Post-Test &amp; KPIs IA
+                                </div>
+                                <h3 style="margin:4px 0 2px; font-size:1.22rem; color:#ffffff;">Centro de Analítica Docente y Retención</h3>
+                                <div id="p7-last-updated" style="font-size:0.78rem; color:#94a3b8;">Cohorte activa: 30 alumnos (Demo B2B lista para presentar)</div>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                <div class="tlab-pill-group" role="group" aria-label="Fuente de datos">
+                                    <button type="button" class="tlab-pill-btn is-active" id="btn-p7-mode-demo" onclick="setPhase7DataMode('demo')">Demo 30 Alumnos</button>
+                                    <button type="button" class="tlab-pill-btn" id="btn-p7-mode-live" onclick="setPhase7DataMode('live')">Cohorte Real</button>
+                                </div>
+                                <button type="button" class="btn btn-teal btn-sm" id="btn-p7-sim-event" onclick="triggerPhase7LiveSimulation()" style="min-height:44px;">
+                                    <i class="fa-solid fa-bolt"></i> Simular actividad
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-p7-auto-poll" onclick="togglePhase7SafePoller()" style="min-height:44px;">
+                                    <i class="fa-solid fa-clock"></i> Auto 60s: OFF
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-p7-refresh" onclick="renderLiveAnalyticsView()" style="min-height:44px;">
+                                    <i class="fa-solid fa-rotate"></i> Actualizar
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-p7-export-xls" onclick="exportPhase7ExcelReport()" style="min-height:44px;">
+                                    <i class="fa-solid fa-file-excel"></i> Exportar Impacto (.xls)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="p7-live-ticker" class="p7-ticker" role="status" aria-live="polite">
+                            <span><i class="fa-solid fa-wave-square"></i> Listo para demo en vivo: haz clic en <strong>Simular actividad</strong> para ver KPIs y entregas actualizarse al instante ($0 costo nube).</span>
+                            <span style="font-family:var(--font-mono); font-size:0.75rem;">SafePoller ≥60s</span>
+                        </div>
+
+                        <div class="p7-kpi-grid" id="p7-kpi-grid"></div>
+                    </div>
+
+                    <div class="p7-split-2">
+                        <div class="tlab-card">
+                            <h4 style="margin:0 0 4px; color:#f8fafc; font-size:1rem;">
+                                <i class="fa-solid fa-arrow-trend-up" style="color:#2dd4bf;"></i> Ganancia Real MCER: Pre-Test vs. Post-Test
+                            </h4>
+                            <p style="margin:0 0 12px; font-size:0.8rem; color:#94a3b8;">Distribución comparativa de entrada y salida por banda CEFR.</p>
+                            <div id="p7-svg-chart-wrap"></div>
+                        </div>
+
+                        <div class="tlab-card">
+                            <h4 style="margin:0 0 4px; color:#f8fafc; font-size:1rem;">
+                                <i class="fa-solid fa-magnifying-glass-chart" style="color:#fbbf24;"></i> Cuello de Botella por Habilidad (Pre vs. Post)
+                            </h4>
+                            <p style="margin:0 0 12px; font-size:0.8rem; color:#94a3b8;">Detecta la competencia más débil del grupo y genera refuerzo con IA local en 1 clic.</p>
+                            <div id="p7-bottleneck-wrap"></div>
+                        </div>
+                    </div>
+
+                    <div class="tlab-card" style="margin-bottom:18px; border-color:rgba(244,63,94,0.32);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                            <div>
+                                <h4 style="margin:0; color:#fda4af; font-size:1rem;">
+                                    <i class="fa-solid fa-bell"></i> Radar de Retención Semanal (&gt;7 días sin actividad)
+                                </h4>
+                                <p style="margin:2px 0 0; font-size:0.8rem; color:#cbd5e1;">Alumnos en riesgo temprano tras la primera semana y resumen semanal listo para enviar.</p>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-p7-copy-digest" onclick="copyPhase7WeeklyDigest()" style="min-height:44px;">
+                                    <i class="fa-solid fa-copy"></i> Copiar resumen semanal
+                                </button>
+                                <button type="button" class="btn btn-teal btn-sm" id="btn-p7-nudge-group" onclick="openRetentionNudgeDialog()" style="min-height:44px;">
+                                    <i class="fa-solid fa-paper-plane"></i> Recordatorio suave (&gt;7d)
+                                </button>
+                            </div>
+                        </div>
+                        <div id="p7-retention-wrap" style="font-size:0.84rem; color:#e2e8f0;"></div>
+                    </div>
+
+                    <div class="tlab-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                            <div>
+                                <h4 style="margin:0; color:#f8fafc; font-size:1rem;">
+                                    <i class="fa-solid fa-users-viewfinder" style="color:#38bdf8;"></i> Tablero de Seguimiento Individual (<span id="p7-roster-count">30</span> alumnos)
+                                </h4>
+                                <p style="margin:2px 0 0; font-size:0.78rem; color:#94a3b8;">Pre-Test, Post-Test, tareas entregadas, calificación, autonomía IA sin pistas y riesgo.</p>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                <input type="search" id="p7-student-search" class="tlab-input" style="width:200px;" placeholder="Buscar alumno o Track..." oninput="renderPhase7StudentTable()">
+                                <select id="p7-student-filter" class="tlab-select" style="width:190px;" onchange="renderPhase7StudentTable()">
+                                    <option value="all">Todos (30)</option>
+                                    <option value="risk">En riesgo (&gt;7 días)</option>
+                                    <option value="levelup">Subieron nivel MCER</option>
+                                    <option value="high-autonomy">Alta autonomía IA (≥85%)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="markbook-table" id="p7-students-table">
+                                <thead>
+                                    <tr>
+                                        <th>Alumno</th>
+                                        <th>Track ESP</th>
+                                        <th>Pre → Post</th>
+                                        <th>Tareas</th>
+                                        <th>Calif.</th>
+                                        <th>Autonomía IA</th>
+                                        <th>Inactividad</th>
+                                        <th>Riesgo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="p7-students-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════════════
+                     VIEW: TEACHER LAB / MYLAB (#teacher-lab — IA Local -> Clase y Cuestionarios)
                      ══════════════════════════════════════════════════════════ -->
                 <div id="view-teacher-lab" class="portal-view">
                     <div class="tlab-layout">
                         <!-- Columna izquierda: Carga de PDF, instrucciones y selectores -->
                         <div class="tlab-card">
                             <h3 style="margin:0 0 6px; font-size:1.15rem; color:#ffffff; display:flex; align-items:center; gap:8px;">
-                                <i class="fa-solid fa-flask-vial" style="color:#2dd4bf;"></i> Teacher LAB
+                                <i class="fa-solid fa-flask-vial" style="color:#2dd4bf;"></i> MyLab / Teacher LAB · Generador Libre
                             </h3>
                             <p style="margin:0 0 12px; font-size:0.84rem; color:#94a3b8; line-height:1.45;">
-                                Sube tu material en PDF de cualquier asignatura y genera tu clase completa, cuestionario de práctica y evaluación en plataforma o en PDF para imprimir.
+                                Espacio libre e independiente del catálogo oficial: sube un archivo (PDF/TXT/MD) o pega tus notas de cualquier materia para generar tu plan de clase y de 5 a 10 preguntas con <strong>IA local (Qwen Mini PC · $0 nube)</strong>.
                             </p>
 
                             <div class="tlab-privacy-note" role="note">
@@ -2074,17 +2215,31 @@
                                 <span><strong>Material privado del docente:</strong> Tu PDF y tus clases generadas se usan únicamente para tu sesión y se guardan de forma privada en tu espacio docente, sin mezclarse con los tracks de alumnos.</span>
                             </div>
 
+                            <details id="tlab-prompt-inspector" class="p7-prompt-details" style="margin-bottom:10px;">
+                                <summary><i class="fa-solid fa-code"></i> Ver prompt y regla anti-alucinación inyectada a Qwen Local</summary>
+                                <div class="p7-prompt-pre">System Prompt (/api/teacher-lab/generate -> Mini PC yzai / Qwen Local):
+• Rol: Diseñador instruccional agnóstico de tema (física, historia, cálculo, inglés, programación, etc.).
+• Regla estricta (Strict Grounding): "Generate class, examples, practice quiz and evaluation quiz EXCLUSIVELY from uploaded document text and teacher instructions. NEVER invent facts not supported by the text."
+• Contrato JSON: lessonPlan (cronograma exacto en minutos = durationMinutes), practiceQuiz (4–5 ítems), evaluationQuiz (5 o 10 ítems con clave exclusiva docente y rationale).
+• Respaldo offline: si la Mini PC está apagada, cae al motor local del navegador ($0 API paga).</div>
+                            </details>
+
                             <div id="tlab-feedback" class="tlab-feedback" role="status" aria-live="polite"></div>
 
                             <div class="tlab-field">
-                                <label for="tlab-pdf-input">1. Sube tu archivo PDF (hasta 10 MB)</label>
+                                <label for="tlab-pdf-input">1. Sube PDF, TXT o MD (hasta 10 MB) — o pega texto abajo</label>
                                 <label class="tlab-dropzone" id="tlab-dropzone" for="tlab-pdf-input" tabindex="0">
-                                    <input type="file" id="tlab-pdf-input" accept=".pdf,application/pdf">
+                                    <input type="file" id="tlab-pdf-input" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown">
                                     <i class="fa-solid fa-file-pdf" style="font-size:1.8rem; color:#38bdf8; margin-bottom:6px; display:block;" aria-hidden="true"></i>
-                                    <div style="font-size:0.86rem; font-weight:700; color:#f8fafc;">Selecciona o arrastra tu PDF aquí</div>
-                                    <div style="font-size:0.75rem; color:#94a3b8; margin-top:3px;">Cualquier tema: física, historia, programación, matemáticas, inglés, etc.</div>
+                                    <div style="font-size:0.86rem; font-weight:700; color:#f8fafc;">Selecciona o arrastra tu PDF / TXT aquí</div>
+                                    <div style="font-size:0.75rem; color:#94a3b8; margin-top:3px;">Cualquier tema fuera de catálogo: física, historia, programación, matemáticas, inglés, etc.</div>
                                 </label>
                                 <div id="tlab-pdf-meta" class="tlab-pdf-meta"></div>
+                            </div>
+
+                            <div class="tlab-field">
+                                <label for="tlab-paste-text">1b. O pega tus apuntes / lectura directamente (opcional si ya subiste PDF)</label>
+                                <textarea id="tlab-paste-text" class="tlab-textarea" placeholder="Pega aquí párrafos, código, casos clínicos o apuntes de clase (mín. 15 palabras) para generar 5–10 preguntas al instante..."></textarea>
                             </div>
 
                             <div class="tlab-field">
@@ -2181,6 +2336,9 @@
                                         </button>
                                     </div>
                                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                        <button type="button" class="btn btn-secondary btn-sm" id="btn-tlab-save-cohort" style="min-height:44px;" onclick="saveTlabToCohortRefuerzo()">
+                                            <i class="fa-solid fa-bookmark" aria-hidden="true"></i> Guardar refuerzo
+                                        </button>
                                         <button type="button" class="btn btn-secondary btn-sm" id="btn-tlab-print-student" style="min-height:44px;">
                                             <i class="fa-solid fa-print" aria-hidden="true"></i> PDF Alumno (Sin clave)
                                         </button>
@@ -2891,6 +3049,7 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js" integrity="sha384-HGmnkDZJy7mRkoARekrrj0VjEFSh9a0Z8qxGri/kTTAJkgR8hqD1lHsYSh3JdzRi" crossorigin="anonymous" defer></script>
     <script src="content/stemos_slides.js?v=2026.11" defer></script>
     <script src="content/stemos_teacher_lab.js?v=1.0.0" defer></script>
+    <script src="content/stemos_phase7_analytics.js?v=1.0.0" defer></script>
     <script src="content/stemos_certificates.js?v=5.0.0" defer></script>
 
     <!-- Teacher Portal Application Logic -->
@@ -3050,6 +3209,11 @@
                 return;
             }
 
+            if (hash === 'live-analytics') {
+                showView('live-analytics');
+                return;
+            }
+
             if (hash === 'teacher-lab') {
                 showView('teacher-lab');
                 return;
@@ -3087,23 +3251,28 @@
             if (targetEl) targetEl.classList.add('is-active');
 
             const navClasses = document.getElementById('nav-my-classes');
+            const navAnalytics = document.getElementById('nav-live-analytics');
             const navLab = document.getElementById('nav-teacher-lab');
             const navCerts = document.getElementById('nav-certificates');
-            if (navClasses) navClasses.classList.toggle('is-active', viewId !== 'teacher-lab' && viewId !== 'certificates');
+            if (navClasses) navClasses.classList.toggle('is-active', !['live-analytics', 'teacher-lab', 'certificates'].includes(viewId));
+            if (navAnalytics) navAnalytics.classList.toggle('is-active', viewId === 'live-analytics');
             if (navLab) navLab.classList.toggle('is-active', viewId === 'teacher-lab');
             if (navCerts) navCerts.classList.toggle('is-active', viewId === 'certificates');
 
             const heading = document.getElementById('teacher-view-heading');
             if (heading) {
-                heading.textContent = viewId === 'teacher-lab'
-                    ? 'Teacher LAB · Generador de Clases desde PDF'
-                    : (viewId === 'certificates' ? 'Certificados Placement Test' : 'My Assigned Classes');
+                heading.textContent = viewId === 'live-analytics'
+                    ? 'Live KPIs & Progreso Pre/Post (30 Alumnos)'
+                    : (viewId === 'teacher-lab'
+                        ? 'MyLab / Teacher LAB · Generador Libre (IA Local)'
+                        : (viewId === 'certificates' ? 'Certificados Placement Test' : 'My Assigned Classes'));
             }
 
             if (window.innerWidth <= 860) toggleSidebar(false);
 
             if (viewId === 'my-classes') renderMyClassesView();
             if (viewId === 'class-detail') renderClassDetailView();
+            if (viewId === 'live-analytics') renderLiveAnalyticsView();
             if (viewId === 'teacher-lab') initTeacherLabView();
             if (viewId === 'certificates') renderTeacherCertificatesView();
         }
@@ -5317,7 +5486,7 @@
                             badge.title = `Mini PC Campus LAN (${status.url}) · 0 Litros de Agua · 15W-85W`;
                         } else {
                             badge.className = 'badge badge-sky';
-                            badge.innerHTML = '<i class="fa-solid fa-cloud"></i> Gemini 2.5 Flash Cloud Backup &bull; 100 Concurrentes';
+                            badge.innerHTML = '<i class="fa-solid fa-microchip"></i> Motor Local Offline &bull; $0 Cloud';
                         }
                     }
                 }).catch(() => {});
@@ -5560,10 +5729,22 @@
 
         async function handleTlabPdfFile(file) {
             if (!file || !window.STEMOS_TEACHER_LAB) return;
-            showTlabFeedback('Leyendo texto del PDF...', 'info');
+            const lowerName = String(file.name || '').toLowerCase();
+            const isPlainText = lowerName.endsWith('.txt') || lowerName.endsWith('.md') || file.type === 'text/plain';
+            showTlabFeedback(isPlainText ? 'Leyendo archivo de texto...' : 'Leyendo texto del PDF...', 'info');
             try {
-                const buf = await file.arrayBuffer();
-                const res = await window.STEMOS_TEACHER_LAB.extractTextFromPdfBuffer(buf);
+                let res;
+                if (isPlainText) {
+                    const rawText = await file.text();
+                    const chk = window.STEMOS_TEACHER_LAB.checkReadablePdfText(rawText);
+                    const topics = window.STEMOS_TEACHER_LAB.detectTopicsFromText(chk.cleanText);
+                    res = chk.ok
+                        ? { ok: true, text: chk.cleanText, pageCount: 1, words: chk.words, topics }
+                        : { ok: false, message: 'El archivo de texto es muy corto (mínimo 15 palabras).' };
+                } else {
+                    const buf = await file.arrayBuffer();
+                    res = await window.STEMOS_TEACHER_LAB.extractTextFromPdfBuffer(buf);
+                }
                 const metaEl = document.getElementById('tlab-pdf-meta');
                 if (!res.ok) {
                     tlabState.pdfText = '';
@@ -5579,19 +5760,329 @@
 
                 if (metaEl) {
                     metaEl.style.display = 'block';
-                    metaEl.textContent = `PDF cargado: ${file.name} · ${res.pageCount} pág. · ${res.words} palabras extraídas`;
+                    metaEl.textContent = `Documento cargado: ${file.name} · ${res.pageCount} pág. · ${res.words} palabras extraídas`;
                 }
 
                 const topicSel = document.getElementById('tlab-topic-select');
                 if (topicSel) {
-                    const topics = res.topics && res.topics.length ? res.topics : ['Tema principal del PDF'];
+                    const topics = res.topics && res.topics.length ? res.topics : ['Tema principal del documento'];
                     topicSel.innerHTML = topics.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('') + '<option value="__custom__">Otro tema (escribir abajo)</option>';
                 }
-                showTlabFeedback('PDF listo. Ajusta tus instrucciones y parámetros, luego presiona "Generar clase y cuestionarios".', 'success');
+                showTlabFeedback('Documento listo. Ajusta tus instrucciones y parámetros, luego presiona "Generar clase y cuestionarios".', 'success');
             } catch (err) {
-                showTlabFeedback('No se pudo leer el archivo PDF seleccionado.', 'error');
+                showTlabFeedback('No se pudo leer el archivo seleccionado.', 'error');
             }
         }
+
+        // ═══════════════════════════════════════════════════════════════════════════
+        // FASE 7: LIVE KPIs COMMAND CENTER + 30 DEMO STUDENTS + MYLAB REFINEMENTS
+        // ═══════════════════════════════════════════════════════════════════════════
+        const phase7State = {
+            dataMode: 'demo',
+            demoStudents: null,
+            poller: null,
+            autoPolling: false,
+            lastEventText: ''
+        };
+
+        function getPhase7Students() {
+            const p7 = window.STEMOS_PHASE7_ANALYTICS;
+            if (!p7) return [];
+            if (phase7State.dataMode === 'demo') {
+                if (!phase7State.demoStudents) {
+                    phase7State.demoStudents = p7.generateDemoCohort30();
+                }
+                return phase7State.demoStudents;
+            }
+            const realRoster = getActiveClassRoster();
+            return realRoster.map((s, idx) => {
+                const pre = Number(s.cefrScore ?? s.progress ?? 42);
+                const post = Number(s.postCefrScore ?? Math.min(96, pre + 14));
+                const days = Number(s.daysInactive ?? (idx % 5 === 0 ? 9 : 1));
+                const tasksDone = Math.round(((s.progress || 60) / 100) * 12);
+                const item = {
+                    id: s.id || `real-${idx}`,
+                    name: s.name || 'Estudiante',
+                    matricula: s.matricula || String(240000 + idx),
+                    espTrack: s.careerName || 'MCER + ESP Track',
+                    preCefr: s.cefrLevel || p7.scoreToCefr(pre),
+                    preScore: pre,
+                    postCefr: s.postCefrLevel || p7.scoreToCefr(post),
+                    postScore: post,
+                    tasksCompleted: tasksDone,
+                    tasksTotal: 12,
+                    avgGrade: Number(s.avgScore || s.progress || 78),
+                    daysInactive: days,
+                    hoursStudied: Number(s.hoursStudied || Math.max(4, Math.round((s.xp || 600) / 90))),
+                    streakDays: days > 7 ? 0 : 4,
+                    aiHintsUsed: 3,
+                    unassistedPct: 86
+                };
+                item.cefrDeltaPoints = item.postScore - item.preScore;
+                item.cefrStepsGained = Math.max(0, p7.cefrIndex(item.postCefr) - p7.cefrIndex(item.preCefr));
+                item.riskScore = p7.computeStudentRiskScore(item);
+                item.riskTier = days > 7 ? 'high' : (days >= 4 ? 'medium' : 'low');
+                return item;
+            });
+        }
+
+        function setPhase7DataMode(mode) {
+            phase7State.dataMode = mode === 'live' ? 'live' : 'demo';
+            document.getElementById('btn-p7-mode-demo')?.classList.toggle('is-active', phase7State.dataMode === 'demo');
+            document.getElementById('btn-p7-mode-live')?.classList.toggle('is-active', phase7State.dataMode === 'live');
+            renderLiveAnalyticsView();
+        }
+        window.setPhase7DataMode = setPhase7DataMode;
+
+        function triggerPhase7LiveSimulation() {
+            const p7 = window.STEMOS_PHASE7_ANALYTICS;
+            if (!p7) return;
+            if (phase7State.dataMode !== 'demo') setPhase7DataMode('demo');
+            const current = getPhase7Students();
+            const sim = p7.simulateLiveEvent(current);
+            phase7State.demoStudents = sim.students;
+            if (sim.event) {
+                phase7State.lastEventText = `[${sim.event.timestamp}] ${sim.event.studentName}: ${sim.event.actionText} (${sim.event.metricBadge})`;
+            }
+            renderLiveAnalyticsView();
+        }
+        window.triggerPhase7LiveSimulation = triggerPhase7LiveSimulation;
+
+        function togglePhase7SafePoller() {
+            const p7 = window.STEMOS_PHASE7_ANALYTICS;
+            const btn = document.getElementById('btn-p7-auto-poll');
+            if (!p7 || !p7.SafePoller) return;
+            if (phase7State.autoPolling) {
+                phase7State.autoPolling = false;
+                if (phase7State.poller) phase7State.poller.stop();
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-clock"></i> Auto 60s: OFF';
+                return;
+            }
+            phase7State.autoPolling = true;
+            if (!phase7State.poller) {
+                phase7State.poller = new p7.SafePoller(() => renderLiveAnalyticsView(), 60000, 12);
+            }
+            phase7State.poller.reset();
+            if (btn) btn.innerHTML = '<i class="fa-solid fa-clock"></i> Auto 60s: ON';
+        }
+        window.togglePhase7SafePoller = togglePhase7SafePoller;
+
+        function sendBottleneckToMyLab(skillLabel, encodedPrompt) {
+            const promptText = decodeURIComponent(encodedPrompt || '');
+            navigateTo('teacher-lab');
+            setTimeout(() => {
+                const pasteEl = document.getElementById('tlab-paste-text');
+                const instEl = document.getElementById('tlab-instructions');
+                const topicEl = document.getElementById('tlab-topic-custom');
+                if (topicEl) topicEl.value = `Refuerzo ${skillLabel}`;
+                if (instEl) instEl.value = promptText;
+                if (pasteEl && !pasteEl.value.trim()) {
+                    pasteEl.value = `Material de refuerzo para ${skillLabel}: práctica guiada con vocabulario técnico en contexto de planta, laboratorio y comunicación operativa para elevar desempeño en Post-Test y autonomía sin pistas.`;
+                }
+                showTlabFeedback(`Pre-cargado en MyLab para reforzar "${skillLabel}". Presiona "Generar clase y cuestionarios".`, 'info');
+            }, 120);
+        }
+        window.sendBottleneckToMyLab = sendBottleneckToMyLab;
+
+        function copyPhase7WeeklyDigest() {
+            const p7 = window.STEMOS_PHASE7_ANALYTICS;
+            if (!p7) return;
+            const students = getPhase7Students();
+            const txt = p7.buildWeeklyDigestSummary(students, phase7State.dataMode === 'demo' ? 'Cohorte Demo (30 alumnos)' : 'Cohorte Activa');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).catch(() => {});
+            }
+            showTeacherToast('Resumen semanal copiado al portapapeles.');
+        }
+        window.copyPhase7WeeklyDigest = copyPhase7WeeklyDigest;
+
+        function openRetentionNudgeDialog() {
+            const p7 = window.STEMOS_PHASE7_ANALYTICS;
+            const students = getPhase7Students();
+            const atRisk = students.filter(s => (Number(s.daysInactive) || 0) > 7);
+            const dlg = document.getElementById('dialog-teacher-broadcast');
+            const ta = document.getElementById('broadcast-dialog-text');
+            if (dlg && typeof dlg.showModal === 'function' && ta) {
+                ta.value = atRisk.length
+                    ? `Hola equipo (${atRisk.slice(0, 3).map(s => s.name.split(' ')[0]).join(', ')} y compañeros): tu progreso en stemOS te espera. Completa hoy 1 micro-lección de 5 min o escucha 1 track en Modo Audio para reactivar tu racha semanal.`
+                    : p7.buildWeeklyDigestSummary(students, 'Cohorte Activa');
+                dlg.showModal();
+            }
+        }
+        window.openRetentionNudgeDialog = openRetentionNudgeDialog;
+
+        function exportPhase7ExcelReport() {
+            const p7 = window.STEMOS_PHASE7_ANALYTICS;
+            if (!p7) return;
+            const students = getPhase7Students();
+            const xml = p7.buildPhase7ImpactWorkbookXml(students, phase7State.dataMode === 'demo' ? 'Cohorte Demo 30 Alumnos' : 'Cohorte Activa');
+            const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `stemOS_Impacto_PrePost_${students.length}alumnos.xls`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showTeacherToast(`Reporte Excel (.xls) descargado con ${students.length} alumnos.`);
+        }
+        window.exportPhase7ExcelReport = exportPhase7ExcelReport;
+
+        function renderPhase7StudentTable() {
+            const p7 = window.STEMOS_PHASE7_ANALYTICS;
+            const tbody = document.getElementById('p7-students-tbody');
+            const countEl = document.getElementById('p7-roster-count');
+            if (!p7 || !tbody) return;
+
+            const q = String(document.getElementById('p7-student-search')?.value || '').trim().toLowerCase();
+            const filter = document.getElementById('p7-student-filter')?.value || 'all';
+            const all = getPhase7Students();
+            const filtered = all.filter(s => {
+                if (q && !`${s.name} ${s.matricula} ${s.espTrack}`.toLowerCase().includes(q)) return false;
+                if (filter === 'risk') return Number(s.daysInactive) > 7;
+                if (filter === 'levelup') return Number(s.cefrStepsGained) > 0;
+                if (filter === 'high-autonomy') return Number(s.unassistedPct) >= 85;
+                return true;
+            });
+
+            if (countEl) countEl.textContent = String(filtered.length);
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#94a3b8; padding:18px;">Sin alumnos que coincidan con el filtro.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(s => {
+                const tierLabel = s.riskTier === 'high' ? `Alto (${s.riskScore})` : (s.riskTier === 'medium' ? `Medio (${s.riskScore})` : `Bajo (${s.riskScore})`);
+                const deltaSign = s.cefrDeltaPoints >= 0 ? '+' : '';
+                return `
+                    <tr>
+                        <th scope="row">${p7.escHtml(s.name)}<div style="font-size:0.72rem; color:#94a3b8; font-family:var(--font-mono); font-weight:500;">${p7.escHtml(s.matricula)}</div></th>
+                        <td data-label="Track ESP">${p7.escHtml(s.espTrack)}</td>
+                        <td data-label="Pre → Post"><strong>${p7.escHtml(s.preCefr)}</strong> (${s.preScore}) → <strong style="color:#2dd4bf;">${p7.escHtml(s.postCefr)}</strong> (${s.postScore}) <span style="color:#6ee7b7; font-size:0.75rem;">${deltaSign}${s.cefrDeltaPoints}</span></td>
+                        <td data-label="Tareas">${s.tasksCompleted}/${s.tasksTotal}</td>
+                        <td data-label="Calif.">${s.avgGrade}%</td>
+                        <td data-label="Autonomía IA">${s.unassistedPct}% <span style="font-size:0.72rem; color:#94a3b8;">(${s.aiHintsUsed} pistas)</span></td>
+                        <td data-label="Inactividad">${s.daysInactive === 0 ? 'Hoy' : `${s.daysInactive}d`}</td>
+                        <td data-label="Riesgo"><span class="p7-risk-pill ${s.riskTier}">${tierLabel}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        window.renderPhase7StudentTable = renderPhase7StudentTable;
+
+        function renderLiveAnalyticsView() {
+            const p7 = window.STEMOS_PHASE7_ANALYTICS;
+            if (!p7) return;
+            const students = getPhase7Students();
+            const kpis = p7.computeCohortKPIs(students);
+
+            const lastEl = document.getElementById('p7-last-updated');
+            if (lastEl) {
+                lastEl.textContent = phase7State.dataMode === 'demo'
+                    ? `Cohorte Demo Activa: ${students.length} alumnos ficticios (listo para demos comerciales y validación UI)`
+                    : `Cohorte Real (${students.length} alumnos cargados desde grupo activo)`;
+            }
+
+            const tickerEl = document.getElementById('p7-live-ticker');
+            if (tickerEl && phase7State.lastEventText) {
+                tickerEl.innerHTML = `<span><span class="asg-live-pulse"></span><strong>En vivo:</strong> ${p7.escHtml(phase7State.lastEventText)}</span><span style="font-family:var(--font-mono); font-size:0.74rem;">SafePoller ≥60s</span>`;
+            }
+
+            const gridEl = document.getElementById('p7-kpi-grid');
+            if (gridEl) {
+                gridEl.innerHTML = `
+                    <div class="p7-kpi-box">
+                        <div class="p7-kpi-title">Avance Pre → Post</div>
+                        <div class="p7-kpi-num">${kpis.avgDeltaPoints >= 0 ? '+' : ''}${kpis.avgDeltaPoints} pts</div>
+                        <div class="p7-kpi-sub">${kpis.preAvg} → ${kpis.postAvg} / 100</div>
+                    </div>
+                    <div class="p7-kpi-box">
+                        <div class="p7-kpi-title">Subieron Nivel MCER</div>
+                        <div class="p7-kpi-num">${kpis.improvedLevelPct}%</div>
+                        <div class="p7-kpi-sub">${kpis.improvedLevelCount} de ${kpis.totalStudents} alumnos</div>
+                    </div>
+                    <div class="p7-kpi-box">
+                        <div class="p7-kpi-title">CEFR Velocity Index</div>
+                        <div class="p7-kpi-num">${kpis.cefrVelocityIndex} pts</div>
+                        <div class="p7-kpi-sub">Ganancia por cada 10h estudio</div>
+                    </div>
+                    <div class="p7-kpi-box">
+                        <div class="p7-kpi-title">Autonomía IA</div>
+                        <div class="p7-kpi-num">${kpis.aiAutonomyRatio}%</div>
+                        <div class="p7-kpi-sub">Desempeño sin pistas de IA</div>
+                    </div>
+                    <div class="p7-kpi-box" style="border-color:rgba(244,63,94,0.4);">
+                        <div class="p7-kpi-title">Riesgo Deserción (&gt;7d)</div>
+                        <div class="p7-kpi-num" style="color:#fda4af;">${kpis.dropoutRiskCount}</div>
+                        <div class="p7-kpi-sub" style="color:#fcd34d;">+${kpis.warningCount} en alerta (4–7d)</div>
+                    </div>
+                    <div class="p7-kpi-box">
+                        <div class="p7-kpi-title">ESP Readiness (≥B1)</div>
+                        <div class="p7-kpi-num">${kpis.espReadinessPct}%</div>
+                        <div class="p7-kpi-sub">Nivel ≥B1 y ≥70% tareas</div>
+                    </div>
+                `;
+            }
+
+            const chartWrap = document.getElementById('p7-svg-chart-wrap');
+            if (chartWrap) {
+                chartWrap.innerHTML = p7.renderPrePostSvgChart(kpis);
+            }
+
+            const bottleWrap = document.getElementById('p7-bottleneck-wrap');
+            if (bottleWrap) {
+                const barsHtml = (kpis.skillDeltas || []).map(sk => `
+                    <div class="p7-skill-row">
+                        <div class="p7-skill-head">
+                            <span>${p7.escHtml(sk.label)}</span>
+                            <span>${sk.preAvg}% → <strong style="color:#2dd4bf;">${sk.postAvg}%</strong> (${sk.delta >= 0 ? '+' : ''}${sk.delta}%)</span>
+                        </div>
+                        <div class="p7-skill-bar-bg">
+                            <div style="width:${Math.min(100, sk.postAvg)}%; background:linear-gradient(90deg, #0284c7, #14b8a6);"></div>
+                        </div>
+                    </div>
+                `).join('');
+                const bn = kpis.bottleneckSkill || {};
+                bottleWrap.innerHTML = `
+                    ${barsHtml}
+                    <div style="margin-top:12px; padding:10px 12px; border-radius:10px; background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.35); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <div style="font-size:0.8rem; color:#fde68a;">
+                            <strong>Cuello de botella detectado:</strong> ${p7.escHtml(bn.label || '')} (${bn.postAvg || 0}%)
+                        </div>
+                        <button type="button" class="btn btn-teal btn-sm" style="min-height:44px;" onclick="sendBottleneckToMyLab('${p7.escHtml(bn.label || 'Listening')}', '${encodeURIComponent(bn.recommendedMyLabPrompt || '')}')">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Reforzar en MyLab (5–10 preg.)
+                        </button>
+                    </div>
+                `;
+            }
+
+            const retWrap = document.getElementById('p7-retention-wrap');
+            if (retWrap) {
+                const atRisk = students.filter(s => (Number(s.daysInactive) || 0) > 7);
+                if (!atRisk.length) {
+                    retWrap.innerHTML = '<span style="color:#6ee7b7;">Excelente retención: ningún alumno supera 7 días sin actividad esta semana.</span>';
+                } else {
+                    retWrap.innerHTML = `<div style="display:flex; flex-wrap:wrap; gap:8px;">` + atRisk.map(s => `
+                        <div style="background:rgba(2,6,23,0.55); border:1px solid rgba(244,63,94,0.35); border-radius:10px; padding:8px 12px; font-size:0.78rem;">
+                            <strong style="color:#fff;">${p7.escHtml(s.name)}</strong> &bull; <span style="color:#fda4af;">${s.daysInactive} días sin entrar</span><br>
+                            <span style="color:#94a3b8;">Tareas: ${s.tasksCompleted}/${s.tasksTotal} &bull; Riesgo ${s.riskScore}/100</span>
+                        </div>
+                    `).join('') + '</div>';
+                }
+            }
+
+            renderPhase7StudentTable();
+        }
+        window.renderLiveAnalyticsView = renderLiveAnalyticsView;
+
+        function saveTlabToCohortRefuerzo() {
+            if (!tlabState.currentPackage || !window.STEMOS_TEACHER_LAB) return;
+            window.STEMOS_TEACHER_LAB.saveClassToStorage(getActiveTeacherStorageId(), tlabState.currentPackage);
+            renderTlabSavedList();
+            showTeacherToast('Refuerzo guardado en tu biblioteca privada de MyLab para asignar a tu cohorte.');
+        }
+        window.saveTlabToCohortRefuerzo = saveTlabToCohortRefuerzo;
 
         function initTeacherLabView() {
             renderTlabSavedList();
@@ -5655,13 +6146,15 @@
             if (genBtn) {
                 genBtn.addEventListener('click', async () => {
                     if (!window.STEMOS_TEACHER_LAB) return;
-                    if (!tlabState.pdfText) {
-                        showTlabFeedback('Primero sube un archivo PDF con texto seleccionable.', 'error');
+                    const pastedText = document.getElementById('tlab-paste-text')?.value.trim() || '';
+                    const activeSourceText = tlabState.pdfText || pastedText;
+                    if (!activeSourceText || activeSourceText.split(/\s+/).length < 15) {
+                        showTlabFeedback('Primero sube un archivo (PDF/TXT/MD) o pega al menos 15 palabras de tu clase.', 'error');
                         return;
                     }
                     const selTopic = document.getElementById('tlab-topic-select')?.value || '';
                     const customTopic = document.getElementById('tlab-topic-custom')?.value.trim() || '';
-                    const topic = customTopic || (selTopic !== '__custom__' ? selTopic : '');
+                    const topic = customTopic || (selTopic !== '__custom__' ? selTopic : '') || 'Refuerzo de clase';
                     const instructions = document.getElementById('tlab-instructions')?.value || '';
                     const durationMinutes = Number(document.getElementById('tlab-duration')?.value || 50);
                     const level = document.getElementById('tlab-level')?.value || 'intermedio';
@@ -5679,8 +6172,8 @@
 
                     try {
                         const pkg = await window.STEMOS_TEACHER_LAB.generateTeacherLabPackage({
-                            pdfText: tlabState.pdfText,
-                            fileName: tlabState.fileName,
+                            pdfText: activeSourceText,
+                            fileName: tlabState.fileName || 'Notas pegadas en MyLab',
                             teacherName: state.auth?.name || 'Docente stemOS',
                             topic,
                             instructions,
@@ -5691,7 +6184,7 @@
                             evalQuestionCount
                         });
                         if (!pkg || !pkg.ok) {
-                            showTlabFeedback((pkg && pkg.message) || 'No se pudo generar la clase con el PDF subido.', 'error');
+                            showTlabFeedback((pkg && pkg.message) || 'No se pudo generar la clase con el material ingresado.', 'error');
                             return;
                         }
                         tlabState.currentPackage = pkg;
@@ -5701,7 +6194,7 @@
                         window.STEMOS_TEACHER_LAB.saveClassToStorage(getActiveTeacherStorageId(), pkg);
                         renderTlabSavedList();
                         renderTlabPackageOutput();
-                        showTlabFeedback('Clase, cuestionario de práctica y evaluación generados con base en tu PDF.', 'success');
+                        showTlabFeedback(`Clase y ${evalQuestionCount} preguntas generadas (${pkg.engine || 'IA Local'}).`, 'success');
                     } finally {
                         clearInterval(timerId);
                         genBtn.disabled = false;

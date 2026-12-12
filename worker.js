@@ -1384,7 +1384,7 @@ async function handleTeacherLabGenerate(request, env, origin, clientIp) {
     return jsonResponse({ error: 'Invalid JSON body' }, 400, origin);
   }
 
-  const pdfText = String(body.pdfText || '').trim().slice(0, 18000);
+  const pdfText = String(body.pdfText || body.sourceText || '').trim().slice(0, 18000);
   const words = pdfText.split(/\s+/).filter(Boolean).length;
   if (pdfText.replace(/\s+/g, '').length < 60 || words < 15) {
     return jsonResponse({
@@ -1430,7 +1430,7 @@ async function handleTeacherLabGenerate(request, env, origin, clientIp) {
     return null;
   }
 
-  // 1. Mini PC Campus Edge (yzai) if reachable
+  // 1. Mini PC Campus Edge (yzai / Qwen local) si está encendido; si no, fallback local determinista ($0 APIs pagas)
   const yzaiBase = (env && env.YZAI_URL ? env.YZAI_URL : 'https://yzai.yepzhi.com').replace(/\/+$/, '');
   const yzaiClave = (env && env.YZAI_CLAVE) || '';
   try {
@@ -1456,44 +1456,19 @@ async function handleTeacherLabGenerate(request, env, origin, clientIp) {
       const yData = await yRes.json();
       const parsed = parseLabJson(yData?.message?.content || yData?.text);
       if (parsed) {
-        parsed.engine = 'stemOS Edge AI (Mini PC · 0L Agua)';
+        parsed.engine = 'stemOS Edge AI Local (Qwen Mini PC · $0 Cloud)';
+        parsed.localOnly = true;
         return jsonResponse(parsed, 200, origin);
       }
     }
   } catch (_) {}
 
-  // 2. Gemini Cloud API (gemini-2.5-flash)
-  if (env && env.GEMINI_API_KEY) {
-    try {
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
-      const gRes = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
-          generationConfig: {
-            temperature: 0.3,
-            maxOutputTokens: 4096,
-            responseMimeType: 'application/json'
-          }
-        })
-      });
-      if (gRes.ok) {
-        const gData = await gRes.json();
-        const parsed = parseLabJson(gData?.candidates?.[0]?.content?.parts?.[0]?.text);
-        if (parsed) {
-          parsed.engine = 'Gemini Edge Proxy (gemini-2.5-flash)';
-          return jsonResponse(parsed, 200, origin);
-        }
-      }
-    } catch (_) {}
-  }
-
-  // 3. Señal explícita para usar el generador determinista local anclado al PDF
+  // 2. Señal explícita para usar el generador determinista local anclado al documento (sin LLM externo pago)
   return jsonResponse({
     fallbackRequired: true,
     code: 'LOCAL_PDF_BUILDER',
-    engine: 'Motor Local Basado en PDF',
+    engine: 'Motor Local Basado en Documento ($0 Cloud)',
+    localOnly: true,
     rateLimitRemaining: rl.remaining
   }, 200, origin);
 }
@@ -2066,9 +2041,10 @@ export default {
       return jsonResponse({
         status: 'ok',
         service: 'stemos-edge-worker',
-        version: '7.1.0-production',
-        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'Fase4-Placement', 'Fase5-Certificados', 'Fase6-OfflineAudio-B2B'],
+        version: '7.2.0-production',
+        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'Fase4-Placement', 'Fase5-Certificados', 'Fase6-OfflineAudio-B2B', 'Fase7-PostTest-LiveKPIs-MyLab'],
         placementLocalOnly: true,
+        teacherLabLocalOnly: true,
         billingGuard: 'active',
         pricingMxn: { quarterly: STEMOS_PLANS.quarterly.minMxn, annual: STEMOS_PLANS.annual.minMxn }
       }, 200, origin);

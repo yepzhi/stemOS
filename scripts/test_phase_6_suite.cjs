@@ -59,7 +59,7 @@ test('6.2 stemos_audio_mode.js + app.html + sw.js: Offline Track Downloader, Voi
   assert(audioJs.includes('btn-offline-track-audio-'), 'Missing Offline Download button in track panel');
   assert(appHtml.includes('id="stemos-audio-engine-source"'), 'Missing voice engine source indicator in app.html');
   assert(appShellCss.includes('.stemos-audio-offline-btn'), 'Missing offline download button CSS in app-shell.css');
-  assert(/const SW_VERSION = '7\.1\.0';/.test(swJs), 'sw.js must be at SW_VERSION 7.1.0');
+  assert(/const SW_VERSION = '7\.[12]\.0';/.test(swJs), 'sw.js must be at SW_VERSION >= 7.1.0');
   assert(swJs.includes("AUDIO_OFFLINE_CACHE = 'stemos-audio-offline-v1'"), 'sw.js must isolate offline audio cache');
   assert(swJs.includes('cache !== CACHE_NAME && cache !== AUDIO_OFFLINE_CACHE'), 'sw.js activate must preserve offline audio cache');
 });

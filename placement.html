@@ -1502,6 +1502,15 @@
                     </svg>
                     <span id="welcome-badge-text">RapidCheck · Examen de Colocación 30–45 Min (5 Competencias)</span>
                 </div>
+                <div id="placement-mode-switcher" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;" role="group" aria-label="Tipo de evaluación">
+                    <button type="button" id="btn-mode-pre" onclick="setPlacementTestMode('pre')" style="flex:1; min-width:160px; min-height:44px; padding:10px 14px; border-radius:12px; border:2px solid #0284c7; background:#e0f2fe; color:#0369a1; font-weight:800; font-size:0.84rem; cursor:pointer;">
+                        <i class="fa-solid fa-compass"></i> Diagnóstico Inicial (Pre-Test)
+                    </button>
+                    <button type="button" id="btn-mode-post" onclick="setPlacementTestMode('post')" style="flex:1; min-width:160px; min-height:44px; padding:10px 14px; border-radius:12px; border:1.5px solid #cbd5e1; background:#ffffff; color:#475569; font-weight:700; font-size:0.84rem; cursor:pointer;">
+                        <i class="fa-solid fa-chart-line"></i> Evaluación de Salida (Post-Test)
+                    </button>
+                </div>
+
                 <h1 id="welcome-heading">RapidCheck <span class="highlight">Placement Test</span></h1>
                 <p class="subtitle" id="welcome-subtitle-text" style="font-size:1.02rem; color:#475569; margin-bottom:20px; line-height:1.6;">
                     Evaluación diagnóstica estandarizada de inglés general (30–45 minutos) calibrada bajo el Marco Común Europeo (MCER/CEFR A1–B2) que integra Gramática, Listening, Reading, Speaking y Writing 100% locales.
@@ -1952,6 +1961,17 @@
                     <i class="fa-solid fa-shield-halved"></i> <strong>Regla de Techo Productivo Aplicada:</strong> Para evitar ubicarte en un nivel superior a tu producción activa, tu nivel final fue ajustado en función de tus competencias de Writing y Speaking.
                 </div>
 
+                <!-- Pre vs Post Progress Comparison Card (Fase 7) -->
+                <div id="placement-pre-post-card" style="display:none; background:linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%); border:1.5px solid #5eead4; border-radius:18px; padding:18px 20px; margin-bottom:18px; text-align:left;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <div style="font-weight:800; font-size:0.96rem; color:#0f766e;">
+                            <i class="fa-solid fa-arrow-trend-up"></i> Evidencia de Progreso Real (Pre-Test vs. Post-Test)
+                        </div>
+                        <span id="post-gain-badge" style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:800; background:#0d9488; color:#ffffff;"></span>
+                    </div>
+                    <div id="placement-pre-post-body" style="font-size:0.86rem; color:#0f172a; line-height:1.55;"></div>
+                </div>
+
                 <!-- 5-Skill Breakdown Card -->
                 <div class="breakdown-card">
                     <h3 style="font-size:0.95rem; font-weight:800; color:var(--text-main); margin-bottom:14px; text-transform:uppercase; letter-spacing:0.5px;">
@@ -2349,6 +2369,7 @@
 
         // ── State Management ──
         const state = {
+            testMode: 'pre',
             currentScreen: 'screen-welcome',
             currentIndex: 0,
             answers: new Array(26).fill(null),
@@ -4053,38 +4074,53 @@
                 placementCompleted: true,
                 diagnosticFolio: state.student.folio
             };
-            localStorage.setItem('stemos_student_profile', JSON.stringify(profile));
-            localStorage.setItem('stemos_current_user', JSON.stringify({
-                name: `${state.student.firstName} ${state.student.lastName}`,
-                email: state.student.email,
-                role: 'student'
-            }));
-            localStorage.setItem('stemos_placement_completed', 'true');
-            localStorage.setItem('stemos_active_mcer_level', assignedLevel);
+            // Avoid overwriting baseline Pre-Test when running Exit Evaluation (?mode=post)
+            if (state.testMode === 'post') {
+                if (window.STEMOS_FIREBASE && typeof window.STEMOS_FIREBASE.savePostTestDiagnostic === 'function') {
+                    try {
+                        window.STEMOS_FIREBASE.savePostTestDiagnostic(payload);
+                    } catch (e) {
+                        console.warn('[stemOS Placement] Post-Test save failed:', e);
+                    }
+                } else {
+                    try {
+                        localStorage.setItem('stemos_post_test', JSON.stringify(Object.assign({}, payload, { mode: 'post' })));
+                    } catch (_) {}
+                }
+            } else {
+                localStorage.setItem('stemos_student_profile', JSON.stringify(profile));
+                localStorage.setItem('stemos_current_user', JSON.stringify({
+                    name: `${state.student.firstName} ${state.student.lastName}`,
+                    email: state.student.email,
+                    role: 'student'
+                }));
+                localStorage.setItem('stemos_placement_completed', 'true');
+                localStorage.setItem('stemos_active_mcer_level', assignedLevel);
 
-            const passport = sanitizer({
-                student: state.student,
-                level: assignedLevel,
-                assignedLevel: assignedLevel,
-                score: totalScore,
-                totalScore: totalScore,
-                percentage: result.percentage,
-                diagnosticScope: result.diagnosticScope || '5-skills-full',
-                provisional: Boolean(result.provisional),
-                sectionScores: result.sectionScores,
-                folio: state.student.folio || ('STEMOS-MCER-' + Math.floor(1000 + Math.random() * 9000)),
-                issuedAt: new Date().toISOString(),
-                fastTrackEligible: ['B1', 'B2'].includes(assignedLevel),
-                recommendedTrackId: assignedLevel === 'A1' ? 'mcer-track-a1' : assignedLevel === 'A2' ? 'mcer-track-a2' : assignedLevel === 'B1' ? 'mcer-track-b1' : 'mcer-track-b2'
-            });
-            localStorage.setItem('stemos_diagnostic_passport', JSON.stringify(passport));
+                const passport = sanitizer({
+                    student: state.student,
+                    level: assignedLevel,
+                    assignedLevel: assignedLevel,
+                    score: totalScore,
+                    totalScore: totalScore,
+                    percentage: result.percentage,
+                    diagnosticScope: result.diagnosticScope || '5-skills-full',
+                    provisional: Boolean(result.provisional),
+                    sectionScores: result.sectionScores,
+                    folio: state.student.folio || ('STEMOS-MCER-' + Math.floor(1000 + Math.random() * 9000)),
+                    issuedAt: new Date().toISOString(),
+                    fastTrackEligible: ['B1', 'B2'].includes(assignedLevel),
+                    recommendedTrackId: assignedLevel === 'A1' ? 'mcer-track-a1' : assignedLevel === 'A2' ? 'mcer-track-a2' : assignedLevel === 'B1' ? 'mcer-track-b1' : 'mcer-track-b2'
+                });
+                localStorage.setItem('stemos_diagnostic_passport', JSON.stringify(passport));
 
-            // Sync to universal ecosystem adapter & Cloud Firestore (zero audio blobs)
-            if (window.STEMOS_FIREBASE && typeof window.STEMOS_FIREBASE.savePlacementDiagnostic === 'function') {
-                try {
-                    window.STEMOS_FIREBASE.savePlacementDiagnostic(payload);
-                } catch (e) {
-                    console.warn('[stemOS Placement] Firestore diagnostic sync failed:', e);
+                // Sync to universal ecosystem adapter & Cloud Firestore (zero audio blobs)
+                if (window.STEMOS_FIREBASE && typeof window.STEMOS_FIREBASE.savePlacementDiagnostic === 'function') {
+                    try {
+                        window.STEMOS_FIREBASE.savePlacementDiagnostic(payload);
+                    } catch (e) {
+                        console.warn('[stemOS Placement] Firestore diagnostic sync failed:', e);
+                    }
                 }
             }
 
@@ -4172,6 +4208,52 @@
             if (spNoteEl) spNoteEl.textContent = res.speakingNote || '';
 
             const fbListEl = document.getElementById('res-productive-feedback-list');
+            // Fase 7: Render Pre vs. Post Progress Evidence when baseline Pre-Test exists or in post mode
+            const prePostCard = document.getElementById('placement-pre-post-card');
+            if (prePostCard) {
+                let baseline = null;
+                try {
+                    const rawPre = localStorage.getItem('stemos_placement_test');
+                    if (rawPre) baseline = JSON.parse(rawPre);
+                } catch (_) {}
+
+                if (state.testMode === 'post' || (baseline && baseline.result && baseline.completedAt !== res.completedAt && localStorage.getItem('stemos_post_test'))) {
+                    const bRes = (baseline && baseline.result) || {};
+                    const preLvl = bRes.assignedLevel || bRes.level || 'A1';
+                    const prePts = Number(bRes.totalScore ?? bRes.score ?? 0);
+                    const deltaPts = baseline ? (totalScore - prePts) : 0;
+                    const badgeEl = document.getElementById('post-gain-badge');
+                    const bodyEl = document.getElementById('placement-pre-post-body');
+                    prePostCard.style.display = 'block';
+                    if (baseline) {
+                        if (badgeEl) badgeEl.textContent = `${preLvl} → ${lvl} (${deltaPts >= 0 ? '+' : ''}${deltaPts} pts)`;
+                        if (bodyEl) {
+                            bodyEl.innerHTML = `
+                                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:10px;">
+                                    <div style="background:#fff; padding:10px 12px; border-radius:10px; border:1px solid #cbd5e1;">
+                                        <div style="font-size:0.72rem; color:#64748b; font-weight:700;">PRE-TEST (INICIO)</div>
+                                        <div style="font-size:1.15rem; font-weight:900; color:#334155;">${preLvl} &bull; ${prePts}/100</div>
+                                    </div>
+                                    <div style="background:#fff; padding:10px 12px; border-radius:10px; border:1.5px solid #14b8a6;">
+                                        <div style="font-size:0.72rem; color:#0f766e; font-weight:700;">POST-TEST (SALIDA)</div>
+                                        <div style="font-size:1.15rem; font-weight:900; color:#0f766e;">${lvl} &bull; ${totalScore}/100</div>
+                                    </div>
+                                    <div style="background:#fff; padding:10px 12px; border-radius:10px; border:1px solid #cbd5e1;">
+                                        <div style="font-size:0.72rem; color:#64748b; font-weight:700;">GANANCIA NETA</div>
+                                        <div style="font-size:1.15rem; font-weight:900; color:${deltaPts >= 0 ? '#059669' : '#dc2626'};">${deltaPts >= 0 ? '+' : ''}${deltaPts} puntos</div>
+                                    </div>
+                                </div>
+                                <div style="font-size:0.78rem; color:#334155;">Esta evidencia comparativa queda disponible para el reporte ejecutivo de tu docente e institución sin sobrescribir tu diagnóstico inicial.</div>
+                            `;
+                        }
+                    } else {
+                        if (badgeEl) badgeEl.textContent = `Evaluación de Salida · ${lvl}`;
+                        if (bodyEl) bodyEl.textContent = 'Post-Test registrado en este dispositivo. Cuando exista un Pre-Test inicial previo se mostrará el comparativo automático de ganancia MCER.';
+                    }
+                } else {
+                    prePostCard.style.display = 'none';
+                }
+            }
             if (fbListEl) {
                 const cards = [];
                 (res.writingDetails || []).forEach((wd, i) => {
@@ -4562,8 +4644,40 @@
         }
         window.handlePlacementWaiver = handlePlacementWaiver;
 
+        function setPlacementTestMode(mode) {
+            state.testMode = mode === 'post' ? 'post' : 'pre';
+            const preBtn = document.getElementById('btn-mode-pre');
+            const postBtn = document.getElementById('btn-mode-post');
+            const heading = document.getElementById('welcome-heading');
+            const noticeTitle = document.getElementById('diag-notice-title');
+            if (preBtn && postBtn) {
+                const isPost = state.testMode === 'post';
+                preBtn.style.border = isPost ? '1.5px solid #cbd5e1' : '2px solid #0284c7';
+                preBtn.style.background = isPost ? '#ffffff' : '#e0f2fe';
+                preBtn.style.color = isPost ? '#475569' : '#0369a1';
+                postBtn.style.border = isPost ? '2px solid #0d9488' : '1.5px solid #cbd5e1';
+                postBtn.style.background = isPost ? '#ccfbf1' : '#ffffff';
+                postBtn.style.color = isPost ? '#0f766e' : '#475569';
+            }
+            if (heading) {
+                heading.innerHTML = state.testMode === 'post'
+                    ? 'Evaluación de Salida <span class="highlight">Post-Test</span>'
+                    : 'RapidCheck <span class="highlight">Placement Test</span>';
+            }
+            if (noticeTitle) {
+                noticeTitle.textContent = state.testMode === 'post'
+                    ? 'Evaluación Comparativa Pre vs. Post-Test (Ruta A Local)'
+                    : 'Diagnóstico Inicial RapidCheck (Ruta A Local)';
+            }
+        }
+        window.setPlacementTestMode = setPlacementTestMode;
+
         // ── Initialization Entry Point ──
         window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const qp = new URLSearchParams(window.location.search || '');
+                if (qp.get('mode') === 'post') setPlacementTestMode('post');
+            } catch (_) {}
             setPlacementLanguage(currentLang);
             populatePlacementCareers();
             checkExistingStudentProfile();

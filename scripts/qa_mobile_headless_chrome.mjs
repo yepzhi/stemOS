@@ -286,8 +286,9 @@ async function runAudit() {
       const dock = document.querySelector('.ed-mobile-bottom-dock');
       const dockRect = dock ? dock.getBoundingClientRect() : null;
       const engineBadge = Boolean(document.getElementById('stemos-audio-engine-source'));
+      const habitCard = Boolean(document.getElementById('stemos-weekly-habit-card'));
       const audioModOk = Boolean(window.STEMOS_AUDIO_MODE && typeof window.STEMOS_AUDIO_MODE.downloadTrackOffline === 'function');
-      return { ok: audioModOk && engineBadge && Boolean(ttsStatus), ttsStatus, dockHeight: dockRect ? Math.round(dockRect.height) : 0, audioModOk, engineBadge };
+      return { ok: audioModOk && engineBadge && habitCard && Boolean(ttsStatus), ttsStatus, dockHeight: dockRect ? Math.round(dockRect.height) : 0, audioModOk, engineBadge, habitCard };
     })()`);
     report.push({ flow: 'app-mobile-audio-v2', ...appFlow });
     report.push(await inspectLayout('app@390x844', 390));
@@ -356,6 +357,39 @@ async function runAudit() {
     })()`);
     report.push({ flow: 'teacher-markbook-and-dialogs', ...teacherFlow });
     report.push(await inspectLayout('teacher@390x844', 390));
+
+    // 5b. teacher.html Phase 7 Live KPIs & Progreso (30 fictional demo students + MyLab)
+    const teacherP7Mobile = await cdp.evaluate(`(async () => {
+      const wait = (ms) => new Promise(r => setTimeout(r, ms));
+      const nav = document.getElementById('nav-live-analytics');
+      if (nav) nav.click();
+      else if (typeof window.showView === 'function') window.showView('live-analytics');
+      await wait(350);
+      const rows = document.querySelectorAll('#p7-students-tbody tr').length;
+      const svgCount = document.querySelectorAll('#p7-svg-chart-wrap svg').length;
+      if (typeof window.triggerPhase7LiveSimulation === 'function') window.triggerPhase7LiveSimulation();
+      await wait(120);
+      const ticker = document.getElementById('p7-live-ticker')?.innerText || '';
+      const navLab = document.getElementById('nav-teacher-lab');
+      if (navLab) navLab.click();
+      await wait(250);
+      const hasPaste = Boolean(document.getElementById('tlab-paste-text'));
+      const hasPrompt = Boolean(document.getElementById('tlab-prompt-inspector'));
+      if (nav) nav.click();
+      await wait(250);
+      return {
+        ok: rows === 30 && svgCount === 1 && ticker.includes('En vivo:') && hasPaste && hasPrompt,
+        rows,
+        svgCount,
+        tickerOk: ticker.includes('En vivo:'),
+        hasPaste,
+        hasPrompt
+      };
+    })()`);
+    report.push({ flow: 'teacher-live-kpis-30demo-and-mylab', ...teacherP7Mobile });
+    report.push(await inspectLayout('teacher-live-kpis@390x844', 390));
+    await setViewport(360, 800, true);
+    report.push(await inspectLayout('teacher-live-kpis@360x800', 360));
     await setViewport(1440, 900, false);
     report.push(await inspectLayout('teacher@1440x900', 1440));
 

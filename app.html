@@ -1628,6 +1628,27 @@
                         <!-- Sección Modo Audio por Track/Nivel MCER -->
                         <div id="mcer-audio-mode-panel" class="stemos-audio-track-panel" aria-label="Modo Audio MCER"></div>
 
+                        <!-- Resumen Semanal, Evidencia Post-Test y Recordatorios del Sistema (Fase 7) -->
+                        <section id="stemos-weekly-habit-card" aria-label="Hábito semanal y evaluación de salida" style="background:linear-gradient(135deg,#f8fafc 0%,#ecfeff 100%); border:1.5px solid #bae6fd; border-radius:16px; padding:14px 16px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                            <div style="min-width:200px; flex:1;">
+                                <div style="font-size:0.75rem; font-weight:800; color:#0369a1; text-transform:uppercase; letter-spacing:0.4px;">
+                                    <i class="fa-solid fa-fire-flame-curved" style="color:#f59e0b;"></i> Hábito Semanal &amp; Progreso
+                                </div>
+                                <div id="habit-weekly-summary-text" style="font-size:0.86rem; color:#0f172a; font-weight:600; margin-top:3px; line-height:1.45;">
+                                    1 micro-sesión de 5 min al día mantiene tu racha activa y evita retroceso después de la primera semana.
+                                </div>
+                                <div id="habit-notification-status" style="font-size:0.75rem; color:#475569; margin-top:4px;"></div>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                <button type="button" id="btn-enable-study-reminders" onclick="enableStudentHabitNotifications()" style="min-height:44px; padding:8px 14px; border-radius:10px; border:1.5px solid #0284c7; background:#ffffff; color:#0369a1; font-weight:700; font-size:0.82rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                                    <i class="fa-solid fa-bell"></i> Activar avisos de estudio
+                                </button>
+                                <a href="placement.html?mode=post" id="link-post-test-eval" style="min-height:44px; padding:8px 14px; border-radius:10px; background:#0d9488; color:#ffffff; font-weight:800; font-size:0.82rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                                    <i class="fa-solid fa-chart-line"></i> Evaluación Post-Test
+                                </a>
+                            </div>
+                        </section>
+
                         <!-- ════ VISTA 1: RUTA INTERACTIVA (THE SNAKE) ════ -->
                         <div class="stemos-duo-path-view" id="stemos-duo-path-view">
                             <div class="skeleton-snake-section stemos-stage-3">
@@ -4739,7 +4760,74 @@
     </section>
 
     <script>
-        window.STEMOS_VERSION = 'v1.1.7';
+        window.STEMOS_VERSION = 'v7.2.0';
+
+        function updateWeeklyHabitCard() {
+            const sumEl = document.getElementById('habit-weekly-summary-text');
+            const stEl = document.getElementById('habit-notification-status');
+            if (!sumEl) return;
+            try {
+                const prof = JSON.parse(localStorage.getItem('stemos_student_profile') || '{}');
+                const pre = JSON.parse(localStorage.getItem('stemos_placement_test') || 'null');
+                const post = JSON.parse(localStorage.getItem('stemos_post_test') || 'null');
+                const xp = Number(prof.xp || localStorage.getItem('stemos_xp') || 0);
+                const hrs = Number(prof.totalHours || 0);
+                if (post && post.result) {
+                    const preLvl = pre?.result?.assignedLevel || prof.cefrLevel || 'A1';
+                    const postLvl = post.result.assignedLevel || post.result.level || preLvl;
+                    sumEl.innerHTML = `Progreso verificado: <strong>${preLvl} → ${postLvl}</strong> (${post.result.totalScore ?? 0}/100) &bull; ${xp} XP acumulados.`;
+                } else {
+                    const streak = document.getElementById('duo-streak-count')?.textContent || '1';
+                    sumEl.innerHTML = `Racha actual: <strong>${streak} día(s)</strong> &bull; ${xp} XP. Meta semanal: completar 3 bloques cortos antes del domingo.`;
+                }
+                if (stEl) {
+                    if (!('Notification' in window)) {
+                        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+                        stEl.textContent = isIos
+                            ? 'En iPhone/iPad: usa Compartir → "Agregar a pantalla de inicio" para recibir avisos en la app.'
+                            : 'Tu navegador no soporta notificaciones nativas; podrás ver tu resumen semanal aquí.';
+                    } else if (Notification.permission === 'granted') {
+                        stEl.textContent = 'Avisos suaves activados en este dispositivo (máximo 1 recordatorio por sesión inactiva).';
+                    } else if (Notification.permission === 'denied') {
+                        stEl.textContent = 'Notificaciones bloqueadas en ajustes del navegador; puedes activarlas cuando gustes.';
+                    } else {
+                        stEl.textContent = 'Opcional: recibe un recordatorio amable del sistema cuando lleves >3 días sin practicar.';
+                    }
+                }
+            } catch (_) {}
+        }
+
+        async function enableStudentHabitNotifications() {
+            const stEl = document.getElementById('habit-notification-status');
+            if (!('Notification' in window)) {
+                updateWeeklyHabitCard();
+                return;
+            }
+            try {
+                const perm = await Notification.requestPermission();
+                if (perm === 'granted') {
+                    localStorage.setItem('stemos_habit_notify_optin', '1');
+                    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+                        const reg = await navigator.serviceWorker.ready;
+                        if (reg && typeof reg.showNotification === 'function') {
+                            await reg.showNotification('stemOS · Hábito Semanal Activado', {
+                                body: 'Solo te avisaremos suavemente si llevas varios días sin practicar o hay resumen semanal.',
+                                icon: '/icon-192.svg',
+                                tag: 'stemos-weekly-habit',
+                                data: { url: '/app.html' }
+                            });
+                        }
+                    } else {
+                        new Notification('stemOS · Hábito Semanal Activado', {
+                            body: 'Recordatorios suaves listos en este navegador.'
+                        });
+                    }
+                }
+            } catch (_) {}
+            updateWeeklyHabitCard();
+        }
+        window.enableStudentHabitNotifications = enableStudentHabitNotifications;
+        window.addEventListener('DOMContentLoaded', updateWeeklyHabitCard);
     </script>
 </body>
 

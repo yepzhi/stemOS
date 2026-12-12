@@ -869,6 +869,87 @@
         },
 
         /**
+         * Save exit evaluation (Post-Test) separately from initial Pre-Test placement,
+         * computing CEFR point & band gains without overwriting the baseline Pre-Test.
+         */
+        savePostTestDiagnostic: function (diagnosticPayload) {
+            if (!diagnosticPayload) return null;
+            const sanitizer = (typeof window !== 'undefined' && window.STEMOS_PLACEMENT_TEST && typeof window.STEMOS_PLACEMENT_TEST.sanitizePlacementPayloadForStorage === 'function')
+                ? window.STEMOS_PLACEMENT_TEST.sanitizePlacementPayloadForStorage
+                : function (obj) {
+                    try {
+                        return JSON.parse(JSON.stringify(obj, function (k, v) {
+                            if (['audioBlob', 'blob', 'audioFile', 'audioUrl', 'recordedAudioUrl', 'audioBase64', 'rawAudio'].includes(k)) return undefined;
+                            if (typeof v === 'string' && /^(data:audio\/|blob:)/i.test(v)) return undefined;
+                            return v;
+                        }));
+                    } catch (_) { return obj; }
+                };
+            const cleanPayload = sanitizer(diagnosticPayload) || diagnosticPayload;
+            cleanPayload.mode = 'post';
+            const folio = (cleanPayload.student && cleanPayload.student.folio) || ('STEMOS-POST-' + Date.now().toString(36).toUpperCase());
+
+            // Read baseline Pre-Test from localStorage to compute Pre -> Post gain
+            let prePayload = null;
+            try {
+                const rawPre = localStorage.getItem('stemos_placement_test');
+                if (rawPre) prePayload = JSON.parse(rawPre);
+            } catch (_) {}
+
+            const preRes = (prePayload && prePayload.result) || {};
+            const postRes = cleanPayload.result || {};
+            const preScore = Number(preRes.totalScore ?? preRes.score ?? 0);
+            const postScore = Number(postRes.totalScore ?? postRes.score ?? 0);
+            const preLevel = preRes.assignedLevel || preRes.level || 'A1';
+            const postLevel = postRes.assignedLevel || postRes.level || 'A1';
+            const order = ['A1', 'A2', 'B1', 'B2'];
+            const cefrGainPoints = prePayload ? (postScore - preScore) : 0;
+            const cefrStepsGained = prePayload ? Math.max(0, order.indexOf(postLevel) - order.indexOf(preLevel)) : 0;
+
+            cleanPayload.comparison = {
+                hasBaseline: Boolean(prePayload),
+                preLevel,
+                preScore,
+                postLevel,
+                postScore,
+                cefrGainPoints,
+                cefrStepsGained
+            };
+
+            try {
+                localStorage.setItem('stemos_post_' + folio, JSON.stringify(cleanPayload));
+                localStorage.setItem('stemos_post_test', JSON.stringify(cleanPayload));
+            } catch (_) {}
+
+            if (cleanPayload.student) {
+                const std = cleanPayload.student;
+                const studentId = std.folio || ('std-' + (std.matricula || Date.now().toString(36)));
+                this.registerStudent({
+                    id: studentId,
+                    studentId: studentId,
+                    name: (std.firstName && std.lastName) ? (std.firstName + ' ' + std.lastName) : (std.fullName || 'Student'),
+                    matricula: std.matricula || '',
+                    email: std.email || '',
+                    institutionId: (std.institution === 'UTyP' || std.institution === 'UPMXL') ? 'upbc-mexicali' : (std.institution || 'tecnm-saltillo'),
+                    careerId: std.careerId || 'upbc-mecatronica',
+                    careerName: std.career || 'Ingeniería Mecatrónica',
+                    postTestCompleted: true,
+                    postFolio: folio,
+                    postCefrLevel: postLevel,
+                    postCefrScore: postScore,
+                    postSectionScores: postRes.sectionScores || null,
+                    postCompletedAt: cleanPayload.completedAt || new Date().toISOString(),
+                    cefrGainPoints,
+                    cefrStepsGained
+                });
+            }
+
+            this.syncDiagnosticToCloud(cleanPayload);
+            this._broadcastStateChange('post_diagnostic_saved', cleanPayload);
+            return cleanPayload;
+        },
+
+        /**
          * Sync diagnostic result to Cloud Firestore (scores, transcripts, texts & feedback only)
          */
         syncDiagnosticToCloud: async function (diagnosticPayload) {
