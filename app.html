@@ -881,13 +881,26 @@
             display: none;
         }
 
+        @media (display-mode: standalone) {
+            html body {
+                padding-top: calc(env(safe-area-inset-top, 0px) + 18px) !important;
+            }
+            html body .ed-top-header {
+                margin-top: 6px;
+            }
+        }
         @media (max-width: 839px) {
             body {
                 overflow-y: auto !important;
                 height: auto !important;
                 min-height: 100dvh;
-                padding-top: max(0px, env(safe-area-inset-top)) !important;
+                padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
                 padding-bottom: calc(64px + max(12px, env(safe-area-inset-bottom))) !important;
+            }
+            @supports (padding: env(safe-area-inset-top)) {
+                .ed-top-header {
+                    padding-top: 4px;
+                }
             }
             .dashboard-container.ed-theme-container {
                 flex-direction: column !important;
