@@ -16,6 +16,7 @@
     <link rel="icon" type="image/svg+xml" href="/icon-192.svg">
     <link rel="apple-touch-icon" href="/icon-192.svg">
     <script src="/content/stemos_pwa.js" defer></script>
+    <script src="/content/stemos_funnel_push.js" defer></script>
     <script src="/content/stemos_rum.js" defer></script>
     <script src="/content/stemos_phonetics.js" defer></script>
     <script src="/content/stemos_sync.js" defer></script>
@@ -4115,6 +4116,9 @@
                 localStorage.setItem('stemos_diagnostic_passport', JSON.stringify(passport));
 
                 // Sync to universal ecosystem adapter & Cloud Firestore (zero audio blobs)
+                if (window.STEMOS_FUNNEL_PUSH) {
+                    window.STEMOS_FUNNEL_PUSH.trackFunnelStep('placement_completed', { level: assignedLevel, score: totalScore });
+                }
                 if (window.STEMOS_FIREBASE && typeof window.STEMOS_FIREBASE.savePlacementDiagnostic === 'function') {
                     try {
                         window.STEMOS_FIREBASE.savePlacementDiagnostic(payload);

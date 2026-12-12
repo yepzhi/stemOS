@@ -109,13 +109,13 @@ async function loadWorker() {
       assert(adminHtml.includes(id), `Missing ${id} in admin.html`);
     }
     assert(teacherHtml.includes('id="btn-p7-exec-pdf"') && teacherHtml.includes('content/stemos_b2b_pilot_kit.js'));
-    assert(/const SW_VERSION = '7\.3\.0';/.test(swJs), 'sw.js must be bumped to 7.3.0');
+    assert(/const SW_VERSION = '7\.[3-9]\.0';/.test(swJs), 'sw.js must be bumped to >= 7.3.0');
     assert(swJs.includes("'/content/stemos_b2b_pilot_kit.js'"));
 
     const worker = await loadWorker();
     const res = await worker.fetch(new Request('https://stemos.org/api/health'), {});
     const health = await res.json();
-    assert.strictEqual(health.version, '7.3.0-production');
+    assert(/^7\.[3-9]\.0-production$/.test(health.version), `Unexpected worker version: ${health.version}`);
     assert(health.phases.includes('Fase8-B2B-PilotKit-PWA-Guard'));
   });
 

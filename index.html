@@ -14,6 +14,7 @@
   <link rel="icon" type="image/svg+xml" href="/icon-192.svg">
   <link rel="apple-touch-icon" href="/icon-192.svg">
   <script src="/content/stemos_pwa.js" defer fetchpriority="low"></script>
+  <script src="/content/stemos_funnel_push.js" defer fetchpriority="low"></script>
   <script src="/content/stemos_rum.js" defer fetchpriority="low"></script>
   <script src="/content/stemos_phonetics.js" defer fetchpriority="low"></script>
   <script src="/content/stemos_sync.js" defer fetchpriority="low"></script>
@@ -5380,6 +5381,7 @@
 
         const es = isEs();
         if (stepIdx >= DEMO_STEPS.length) {
+          if (window.STEMOS_FUNNEL_PUSH) window.STEMOS_FUNNEL_PUSH.trackFunnelStep('demo_60s_completed', { score });
           if (stepLabel) stepLabel.textContent = es ? 'Resultado de tu demo (60s)' : 'Your 60s Demo Result';
           if (fill) fill.style.width = '100%';
           const band = score === 3 ? 'B1–B2 (Intermedio / Avanzado)' : (score === 2 ? 'A2–B1 (Plataforma / Umbral)' : 'A1–A2 (Inicial / Base)');

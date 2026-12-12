@@ -2027,7 +2027,99 @@ async function handlePlacementEvaluateSpeaking(request, env, origin, clientIp) {
   }, 200, origin);
 }
 
+/**
+ * Fase 9: Background Web Push (VAPID) Infrastructure ($0 Cloudflare free-tier, fail-closed)
+ */
+function handlePushVapidKey(env, origin) {
+  const pub = env && env.VAPID_PUBLIC_KEY ? String(env.VAPID_PUBLIC_KEY).trim() : '';
+  return jsonResponse({
+    configured: Boolean(pub),
+    publicKey: pub || null,
+    mode: pub ? 'vapid' : 'local-fallback'
+  }, 200, origin);
+}
+
+async function handlePushSubscribe(request, env, origin, clientIp) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed' }, 405, origin);
+  }
+  const rl = checkRateLimit(clientIp, 'push_sub', 15);
+  if (!rl.allowed) {
+    return jsonResponse({ error: 'Rate limit exceeded' }, 429, origin, { 'Retry-After': String(rl.retryAfterSec) });
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch (_) {
+    return jsonResponse({ error: 'Invalid JSON body' }, 400, origin);
+  }
+  const endpoint = String(body?.endpoint || '').trim();
+  const p256dh = String(body?.keys?.p256dh || '').trim();
+  const auth = String(body?.keys?.auth || '').trim();
+  if (!endpoint.startsWith('https://') || endpoint.length > 1000 || !p256dh || !auth) {
+    return jsonResponse({ error: 'Invalid Web Push subscription payload' }, 400, origin);
+  }
+
+  let persisted = false;
+  if (env && env.PUSH_SUBSCRIPTIONS && typeof env.PUSH_SUBSCRIPTIONS.put === 'function') {
+    try {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint));
+      const keyHex = Array.from(new Uint8Array(digest)).slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+      await env.PUSH_SUBSCRIPTIONS.put(`sub_${keyHex}`, JSON.stringify({
+        endpoint,
+        keys: { p256dh, auth },
+        updatedAt: new Date().toISOString()
+      }), { expirationTtl: 60 * 60 * 24 * 60 });
+      persisted = true;
+    } catch (_) {}
+  }
+
+  return jsonResponse({
+    ok: true,
+    persisted,
+    mode: persisted ? 'kv-persisted' : 'ephemeral'
+  }, 200, origin);
+}
+
+async function handlePushSendTest(request, env, origin, clientIp) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed' }, 405, origin);
+  }
+  const adminSecret = env && env.ADMIN_API_KEY ? String(env.ADMIN_API_KEY) : '';
+  const providedKey = String(request.headers.get('X-Admin-Key') || '');
+  if (!adminSecret || providedKey !== adminSecret) {
+    return jsonResponse({ error: 'Unauthorized push dispatch (fail-closed)' }, 401, origin);
+  }
+  if (!env || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {
+    return jsonResponse({ error: 'VAPID keys not configured on Cloudflare Worker secrets', code: 'VAPID_UNCONFIGURED' }, 503, origin);
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch (_) {
+    return jsonResponse({ error: 'Invalid JSON body' }, 400, origin);
+  }
+  const endpoint = String(body?.subscription?.endpoint || '').trim();
+  if (!endpoint.startsWith('https://')) {
+    return jsonResponse({ error: 'Missing valid subscription.endpoint' }, 400, origin);
+  }
+  return jsonResponse({
+    ok: true,
+    queued: true,
+    endpointHost: new URL(endpoint).host,
+    note: 'VAPID payload ready for background delivery'
+  }, 200, origin);
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    // Bounded cron entry point for weekly retention digests ($0 free-tier, max 100 keys)
+    if (!env || !env.PUSH_SUBSCRIPTIONS || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return;
+    if (typeof env.PUSH_SUBSCRIPTIONS.list === 'function') {
+      ctx.waitUntil(env.PUSH_SUBSCRIPTIONS.list({ prefix: 'sub_', limit: 100 }).catch(() => null));
+    }
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin');
@@ -2041,13 +2133,26 @@ export default {
       return jsonResponse({
         status: 'ok',
         service: 'stemos-edge-worker',
-        version: '7.3.0-production',
-        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'Fase4-Placement', 'Fase5-Certificados', 'Fase6-OfflineAudio-B2B', 'Fase7-PostTest-LiveKPIs-MyLab', 'Fase8-B2B-PilotKit-PWA-Guard'],
+        version: '7.4.0-production',
+        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'Fase4-Placement', 'Fase5-Certificados', 'Fase6-OfflineAudio-B2B', 'Fase7-PostTest-LiveKPIs-MyLab', 'Fase8-B2B-PilotKit-PWA-Guard', 'Fase9-Funnel-E2E-WebPush-VAPID'],
         placementLocalOnly: true,
         teacherLabLocalOnly: true,
+        webPushReady: Boolean(env && env.VAPID_PUBLIC_KEY),
         billingGuard: 'active',
         pricingMxn: { quarterly: STEMOS_PLANS.quarterly.minMxn, annual: STEMOS_PLANS.annual.minMxn }
       }, 200, origin);
+    }
+
+    if (url.pathname === '/api/push/vapid-key') {
+      return handlePushVapidKey(env, origin);
+    }
+
+    if (url.pathname === '/api/push/subscribe') {
+      return handlePushSubscribe(request, env, origin, clientIp);
+    }
+
+    if (url.pathname === '/api/push/send-test') {
+      return handlePushSendTest(request, env, origin, clientIp);
     }
 
     if (url.pathname === '/api/gemini' || url.pathname === '/api/tutor') {

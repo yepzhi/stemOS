@@ -406,6 +406,9 @@
         benefits: 'ALL_MCER_AND_ESP_TRACKS'
       };
       setSubscription(subRecord);
+      if (window.STEMOS_FUNNEL_PUSH && typeof window.STEMOS_FUNNEL_PUSH.trackFunnelStep === 'function') {
+        window.STEMOS_FUNNEL_PUSH.trackFunnelStep('payment_or_voucher', { isVoucher: subRecord.isVoucher, plan: subRecord.plan });
+      }
       renderSuccess(subRecord, order.voluntaryContribution || 0);
     }
 

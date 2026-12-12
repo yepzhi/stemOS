@@ -449,10 +449,12 @@ async function runAudit() {
       const batch = typeof window.handleB2BGenerateVouchers === 'function' ? window.handleB2BGenerateVouchers() : null;
       await wait(120);
       const prevHtml = document.getElementById('b2b-voucher-preview-table')?.innerText || '';
+      const funnelHtml = document.getElementById('p9-funnel-bars-wrap')?.innerText || '';
       return {
-        ok: Boolean(impRes && impRes.students.length === 2 && batch && batch.count === 25 && prevHtml.includes('25 códigos')),
+        ok: Boolean(impRes && impRes.students.length === 2 && batch && batch.count === 25 && prevHtml.includes('25 códigos') && funnelHtml.includes('Demo 60s')),
         imported: impRes ? impRes.students.length : 0,
-        vouchersCount: batch ? batch.count : 0
+        vouchersCount: batch ? batch.count : 0,
+        funnelRendered: funnelHtml.includes('Demo 60s')
       };
     })()`);
     report.push({ flow: 'admin-b2b-pilot-kit', ...adminPilotFlow });

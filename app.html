@@ -18,6 +18,7 @@
     <link rel="icon" type="image/svg+xml" href="/icon-192.svg">
     <link rel="apple-touch-icon" href="/icon-192.svg">
     <script src="/content/stemos_pwa.js" defer fetchpriority="low"></script>
+    <script src="/content/stemos_funnel_push.js" defer fetchpriority="low"></script>
     <script src="/content/stemos_rum.js" defer fetchpriority="low"></script>
     <script src="/content/stemos_phonetics.js" defer fetchpriority="low"></script>
     <script src="/content/stemos_sync.js?v=2026.11.25" defer></script>
@@ -4767,6 +4768,9 @@
             const stEl = document.getElementById('habit-notification-status');
             if (!sumEl) return;
             try {
+                if (window.STEMOS_FUNNEL_PUSH && typeof window.STEMOS_IS_REGISTERED_APP_SESSION === 'function' && window.STEMOS_IS_REGISTERED_APP_SESSION()) {
+                    window.STEMOS_FUNNEL_PUSH.trackFunnelStep('app_unlocked');
+                }
                 const prof = JSON.parse(localStorage.getItem('stemos_student_profile') || '{}');
                 const pre = JSON.parse(localStorage.getItem('stemos_placement_test') || 'null');
                 const post = JSON.parse(localStorage.getItem('stemos_post_test') || 'null');
@@ -4811,11 +4815,18 @@
                 const perm = await Notification.requestPermission();
                 if (perm === 'granted') {
                     localStorage.setItem('stemos_habit_notify_optin', '1');
+                    let pushRes = { mode: 'local-fallback' };
+                    if (window.STEMOS_FUNNEL_PUSH && typeof window.STEMOS_FUNNEL_PUSH.subscribeToWebPush === 'function') {
+                        pushRes = await window.STEMOS_FUNNEL_PUSH.subscribeToWebPush();
+                    }
+                    const modeNote = pushRes.mode === 'web-push-vapid'
+                        ? 'Aviso en segundo plano (Web Push VAPID) activado.'
+                        : 'Solo te avisaremos suavemente si llevas varios días sin practicar o hay resumen semanal.';
                     if (navigator.serviceWorker && navigator.serviceWorker.ready) {
                         const reg = await navigator.serviceWorker.ready;
                         if (reg && typeof reg.showNotification === 'function') {
                             await reg.showNotification('stemOS · Hábito Semanal Activado', {
-                                body: 'Solo te avisaremos suavemente si llevas varios días sin practicar o hay resumen semanal.',
+                                body: modeNote,
                                 icon: '/icon-192.svg',
                                 tag: 'stemos-weekly-habit',
                                 data: { url: '/app.html' }
@@ -4823,7 +4834,7 @@
                         }
                     } else {
                         new Notification('stemOS · Hábito Semanal Activado', {
-                            body: 'Recordatorios suaves listos en este navegador.'
+                            body: modeNote
                         });
                     }
                 }

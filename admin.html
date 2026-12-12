@@ -2680,6 +2680,40 @@
                         </div>
                     </div>
 
+                    <!-- Embudo de Conversión + Auditoría E2E Pagos / Vouchers / Web Push (Fase 9) -->
+                    <div id="admin-conversion-funnel-card" class="glass-card" style="margin-bottom:24px; border:1px solid rgba(129,140,248,0.35);">
+                        <div class="card-header-flex" style="flex-wrap:wrap; gap:10px;">
+                            <div>
+                                <h3 class="card-head-title">
+                                    <i class="fa-solid fa-filter-circle-dollar" style="color:#818cf8;"></i>
+                                    <span>Embudo de Conversión &amp; Auditoría E2E (Pagos / Vouchers / Push)</span>
+                                </h3>
+                                <p style="font-size:0.84rem; color:var(--fg-muted); margin-top:4px;">
+                                    Seguimiento Demo 60s → Registro → Placement → Pago/Voucher → Campus y verificación en vivo de endpoints críticos.
+                                </p>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                <button type="button" id="btn-p9-funnel-demo" class="btn btn-teal btn-sm" style="min-height:44px;" onclick="renderAdminConversionFunnel('demo')">Vista Demo B2C/B2B</button>
+                                <button type="button" id="btn-p9-funnel-local" class="btn btn-outline btn-sm" style="min-height:44px;" onclick="renderAdminConversionFunnel('local')">Sesión Local Real</button>
+                                <button type="button" id="btn-p9-audit-payments" class="btn btn-emerald btn-sm" style="min-height:44px;" onclick="runAdminPaymentsPushAudit()">
+                                    <i class="fa-solid fa-shield-check"></i> Auditar Pagos/Vouchers/Push E2E
+                                </button>
+                            </div>
+                        </div>
+                        <div class="b2b-kit-grid" style="padding-top:14px;">
+                            <div class="b2b-kit-card">
+                                <h4 style="margin:0 0 10px; font-size:0.94rem; color:#f8fafc;">Embudo 5 Etapas (<span id="p9-funnel-rate">16%</span> conversión)</h4>
+                                <div id="p9-funnel-bars-wrap"></div>
+                            </div>
+                            <div class="b2b-kit-card">
+                                <h4 style="margin:0 0 10px; font-size:0.94rem; color:#f8fafc;">Diagnóstico E2E en Vivo ($0 gasto real)</h4>
+                                <div id="p9-audit-results" class="b2b-preview-box" style="margin-top:0; max-height:220px;">
+                                    Presiona "Auditar Pagos/Vouchers/Push E2E" para comprobar <code>/api/health</code>, anti-forja en <code>/api/vouchers/redeem</code>, validación Stripe y estado VAPID.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Individual Student Performance Registry -->
                     <div class="glass-card">
                         <div class="card-header-flex">
@@ -3218,6 +3252,7 @@
     <script src="content/stemos_certificates.js?v=5.0.0" defer></script>
     <script src="content/stemos_phase7_analytics.js?v=1.0.0" defer></script>
     <script src="content/stemos_b2b_pilot_kit.js?v=1.0.0" defer></script>
+    <script src="content/stemos_funnel_push.js?v=1.0.0" defer></script>
 
     <!-- Admin Portal Application Engine -->
     <script>
@@ -4526,6 +4561,7 @@
             `).join('');
 
             document.getElementById('report-student-count-badge').textContent = state.students.length + ' Cohort Records';
+            if (typeof window.renderAdminConversionFunnel === 'function') window.renderAdminConversionFunnel('demo');
         }
 
         function exportCohortReportCSV() {
@@ -5031,7 +5067,31 @@
                 applyTheme(localStorage.getItem('stemos_theme') || 'dark');
                 window.addEventListener('storage', (e) => { if (e.key === 'stemos_theme') applyTheme(e.newValue || 'dark'); });
             } catch(e){}
-            window.STEMOS_VERSION = 'v7.3.0';
+            window.STEMOS_VERSION = 'v7.4.0';
+
+            window.renderAdminConversionFunnel = function (mode) {
+                const fp = window.STEMOS_FUNNEL_PUSH;
+                const barsEl = document.getElementById('p9-funnel-bars-wrap');
+                const rateEl = document.getElementById('p9-funnel-rate');
+                if (!fp || !barsEl) return;
+                const summary = mode === 'local' ? fp.getFunnelSummary() : fp.getDemoFunnelSnapshot();
+                barsEl.innerHTML = fp.renderFunnelBarsHtml(summary);
+                if (rateEl) rateEl.textContent = `${summary.conversionPct}%`;
+            };
+
+            window.runAdminPaymentsPushAudit = async function () {
+                const fp = window.STEMOS_FUNNEL_PUSH;
+                const resEl = document.getElementById('p9-audit-results');
+                if (!fp || !resEl) return;
+                resEl.innerHTML = '<span style="color:#7dd3fc;">Ejecutando verificación no destructiva...</span>';
+                const report = await fp.runPaymentsVouchersAudit();
+                resEl.innerHTML = report.checks.map(c => `
+                    <div style="margin-bottom:6px; color:${c.ok ? '#6ee7b7' : '#fda4af'};">
+                        <strong>${c.ok ? '✓' : '✗'} ${c.name}</strong><br>
+                        <span style="color:#cbd5e1;">${c.detail}</span>
+                    </div>
+                `).join('');
+            };
 
             // Fase 8: B2B Pilot Kit Handlers (CSV Import, Voucher Batch & Executive Impact PDF)
             let b2bVoucherBatchCache = null;
