@@ -120,7 +120,7 @@ async function loadWorkerModule() {
     const healthRes = await worker.fetch(new Request('https://stemos.org/api/health'), {});
     assert.strictEqual(healthRes.status, 200);
     const health = await healthRes.json();
-    assert.strictEqual(health.version, '7.2.0-production');
+    assert(/^7\.[2-9]\.0-production$/.test(health.version), `Unexpected worker version: ${health.version}`);
     assert.strictEqual(health.teacherLabLocalOnly, true);
     assert(Array.isArray(health.phases) && health.phases.includes('Fase7-PostTest-LiveKPIs-MyLab'));
   });
@@ -145,7 +145,7 @@ async function loadWorkerModule() {
   });
 
   await test('7.5 sw.js (7.2.0) & app.html: Student Weekly Habit + Native OS Notification Opt-In', () => {
-    assert(/const SW_VERSION = '7\.2\.0';/.test(swSrc), 'sw.js must be bumped to SW_VERSION 7.2.0');
+    assert(/const SW_VERSION = '7\.[2-9]\.0';/.test(swSrc), 'sw.js must be bumped to SW_VERSION >= 7.2.0');
     assert(swSrc.includes("'/content/stemos_phase7_analytics.js'"), 'sw.js must cache stemos_phase7_analytics.js');
     assert(swSrc.includes("self.addEventListener('notificationclick'"), 'sw.js must handle notificationclick');
     assert(appHtml.includes('id="stemos-weekly-habit-card"'), 'app.html missing weekly habit card');

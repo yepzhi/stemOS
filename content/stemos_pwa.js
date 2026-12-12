@@ -122,12 +122,34 @@
     return (window.matchMedia('(display-mode: standalone)').matches) || (window.navigator.standalone === true);
   }
 
+  function isRegisteredAppSession() {
+    try {
+      const path = String(window.location && window.location.pathname || '').toLowerCase();
+      const onStudentApp = path === '/app' || path === '/app.html' || path.endsWith('/app.html');
+      if (!onStudentApp) return false;
+      const curRaw = localStorage.getItem('stemos_current_user');
+      if (curRaw) {
+        const cur = JSON.parse(curRaw);
+        if (cur && cur.role !== 'guest' && String(cur.email || '').includes('@')) return true;
+      }
+      const profRaw = localStorage.getItem('stemos_student_profile');
+      if (profRaw) {
+        const prof = JSON.parse(profRaw);
+        if (prof && String(prof.email || '').includes('@')) return true;
+      }
+      const uEmail = String(localStorage.getItem('stemos_user_email') || '').trim();
+      if (uEmail.includes('@')) return true;
+    } catch (_) {}
+    return false;
+  }
+  window.STEMOS_IS_REGISTERED_APP_SESSION = isRegisteredAppSession;
+
   window.addEventListener('beforeinstallprompt', (e) => {
     // Prevent default mini-infobar on mobile Chrome
     e.preventDefault();
     deferredInstallPrompt = e;
 
-    if (isStandaloneApp()) return;
+    if (isStandaloneApp() || !isRegisteredAppSession()) return;
 
     // Do not prompt if already dismissed recently (7 days)
     const dismissedTime = localStorage.getItem('stemos_pwa_dismissed_at');
@@ -139,7 +161,7 @@
   });
 
   function renderInstallBanner() {
-    if (!deferredInstallPrompt || isStandaloneApp() || document.getElementById('stemos-pwa-install-banner')) {
+    if (!deferredInstallPrompt || isStandaloneApp() || !isRegisteredAppSession() || document.getElementById('stemos-pwa-install-banner')) {
       return;
     }
 
@@ -205,10 +227,10 @@
     }
   }
 
-  // 3.1 iOS Safari Add-to-Home-Screen Bottom Sheet Guide
+  // 3.1 iOS Safari Add-to-Home-Screen Bottom Sheet Guide (Post-registration ONLY)
   function checkIosSafariInstallPrompt() {
     const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-    if (!isIos || isStandaloneApp()) return;
+    if (!isIos || isStandaloneApp() || !isRegisteredAppSession()) return;
 
     // Check 7-day dismissal
     const dismissedTime = localStorage.getItem('stemos_ios_pwa_dismissed_at');
@@ -283,6 +305,8 @@
       if (dismissBtn) dismissBtn.onclick = closeHandler;
     }, 4000);
   }
+
+  window.STEMOS_PWA_CHECK_INSTALL = checkIosSafariInstallPrompt;
 
   // Initialize iOS check on DOM load
   if (typeof document !== 'undefined') {

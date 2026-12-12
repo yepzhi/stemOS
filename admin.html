@@ -1698,6 +1698,12 @@
                 padding: 16px !important;
             }
         }
+        /* Fase 8 — Kit de Piloto B2B (CSV Import, Vouchers, Reporte Ejecutivo PDF) */
+        .b2b-kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 20px; }
+        .b2b-kit-card { background: rgba(2, 6, 23, 0.55); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px; padding: 16px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+        .b2b-input, .b2b-textarea, .b2b-select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; background: #0f172a; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; font-family: inherit; min-height: 44px; }
+        .b2b-textarea { min-height: 86px; resize: vertical; font-family: var(--font-mono); font-size: 0.78rem; }
+        .b2b-preview-box { margin-top: 10px; max-height: 185px; overflow: auto; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 10px; padding: 10px; font-size: 0.78rem; color: #cbd5e1; }
     </style>
 </head>
 
@@ -2590,6 +2596,90 @@
                         </div>
                     </div>
 
+                    <!-- Kit de Piloto Institucional B2B (Fase 8: Importación CSV, Lotes Vouchers y PDF Ejecutivo) -->
+                    <div id="admin-b2b-pilot-kit" class="glass-card" style="margin-bottom:24px; border:1px solid rgba(20,184,166,0.35);">
+                        <div class="card-header-flex">
+                            <div>
+                                <h3 class="card-head-title">
+                                    <i class="fa-solid fa-rocket" style="color:var(--teal-400);"></i>
+                                    <span>Kit de Piloto Institucional B2B</span>
+                                </h3>
+                                <p style="font-size:0.84rem; color:var(--fg-muted); margin-top:4px;">
+                                    Alta masiva de alumnos por CSV/Excel, emisión de lotes reales de vouchers (.xls/.csv) y Reporte Ejecutivo de Impacto Pre vs. Post.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="b2b-kit-grid">
+                            <!-- 1. Importación masiva CSV/Excel -->
+                            <div class="b2b-kit-card">
+                                <h4 style="margin:0 0 8px; font-size:0.96rem; color:#f8fafc;">
+                                    <i class="fa-solid fa-users-rectangle" style="color:#38bdf8;"></i> 1. Importación Masiva (CSV / Excel)
+                                </h4>
+                                <p style="margin:0 0 10px; font-size:0.78rem; color:#94a3b8;">Columnas: <code>nombre, matricula, correo, track</code> (puedes pegar directo desde Excel).</p>
+                                <input type="file" id="b2b-csv-file" accept=".csv,.tsv,.txt,text/csv,text/plain" class="b2b-input" style="margin-bottom:8px; padding:8px;" aria-label="Subir CSV de alumnos" onchange="handleB2BCsvFileSelect(this.files && this.files[0])">
+                                <textarea id="b2b-csv-paste" class="b2b-textarea" placeholder="Sofía Martínez,24301001,sofia@uni.edu.mx,Semiconductors&#10;Diego Ruiz,24301002,diego@uni.edu.mx,Electromobility"></textarea>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                                    <button type="button" id="btn-b2b-import-csv" class="btn btn-teal btn-sm" style="min-height:44px; flex:1;" onclick="handleB2BImportStudents()">
+                                        <i class="fa-solid fa-file-import"></i> Validar e Importar Roster
+                                    </button>
+                                </div>
+                                <div id="b2b-import-preview" class="b2b-preview-box">Sin importación reciente en esta sesión.</div>
+                            </div>
+
+                            <!-- 2. Generador real de lotes de vouchers -->
+                            <div class="b2b-kit-card">
+                                <h4 style="margin:0 0 8px; font-size:0.96rem; color:#f8fafc;">
+                                    <i class="fa-solid fa-ticket" style="color:#fbbf24;"></i> 2. Generador de Lotes de Vouchers
+                                </h4>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                                    <div>
+                                        <label for="b2b-voucher-prefix" style="display:block; font-size:0.72rem; color:#94a3b8; margin-bottom:4px;">Prefijo Institucional</label>
+                                        <input type="text" id="b2b-voucher-prefix" class="b2b-input" value="UNISON-2026" maxlength="16">
+                                    </div>
+                                    <div>
+                                        <label for="b2b-voucher-count" style="display:block; font-size:0.72rem; color:#94a3b8; margin-bottom:4px;">Cantidad (1–500)</label>
+                                        <input type="number" id="b2b-voucher-count" class="b2b-input" value="50" min="1" max="500">
+                                    </div>
+                                </div>
+                                <label for="b2b-voucher-plan" style="display:block; font-size:0.72rem; color:#94a3b8; margin-bottom:4px;">Tipo de Licencia</label>
+                                <select id="b2b-voucher-plan" class="b2b-select" style="margin-bottom:10px;">
+                                    <option value="Annual Institutional (12 meses)" selected>Annual Institutional (12 meses · $199 MXN ref.)</option>
+                                    <option value="Quarterly Cohort (3 meses)">Quarterly Cohort (3 meses · $69 MXN ref.)</option>
+                                    <option value="Piloto B2B 60 días">Piloto Evaluativo (60 días · Placement + 1 Track)</option>
+                                </select>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button type="button" id="btn-b2b-gen-vouchers" class="btn btn-teal btn-sm" style="min-height:44px;" onclick="handleB2BGenerateVouchers()">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Generar Lote
+                                    </button>
+                                    <button type="button" id="btn-b2b-export-vouchers-xls" class="btn btn-outline btn-sm" style="min-height:44px;" onclick="exportB2BVouchers('xls')">
+                                        <i class="fa-solid fa-file-excel"></i> Excel (.xls)
+                                    </button>
+                                    <button type="button" id="btn-b2b-export-vouchers-csv" class="btn btn-outline btn-sm" style="min-height:44px;" onclick="exportB2BVouchers('csv')">
+                                        <i class="fa-solid fa-file-csv"></i> CSV
+                                    </button>
+                                </div>
+                                <div id="b2b-voucher-preview-table" class="b2b-preview-box">Genera un lote para previsualizar códigos únicos (ej. <code>UNISON-2026-001-...</code>).</div>
+                            </div>
+
+                            <!-- 3. Reporte Ejecutivo de Impacto Pre vs Post -->
+                            <div class="b2b-kit-card">
+                                <h4 style="margin:0 0 8px; font-size:0.96rem; color:#f8fafc;">
+                                    <i class="fa-solid fa-chart-pie" style="color:#2dd4bf;"></i> 3. Reporte Ejecutivo de Impacto (PDF)
+                                </h4>
+                                <p style="margin:0 0 12px; font-size:0.8rem; color:#94a3b8; line-height:1.45;">
+                                    Genera el documento ejecutivo para rectoría, dirección académica o RH con la gráfica Pre vs. Post-Test, % que subió de banda MCER, Autonomía IA y retención semanal.
+                                </p>
+                                <button type="button" id="btn-b2b-exec-pdf" class="btn btn-emerald btn-sm" style="width:100%; min-height:44px;" onclick="openAdminExecutiveImpactPdf()">
+                                    <i class="fa-solid fa-file-pdf"></i> Abrir Reporte Ejecutivo PDF (Pre vs. Post)
+                                </button>
+                                <div style="margin-top:10px; font-size:0.75rem; color:#6ee7b7;">
+                                    <i class="fa-solid fa-check-double"></i> Listo para imprimir o guardar como PDF institucional en 1 clic.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Individual Student Performance Registry -->
                     <div class="glass-card">
                         <div class="card-header-flex">
@@ -3126,6 +3216,8 @@
     <script src="content/career_tracks.js?v=2.0.0" defer></script>
     <script src="content/career_paths.js?v=2.0.0" defer></script>
     <script src="content/stemos_certificates.js?v=5.0.0" defer></script>
+    <script src="content/stemos_phase7_analytics.js?v=1.0.0" defer></script>
+    <script src="content/stemos_b2b_pilot_kit.js?v=1.0.0" defer></script>
 
     <!-- Admin Portal Application Engine -->
     <script>
@@ -4939,7 +5031,96 @@
                 applyTheme(localStorage.getItem('stemos_theme') || 'dark');
                 window.addEventListener('storage', (e) => { if (e.key === 'stemos_theme') applyTheme(e.newValue || 'dark'); });
             } catch(e){}
-            window.STEMOS_VERSION = 'v1.1.7';
+            window.STEMOS_VERSION = 'v7.3.0';
+
+            // Fase 8: B2B Pilot Kit Handlers (CSV Import, Voucher Batch & Executive Impact PDF)
+            let b2bVoucherBatchCache = null;
+
+            window.handleB2BCsvFileSelect = async function (file) {
+                if (!file) return;
+                try {
+                    const txt = await file.text();
+                    const ta = document.getElementById('b2b-csv-paste');
+                    if (ta) ta.value = txt;
+                    window.handleB2BImportStudents();
+                } catch (_) {}
+            };
+
+            window.handleB2BImportStudents = function () {
+                const kit = window.STEMOS_B2B_PILOT_KIT;
+                const previewEl = document.getElementById('b2b-import-preview');
+                const raw = document.getElementById('b2b-csv-paste')?.value || '';
+                if (!kit || !previewEl) return;
+                const parsed = kit.parseStudentRosterCSV(raw);
+                if (!parsed.ok) {
+                    previewEl.innerHTML = `<span style="color:#fda4af;">${parsed.message}</span>`;
+                    return parsed;
+                }
+                try {
+                    localStorage.setItem('stemos_b2b_imported_roster', JSON.stringify(parsed.students));
+                } catch (_) {}
+                const badge = document.getElementById('report-student-count-badge');
+                if (badge) badge.textContent = `${parsed.students.length} Imported + Cohort Active`;
+                previewEl.innerHTML = `
+                    <div style="color:#6ee7b7; font-weight:700; margin-bottom:6px;">${parsed.message}</div>
+                    ${parsed.students.slice(0, 6).map(s => `<div>• <strong>${s.name}</strong> (${s.matricula}) &bull; ${s.espTrack}</div>`).join('')}
+                    ${parsed.students.length > 6 ? `<div style="color:#94a3b8; margin-top:4px;">... y ${parsed.students.length - 6} más guardados.</div>` : ''}
+                `;
+                return parsed;
+            };
+
+            window.handleB2BGenerateVouchers = function () {
+                const kit = window.STEMOS_B2B_PILOT_KIT;
+                const previewEl = document.getElementById('b2b-voucher-preview-table');
+                if (!kit || !previewEl) return null;
+                const prefix = document.getElementById('b2b-voucher-prefix')?.value || 'UNISON-2026';
+                const count = document.getElementById('b2b-voucher-count')?.value || 50;
+                const plan = document.getElementById('b2b-voucher-plan')?.value || 'Annual Institutional (12 meses)';
+                const instName = document.getElementById('admin-inst-name')?.textContent || 'Institución stemOS';
+                b2bVoucherBatchCache = kit.generateVoucherBatch({ prefix, count, plan, institutionName: instName });
+                try {
+                    localStorage.setItem('stemos_b2b_last_voucher_batch', JSON.stringify(b2bVoucherBatchCache));
+                } catch (_) {}
+                previewEl.innerHTML = `
+                    <div style="color:#fde68a; font-weight:700; margin-bottom:6px;">Lote generado: ${b2bVoucherBatchCache.count} códigos (${b2bVoucherBatchCache.prefix})</div>
+                    ${b2bVoucherBatchCache.vouchers.slice(0, 8).map(v => `<div style="font-family:var(--font-mono); font-size:0.75rem;">${v.index}. <strong>${v.code}</strong> &bull; ${v.status}</div>`).join('')}
+                    ${b2bVoucherBatchCache.count > 8 ? `<div style="color:#94a3b8; margin-top:4px;">... total ${b2bVoucherBatchCache.count} listos para descargar en Excel/CSV.</div>` : ''}
+                `;
+                return b2bVoucherBatchCache;
+            };
+
+            window.exportB2BVouchers = function (fmt) {
+                const kit = window.STEMOS_B2B_PILOT_KIT;
+                if (!kit) return;
+                if (!b2bVoucherBatchCache) window.handleB2BGenerateVouchers();
+                if (!b2bVoucherBatchCache) return;
+                const isXls = fmt === 'xls';
+                const content = isXls ? kit.buildVoucherBatchExcelXml(b2bVoucherBatchCache) : kit.buildVoucherBatchCSV(b2bVoucherBatchCache);
+                const mime = isXls ? 'application/vnd.ms-excel;charset=utf-8;' : 'text/csv;charset=utf-8;';
+                const blob = new Blob([content], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Vouchers_${b2bVoucherBatchCache.prefix}_${b2bVoucherBatchCache.count}.${isXls ? 'xls' : 'csv'}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            };
+
+            window.openAdminExecutiveImpactPdf = function () {
+                const kit = window.STEMOS_B2B_PILOT_KIT;
+                const p7 = window.STEMOS_PHASE7_ANALYTICS;
+                if (!kit || !p7) return;
+                const demo = p7.generateDemoCohort30();
+                const instName = document.getElementById('admin-inst-name')?.textContent || 'Institución Tecnológica Aliada';
+                kit.openExecutiveImpactReportPrint({
+                    institutionName: instName,
+                    cohortName: 'Cohorte Piloto Institucional (30 alumnos demo / en vivo)',
+                    students: demo,
+                    kpis: p7.computeCohortKPIs(demo)
+                });
+            };
         });
     </script>
 </body>

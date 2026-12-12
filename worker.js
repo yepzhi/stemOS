@@ -2041,8 +2041,8 @@ export default {
       return jsonResponse({
         status: 'ok',
         service: 'stemos-edge-worker',
-        version: '7.2.0-production',
-        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'Fase4-Placement', 'Fase5-Certificados', 'Fase6-OfflineAudio-B2B', 'Fase7-PostTest-LiveKPIs-MyLab'],
+        version: '7.3.0-production',
+        phases: [89, 90, 91, 'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'Fase4-Placement', 'Fase5-Certificados', 'Fase6-OfflineAudio-B2B', 'Fase7-PostTest-LiveKPIs-MyLab', 'Fase8-B2B-PilotKit-PWA-Guard'],
         placementLocalOnly: true,
         teacherLabLocalOnly: true,
         billingGuard: 'active',

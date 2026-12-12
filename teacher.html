@@ -2109,6 +2109,9 @@
                                 <button type="button" class="btn btn-secondary btn-sm" id="btn-p7-export-xls" onclick="exportPhase7ExcelReport()" style="min-height:44px;">
                                     <i class="fa-solid fa-file-excel"></i> Exportar Impacto (.xls)
                                 </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-p7-exec-pdf" onclick="openTeacherExecutivePdf()" style="min-height:44px;">
+                                    <i class="fa-solid fa-file-pdf"></i> Reporte Ejecutivo PDF
+                                </button>
                             </div>
                         </div>
 
@@ -3050,6 +3053,7 @@
     <script src="content/stemos_slides.js?v=2026.11" defer></script>
     <script src="content/stemos_teacher_lab.js?v=1.0.0" defer></script>
     <script src="content/stemos_phase7_analytics.js?v=1.0.0" defer></script>
+    <script src="content/stemos_b2b_pilot_kit.js?v=1.0.0" defer></script>
     <script src="content/stemos_certificates.js?v=5.0.0" defer></script>
 
     <!-- Teacher Portal Application Logic -->
@@ -5928,6 +5932,20 @@
             showTeacherToast(`Reporte Excel (.xls) descargado con ${students.length} alumnos.`);
         }
         window.exportPhase7ExcelReport = exportPhase7ExcelReport;
+
+        function openTeacherExecutivePdf() {
+            const kit = window.STEMOS_B2B_PILOT_KIT;
+            const p7 = window.STEMOS_PHASE7_ANALYTICS;
+            if (!kit || !p7) return;
+            const students = getPhase7Students();
+            kit.openExecutiveImpactReportPrint({
+                institutionName: document.getElementById('campus-federation-select')?.selectedOptions?.[0]?.textContent || 'Campus stemOS',
+                cohortName: phase7State.dataMode === 'demo' ? 'Cohorte Demo (30 Alumnos)' : 'Cohorte Activa',
+                students,
+                kpis: p7.computeCohortKPIs(students)
+            });
+        }
+        window.openTeacherExecutivePdf = openTeacherExecutivePdf;
 
         function renderPhase7StudentTable() {
             const p7 = window.STEMOS_PHASE7_ANALYTICS;

@@ -4781,10 +4781,14 @@
                     sumEl.innerHTML = `Racha actual: <strong>${streak} día(s)</strong> &bull; ${xp} XP. Meta semanal: completar 3 bloques cortos antes del domingo.`;
                 }
                 if (stEl) {
+                    const hasRegisteredEmail = Boolean(
+                        (prof && String(prof.email || '').includes('@')) ||
+                        String(localStorage.getItem('stemos_user_email') || '').includes('@')
+                    );
                     if (!('Notification' in window)) {
                         const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-                        stEl.textContent = isIos
-                            ? 'En iPhone/iPad: usa Compartir → "Agregar a pantalla de inicio" para recibir avisos en la app.'
+                        stEl.textContent = (isIos && hasRegisteredEmail)
+                            ? 'En iPhone/iPad: usa Compartir → "Agregar a pantalla de inicio" para instalar la app y recibir avisos.'
                             : 'Tu navegador no soporta notificaciones nativas; podrás ver tu resumen semanal aquí.';
                     } else if (Notification.permission === 'granted') {
                         stEl.textContent = 'Avisos suaves activados en este dispositivo (máximo 1 recordatorio por sesión inactiva).';

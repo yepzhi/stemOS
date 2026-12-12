@@ -245,7 +245,9 @@ async function runAudit() {
       document.getElementById('btn-copy-b2b-quote')?.click();
       await wait(50);
       log.copyFeedback = document.getElementById('cohort-copy-feedback')?.innerText || '';
-      log.ok = log.resultText.includes('3/3') && log.voucherText.includes('25') && log.copyFeedback.includes('Resumen copiado');
+      const registeredOnIndex = typeof window.STEMOS_IS_REGISTERED_APP_SESSION === 'function' ? window.STEMOS_IS_REGISTERED_APP_SESSION() : null;
+      log.noPreRegInstall = registeredOnIndex === false && !document.getElementById('stemos-ios-install-sheet');
+      log.ok = log.resultText.includes('3/3') && log.voucherText.includes('25') && log.copyFeedback.includes('Resumen copiado') && log.noPreRegInstall;
       return log;
     })()`);
     report.push({ flow: 'index-demo60-and-b2b', ...demoFlow });
@@ -375,15 +377,17 @@ async function runAudit() {
       await wait(250);
       const hasPaste = Boolean(document.getElementById('tlab-paste-text'));
       const hasPrompt = Boolean(document.getElementById('tlab-prompt-inspector'));
+      const hasExecPdf = Boolean(document.getElementById('btn-p7-exec-pdf'));
       if (nav) nav.click();
       await wait(250);
       return {
-        ok: rows === 30 && svgCount === 1 && ticker.includes('En vivo:') && hasPaste && hasPrompt,
+        ok: rows === 30 && svgCount === 1 && ticker.includes('En vivo:') && hasPaste && hasPrompt && hasExecPdf,
         rows,
         svgCount,
         tickerOk: ticker.includes('En vivo:'),
         hasPaste,
-        hasPrompt
+        hasPrompt,
+        hasExecPdf
       };
     })()`);
     report.push({ flow: 'teacher-live-kpis-30demo-and-mylab', ...teacherP7Mobile });
@@ -430,6 +434,31 @@ async function runAudit() {
     })()`);
     report.push({ flow: 'admin-cert-delegation', ...adminFlow });
     report.push(await inspectLayout('admin@390x844', 390));
+
+    // 6b. admin.html#reports Phase 8 B2B Pilot Kit (CSV Import + 25 Voucher Batch + Mobile Check)
+    const adminPilotFlow = await cdp.evaluate(`(async () => {
+      const wait = (ms) => new Promise(r => setTimeout(r, ms));
+      const navRep = document.getElementById('nav-reports');
+      if (navRep) navRep.click();
+      else window.location.hash = '#reports';
+      await wait(350);
+      const paste = document.getElementById('b2b-csv-paste');
+      if (paste) paste.value = 'Ana Pérez,24301101,ana@uni.edu.mx,Semiconductors\\nLuis Soto,24301102,luis@uni.edu.mx,Robotics';
+      const impRes = typeof window.handleB2BImportStudents === 'function' ? window.handleB2BImportStudents() : null;
+      document.getElementById('b2b-voucher-count').value = 25;
+      const batch = typeof window.handleB2BGenerateVouchers === 'function' ? window.handleB2BGenerateVouchers() : null;
+      await wait(120);
+      const prevHtml = document.getElementById('b2b-voucher-preview-table')?.innerText || '';
+      return {
+        ok: Boolean(impRes && impRes.students.length === 2 && batch && batch.count === 25 && prevHtml.includes('25 códigos')),
+        imported: impRes ? impRes.students.length : 0,
+        vouchersCount: batch ? batch.count : 0
+      };
+    })()`);
+    report.push({ flow: 'admin-b2b-pilot-kit', ...adminPilotFlow });
+    report.push(await inspectLayout('admin-reports@390x844', 390));
+    await setViewport(360, 800, true);
+    report.push(await inspectLayout('admin-reports@360x800', 360));
 
     // 7. verify.html
     await setViewport(390, 844, true);
