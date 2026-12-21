@@ -6591,18 +6591,3 @@ details.help-faq-item:not([open])::details-content {
 
 
 
-
-
-/* ── Global Brand Typography: Space Grotesk (Display) + Inter (Subtitles/Body/UI) ── */
-:root {
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-}
-body, p, li, input, button, select, textarea, .subtitle, .hero-sub, .sec-sub {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-}
-h1, h2, h3, h4, .hero-title, .sec-title, .section-title, .font-head, .brand-title {
-  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif !important;
-  letter-spacing: -0.025em;
-}

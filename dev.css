@@ -25403,21 +25403,6 @@ progress.loading-spinner.duo-btn-spinner:indeterminate {
 
 
 
-
-/* ── Global Brand Typography: Space Grotesk (Display) + Inter (Subtitles/Body/UI) ── */
-:root {
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-}
-body, p, li, input, button, select, textarea, .subtitle, .hero-sub, .sec-sub {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-}
-h1, h2, h3, h4, .hero-title, .sec-title, .section-title, .font-head, .brand-title {
-  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif !important;
-  letter-spacing: -0.025em;
-}
-
 /* ── Ambient Daylight Auroras + Crisp Window Borders (v5.17.2) ── */
 body.supaste-theme {
   background-color: #f3f7fc !important;
@@ -25466,3 +25451,4 @@ body.supaste-theme .spec-card:hover {
   border-color: rgba(14, 165, 233, 0.45) !important;
   box-shadow: 0 18px 38px -12px rgba(2, 132, 199, 0.22), 0 0 0 1px rgba(14, 165, 233, 0.22) !important;
 }
+
