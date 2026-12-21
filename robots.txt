@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /register
+Allow: /verify
+Allow: /privacy
+Allow: /terms
+Disallow: /app
+Disallow: /admin
+Disallow: /teacher
+Disallow: /generator
+Disallow: /powersheet
+Disallow: /api/
+Disallow: /content/
+
+Sitemap: https://stemos.org/sitemap.xml
