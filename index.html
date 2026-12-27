@@ -4606,15 +4606,18 @@
       </div>
       <div class="stemos-founder-card reveal d1">
         <div class="stemos-founder-media">
-          <img
-            src="founder-alberto-yepiz.jpg?v=2"
-            alt="Alberto Yépiz, founder of stemOS and JóvenesSTEM"
-            width="819"
-            height="1024"
-            loading="lazy"
-            decoding="async"
-            class="stemos-founder-photo"
-          >
+          <picture>
+            <source srcset="founder-alberto-yepiz.webp?v=1" type="image/webp">
+            <img
+              src="founder-alberto-yepiz.jpg?v=2"
+              alt="Alberto Yépiz, founder of stemOS and JóvenesSTEM"
+              width="819"
+              height="1024"
+              loading="lazy"
+              decoding="async"
+              class="stemos-founder-photo"
+            >
+          </picture>
         </div>
         <div class="stemos-founder-content">
           <h3 class="stemos-founder-name" data-i18n="founder_name">Alberto Yépiz — Founder of stemOS and JóvenesSTEM</h3>
@@ -6369,9 +6372,7 @@
             });
           }, { threshold: 0.01, rootMargin: '0px 0px 80px 0px' });
           revealEls.forEach((el) => obs.observe(el));
-          window.addEventListener('scroll', activateVisible, { passive: true });
-          activateVisible();
-          setTimeout(activateVisible, 350);
+          requestAnimationFrame(activateVisible);
         } else {
           revealEls.forEach((el) => el.classList.add('active', 'visible'));
         }

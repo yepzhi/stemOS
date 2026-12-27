@@ -118,11 +118,11 @@ async function verifyFirebaseIdToken(request, env) {
 }
 
 function corsHeaders(origin) {
-  const allowedOrigin = (origin && (/^https:\/\/([a-z0-9-]+\.)?stemos\.org$/i.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)))
-    ? origin
-    : 'https://stemos.org';
+  const isAllowed = origin && /^https:\/\/([a-z0-9-]+\.)?stemos\.org$/i.test(origin);
+  const allowedOrigin = isAllowed ? origin : 'https://stemos.org';
   return {
     'Access-Control-Allow-Origin': allowedOrigin,
+    'Vary': 'Origin',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With, X-Stripe-Signature, X-Spei-Signature',
     'Access-Control-Max-Age': '86400',
@@ -280,11 +280,15 @@ async function handleAiProxy(request, env, origin, clientIp) {
   // 2. Try Google Gemini API (gemini-2.5-flash) using server-side env.GEMINI_API_KEY
   if (env.GEMINI_API_KEY) {
     try {
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+      const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
       const combinedText = systemInstruction ? `[System Instruction: ${systemInstruction}]\n\n${rawPrompt}` : rawPrompt;
       const gRes = await fetch(apiUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': env.GEMINI_API_KEY
+        },
+        signal: AbortSignal.timeout(25000),
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: combinedText }] }],
           generationConfig: { temperature: 0.65, maxOutputTokens: 350, topP: 0.95 }
@@ -864,7 +868,8 @@ async function handleVerifyRole(request, env, origin, clientIp) {
   const envAdmins = (env.ADMIN_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
   const envTeachers = (env.TEACHER_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
   const isExplicitAdmin = ADMIN_EMAIL_ALLOWLIST.has(email) || envAdmins.includes(email) || verifiedToken.role === 'admin' || verifiedToken.admin === true;
-  const isExplicitTeacher = TEACHER_EMAIL_ALLOWLIST.has(email) || envTeachers.includes(email) || isExplicitAdmin || verifiedToken.role === 'teacher' || Boolean(matchedInst);
+  // Security: do NOT auto-promote any user with a university email domain to teacher (students share domains).
+  const isExplicitTeacher = TEACHER_EMAIL_ALLOWLIST.has(email) || envTeachers.includes(email) || isExplicitAdmin || verifiedToken.role === 'teacher';
 
   if (requestedRole === 'admin') {
     if (!isExplicitAdmin) {
@@ -1015,14 +1020,14 @@ async function handleSignCredential(request, env, origin, clientIp) {
     });
     const payloadHash = await sha256Hex(canonicalPayload);
 
-    let alg = 'webcert-sha256';
-    let cryptosuite = 'stemos-webcert-sha256-2026';
-    let proofValue = await sha256Hex(`${canonicalPayload}|DOMAIN:STEMOS-W3C-OB3-2026`);
-    if (signingSecret) {
-      alg = 'hmac-sha256';
-      cryptosuite = 'stemos-hmac-sha256-2026';
-      proofValue = await hmacSha256Hex(signingSecret, canonicalPayload);
+    if (!signingSecret) {
+      return jsonResponse({
+        error: 'Credential signing service is not configured (fail-closed)'
+      }, 503, origin);
     }
+    const alg = 'hmac-sha256';
+    const cryptosuite = 'stemos-hmac-sha256-2026';
+    const proofValue = await hmacSha256Hex(signingSecret, canonicalPayload);
 
     const verifyParams = new URLSearchParams({
       type: 'placement',
@@ -1244,9 +1249,6 @@ async function handleVerifyCredential(request, env, origin) {
       }
       cryptosuite = 'stemos-hmac-sha256-2026';
       const expectedSig = await hmacSha256Hex(signingSecret, canonicalPayload);
-      valid = timingSafeEqualHex(expectedSig, sig);
-    } else if (alg === 'webcert-sha256') {
-      const expectedSig = await sha256Hex(`${canonicalPayload}|DOMAIN:STEMOS-W3C-OB3-2026`);
       valid = timingSafeEqualHex(expectedSig, sig);
     } else {
       return jsonResponse({
@@ -2085,9 +2087,17 @@ async function handlePushSendTest(request, env, origin, clientIp) {
   if (request.method !== 'POST') {
     return jsonResponse({ error: 'Method not allowed' }, 405, origin);
   }
+  const rl = checkRateLimit(`push:${clientIp}`, 10);
+  if (!rl.allowed) {
+    return jsonResponse({ error: 'Too many requests' }, 429, origin);
+  }
   const adminSecret = env && env.ADMIN_API_KEY ? String(env.ADMIN_API_KEY) : '';
   const providedKey = String(request.headers.get('X-Admin-Key') || '');
-  if (!adminSecret || providedKey !== adminSecret) {
+  if (!adminSecret || !providedKey) {
+    return jsonResponse({ error: 'Unauthorized push dispatch (fail-closed)' }, 401, origin);
+  }
+  const [expectedHash, providedHash] = await Promise.all([sha256Hex(adminSecret), sha256Hex(providedKey)]);
+  if (!timingSafeEqualHex(expectedHash, providedHash)) {
     return jsonResponse({ error: 'Unauthorized push dispatch (fail-closed)' }, 401, origin);
   }
   if (!env || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {

@@ -75,9 +75,26 @@ service cloud.firestore {
 
     function isDelegatedApprover(institutionId) {
       return isAuthenticated() &&
+             request.auth.token.get('email_verified', false) == true &&
              request.auth.token.get('email', '') is string &&
              request.auth.token.get('email', '') != '' &&
              isDelegatedApproverForEmail(request.auth.token.email.lower(), institutionId);
+    }
+
+    function hasNoProtectedPrivilegeFields(data) {
+      return !data.keys().hasAny([
+        'hasActiveSubscription', 'isPro', 'subscriptionStatus',
+        'subscriptionTier', 'stripeCustomerId', 'stripeSubscriptionId',
+        'isAdmin', 'admin', 'role'
+      ]);
+    }
+
+    function areProtectedPrivilegeFieldsUnchanged() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        'hasActiveSubscription', 'isPro', 'subscriptionStatus',
+        'subscriptionTier', 'stripeCustomerId', 'stripeSubscriptionId',
+        'isAdmin', 'admin', 'role', 'institutionId'
+      ]);
     }
 
     // Check if the authenticated teacher owns the parent class document
@@ -298,7 +315,14 @@ service cloud.firestore {
              'sectionScores' in data && data.sectionScores is map && data.sectionScores.size() <= 10 &&
              'examDate' in data && data.examDate is string && data.examDate.size() >= 4 && data.examDate.size() <= 64 &&
              'requestedAt' in data && isValidOptionalTimestampOrIso(data, 'requestedAt') &&
+             (!('totalScore' in data) || (data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 1000)) &&
              (!('studentUid' in data) || data.studentUid == '' || data.studentUid == request.auth.uid) &&
+             (!('studentEmail' in data) ||
+              data.studentEmail == '' ||
+              (request.auth.token.get('email', '') is string &&
+               request.auth.token.get('email', '') != '' &&
+               data.studentEmail is string &&
+               data.studentEmail.lower() == request.auth.token.email.lower())) &&
              isValidOptionalStringBound(data, 'studentEmail', 160) &&
              isValidOptionalStringBound(data, 'matricula', 64) &&
              isValidOptionalStringBound(data, 'institutionId', 128) &&
@@ -388,7 +412,11 @@ service cloud.firestore {
     // Diagnostic Placement Tests & Results (Global)
     match /placement_tests/{testId} {
       allow create: if isAuthenticated() &&
-                       (!('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid);
+                       request.resource.data.get('uid', '') == request.auth.uid &&
+                       request.resource.data.keys().size() <= 40 &&
+                       isValidOptionalStringBound(request.resource.data, 'institutionId', 128) &&
+                       isValidOptionalStringBound(request.resource.data, 'folio', 128) &&
+                       isValidOptionalTimestampOrIso(request.resource.data, 'completedAt');
       allow read: if isAdmin() ||
                      (isAuthenticated() && resource.data.get('uid', '') == request.auth.uid) ||
                      (isTeacher() && 'institutionId' in resource.data && belongsToInstitution(resource.data.institutionId));
@@ -428,7 +456,8 @@ service cloud.firestore {
                      isAdmin() ||
                      (isAuthenticated() && (
                        resource.data.get('studentUid', '') == request.auth.uid ||
-                       (request.auth.token.get('email', '') != '' &&
+                       (request.auth.token.get('email_verified', false) == true &&
+                        request.auth.token.get('email', '') != '' &&
                         resource.data.get('studentEmail', '') == request.auth.token.get('email', ''))
                      )) ||
                      (isTeacher() && 'institutionId' in resource.data && belongsToInstitution(resource.data.institutionId)) ||
@@ -440,15 +469,21 @@ service cloud.firestore {
                         resource.data.get('status', '') == 'rechazado' &&
                         request.resource.data.get('status', '') == 'pendiente' &&
                         (resource.data.get('studentUid', '') == request.auth.uid ||
-                         (request.auth.token.get('email', '') != '' &&
+                         (request.auth.token.get('email_verified', false) == true &&
+                          request.auth.token.get('email', '') != '' &&
                           resource.data.get('studentEmail', '') == request.auth.token.get('email', ''))) &&
-                        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['certificate', 'reviewedBy', 'reviewedByName', 'reviewedAt', 'folio', 'studentUid']));
+                        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+                          'certificate', 'reviewedBy', 'reviewedByName', 'reviewedAt',
+                          'folio', 'studentUid', 'totalScore', 'cefrLevel', 'sectionScores',
+                          'studentName', 'institutionId', 'examDate', 'studentEmail'
+                        ]));
       allow delete: if isMaster() || isAdmin();
     }
 
-    // Public Verifiable Certificate Ledger (read-only by exact folio for /verify)
+    // Public Verifiable Certificate Ledger (get-only by exact folio for /verify)
     match /issued_certificates/{folio} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if isMaster() || isAdmin();
       allow create: if (isMaster() ||
                         isAdmin() ||
                         isDelegatedApprover(request.resource.data.get('institutionId', ''))) &&
@@ -466,10 +501,8 @@ service cloud.firestore {
                      (isTeacher() && 'institutionId' in resource.data && belongsToInstitution(resource.data.institutionId)) ||
                      isAdmin();
       allow create: if isUser(userId) &&
-                       (!('role' in request.resource.data) || request.resource.data.role == 'student') &&
-                       (!('admin' in request.resource.data) || request.resource.data.admin == false);
-      allow update: if (isUser(userId) &&
-                        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'admin', 'institutionId'])) ||
+                       hasNoProtectedPrivilegeFields(request.resource.data);
+      allow update: if (isUser(userId) && areProtectedPrivilegeFieldsUnchanged()) ||
                        isAdmin();
       allow delete: if isAdmin();
     }
@@ -482,7 +515,12 @@ service cloud.firestore {
       // Institutional Placement Tests & Baseline Diagnostics
       match /placement_tests/{testId} {
         allow create: if isAuthenticated() &&
-                         (!('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid);
+                         belongsToInstitution(institutionId) &&
+                         request.resource.data.get('uid', '') == request.auth.uid &&
+                         request.resource.data.keys().size() <= 40 &&
+                         isValidOptionalStringBound(request.resource.data, 'institutionId', 128) &&
+                         isValidOptionalStringBound(request.resource.data, 'folio', 128) &&
+                         isValidOptionalTimestampOrIso(request.resource.data, 'completedAt');
         allow read: if (isAuthenticated() && resource.data.get('uid', '') == request.auth.uid) ||
                        (isTeacher() && belongsToInstitution(institutionId)) ||
                        (isAdmin() && belongsToInstitution(institutionId));
@@ -565,19 +603,17 @@ service cloud.firestore {
                          (!('institutionId' in request.resource.data) || request.resource.data.institutionId == institutionId) &&
                          (
                            ((isUser(studentId) || (isStudent() && request.resource.data.get('uid', '') == request.auth.uid)) &&
-                            (!('role' in request.resource.data) || request.resource.data.role == 'student') &&
-                            (!('admin' in request.resource.data) || request.resource.data.admin == false)) ||
+                            hasNoProtectedPrivilegeFields(request.resource.data)) ||
                            (isTeacher() &&
-                            (!('role' in request.resource.data) || request.resource.data.role == 'student') &&
-                            (!('admin' in request.resource.data) || request.resource.data.admin == false)) ||
+                            hasNoProtectedPrivilegeFields(request.resource.data)) ||
                            isAdmin()
                          );
         allow update: if belongsToInstitution(institutionId) &&
                          (
                            ((isUser(studentId) || (isStudent() && resource.data.get('uid', '') == request.auth.uid && request.resource.data.get('uid', '') == request.auth.uid)) &&
-                            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'admin', 'institutionId'])) ||
+                            areProtectedPrivilegeFieldsUnchanged()) ||
                            (isTeacher() &&
-                            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'admin', 'institutionId'])) ||
+                            areProtectedPrivilegeFieldsUnchanged()) ||
                            isAdmin()
                          );
         allow delete: if isAdmin() && belongsToInstitution(institutionId);

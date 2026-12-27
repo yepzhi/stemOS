@@ -135,24 +135,18 @@ async function test(name, fn) {
 
     const apiVerifyUrl = signed.verificationUrl.replace('https://stemos.org/verify?', 'https://stemos.org/api/credentials/verify?');
     const getRes = await worker.fetch(new Request(apiVerifyUrl, { method: 'GET' }), {});
-    assert.strictEqual(getRes.status, 200, `GET verify devolvió ${getRes.status}`);
+    assert.strictEqual(getRes.status, 400, `GET verify devolvió ${getRes.status} (se esperaba rechazo fail-closed de webcert-sha256)`);
     const getData = await getRes.json();
-    assert.strictEqual(getData.valid, true);
-    assert.strictEqual(getData.type, 'placement');
-    assert.strictEqual(getData.recipientName, 'Sofía Cantú Villarreal');
-    assert.strictEqual(getData.cefrLevel, 'B1');
-    assert.strictEqual(getData.totalScore, 76);
-    assert.strictEqual(getData.sectionScores.grammar.pct, 80);
-    assert.strictEqual(getData.sectionScores.speaking.pct, 65);
+    assert.strictEqual(getData.valid, false);
 
     const postRes = await worker.fetch(new Request('https://stemos.org/api/credentials/verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ credential: signed.credential })
     }), {});
-    assert.strictEqual(postRes.status, 200);
+    assert.strictEqual(postRes.status, 400);
     const postData = await postRes.json();
-    assert.strictEqual(postData.valid, true);
+    assert.strictEqual(postData.valid, false);
   });
 
   await test('5.6 Firma HMAC-SHA256 en worker.js y rechazo estricto ante alteración de datos', async () => {
