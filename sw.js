@@ -3,14 +3,17 @@
  * Full offline PWA caching for 4 Portals (Student, Admin, Teacher, Register), 25 Career Paths (60h), Interleaved Curricula, XP HUD, and 3D World Map.
  */
 
-const SW_VERSION = '7.5.0';
-const CACHE_NAME = 'stemos-lxp-v7.5.0-production';
+const SW_VERSION = '7.6.0';
+const CACHE_NAME = 'stemos-lxp-v7.6.0-production';
 const AUDIO_OFFLINE_CACHE = 'stemos-audio-offline-v1';
 // Historical compatibility: v6.0.0-academic-portals, v6.1.0-firebase-sync, v6.2.0-piper-neural, v6.3.0-campus-diadema-offline, v6.3.1-sso-mobile-fixes, v6.8.2-hero-leveling-pathway, v6.8.3-offline-resilient-icons, v6.8.4-csp-resilient, v6.8.5-mcer-offline-sync, v6.8.6-mcer-batch-offline, v6.9.4-bust, v7.0.10
 
+// Lightweight shell precache (<1.5 MB). Heavy app/lesson assets cache dynamically on demand.
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
+  '/landing.css',
+  '/content/stemos_landing_i18n.js',
   '/manifest.json',
   '/manifest.webmanifest',
   '/icon-192.svg',
@@ -19,49 +22,11 @@ const ASSETS_TO_CACHE = [
   '/favicon.ico',
   '/styles.css',
   '/app-shell.css',
-  '/webfonts/fa-solid-900.woff2',
-  '/app.html',
-  '/app.js',
-  '/placement.html',
-  '/verify.html',
-  '/privacy.html',
-  '/register.html',
-  '/admin.html',
-  '/teacher.html',
-  '/powersheet.html',
   '/404.html',
-  '/content/courses_index.js',
-  '/content/stemos_lazy_loader.js',
-  '/content/career_tracks.js',
-  '/content/career_paths.js',
-  '/content/firebase_config.js',
-  '/content/firebase_adapter.js',
-  '/content/gemini_service.js',
-  '/content/esp_lesson_designs.js',
-  '/content/stemos_curriculum_config.js',
-  '/content/stemos_slides.js',
-  '/content/stemos_powersheet.js',
-  '/content/placement_test.js',
-  '/content/stemos_certificates.js',
-  '/content/stemos_payments.js',
-  '/content/phrases_library.js',
-  '/content/stemos_tts.js',
-  '/content/stemos_audio_mode.js',
-  '/content/stemos_teacher_lab.js',
-  '/content/stemos_phase7_analytics.js',
-  '/content/stemos_b2b_pilot_kit.js',
-  '/content/stemos_funnel_push.js',
   '/content/stemos_pwa.js',
-  '/content/stemos_rum.js',
-  '/content/stemos_phonetics.js',
   '/content/stemos_skeleton.js',
-  '/content/stemos_sync.js',
   '/content/stemos_aurora.js',
-  '/dev.css',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700;800;900&display=swap',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/webfonts/fa-solid-900.woff2',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/webfonts/fa-brands-400.woff2'
+  '/content/stemos_certificates.js'
 ];
 
 // Install Event: Cache all essential assets with resilient fallback

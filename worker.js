@@ -427,11 +427,18 @@ async function handleStripeVerifySession(request, env, origin, clientIp) {
   try {
     const sRes = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
       method: 'GET',
-      headers: { 'Authorization': `Bearer ${env.STRIPE_SECRET_KEY}` }
+      headers: { 'Authorization': `Bearer ${env.STRIPE_SECRET_KEY}` },
+      signal: AbortSignal.timeout(20000)
     });
     const session = await sRes.json();
     if (!sRes.ok) {
       return jsonResponse({ verified: false, error: session?.error?.message || 'Unable to verify checkout session' }, 400, origin);
+    }
+    if (session.client_reference_id) {
+      const verifiedToken = await verifyFirebaseIdToken(request, env);
+      if (!verifiedToken || verifiedToken.uid !== String(session.client_reference_id)) {
+        return jsonResponse({ verified: false, error: 'Forbidden: session owner mismatch' }, 403, origin);
+      }
     }
     const isPaid = session.payment_status === 'paid';
     const amountMxn = Math.round((Number(session.amount_total) || 0) / 100);
