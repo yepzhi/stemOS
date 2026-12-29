@@ -507,7 +507,15 @@ async function handleVoucherRedeem(request, env, origin, clientIp) {
   }
 
   const verifiedToken = await verifyFirebaseIdToken(request, env);
-  const userId = String((verifiedToken && verifiedToken.sub) || body.userId || 'std_anonymous').slice(0, 128);
+  if (!verifiedToken || !verifiedToken.uid || verifiedToken.firebase?.sign_in_provider === 'anonymous') {
+    return jsonResponse({
+      valid: false,
+      code: 'AUTH_REQUIRED',
+      error: 'Inicia sesión con tu cuenta institucional o personal para canjear una beca.'
+    }, 401, origin);
+  }
+  const userId = String(verifiedToken.uid).slice(0, 128);
+  const voucherKv = (env && (env.VOUCHER_REDEMPTIONS || env.PUSH_SUBSCRIPTIONS)) || null;
   const hmacSecret = env.VOUCHER_HMAC_SECRET || env.CREDENTIAL_SIGNING_SECRET || env.WEBCERT_SERVER_SECRET || '';
   const hasAllowlist = Boolean(env.INSTITUTIONAL_VOUCHERS_JSON && String(env.INSTITUTIONAL_VOUCHERS_JSON).trim().length > 2);
 
@@ -581,9 +589,29 @@ async function handleVoucherRedeem(request, env, origin, clientIp) {
     }, 403, origin);
   }
 
+  // Enforce single-use redemption when KV binding is configured
+  const redemptionKey = `voucher_used:${rawCode}`;
+  if (voucherKv && typeof voucherKv.get === 'function') {
+    try {
+      const alreadyUsed = await voucherKv.get(redemptionKey);
+      if (alreadyUsed) {
+        return jsonResponse({
+          valid: false,
+          code: 'VOUCHER_ALREADY_USED',
+          error: 'Este código de beca ya fue canjeado anteriormente.'
+        }, 409, origin);
+      }
+    } catch (_) {}
+  }
+
   const paidAt = new Date().toISOString();
   const expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
   const transactionId = `voucher_${rawCode}`;
+  if (voucherKv && typeof voucherKv.put === 'function') {
+    try {
+      await voucherKv.put(redemptionKey, JSON.stringify({ userId, paidAt }), { expirationTtl: durationDays * 24 * 60 * 60 });
+    } catch (_) {}
+  }
   const receiptSig = hmacSecret
     ? await hmacSha256Hex(hmacSecret, `${transactionId}|${userId}|${paidAt}|${expiresAt}`)
     : await sha256Hex(`${transactionId}|${userId}|${paidAt}`);
@@ -1375,6 +1403,14 @@ async function handleVerifyCredential(request, env, origin) {
 async function handleTeacherLabGenerate(request, env, origin, clientIp) {
   if (request.method !== 'POST') {
     return jsonResponse({ error: 'Method not allowed' }, 405, origin);
+  }
+
+  const verifiedToken = await verifyFirebaseIdToken(request, env);
+  if (!verifiedToken || !verifiedToken.uid || verifiedToken.firebase?.sign_in_provider === 'anonymous') {
+    return jsonResponse({
+      error: 'Inicia sesión con tu cuenta docente para usar Teacher LAB.',
+      code: 'AUTH_REQUIRED'
+    }, 401, origin);
   }
 
   const rl = checkRateLimit(clientIp, 'teacher_lab', 15);
